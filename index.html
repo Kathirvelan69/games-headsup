@@ -1,0 +1,4295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Heads Up! Party Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       BASE & ARCHITECTURAL GRID CANVAS
+    ========================================================= */
+    :root {
+      --bg-base: #f3f5f8;
+      --grid-line: rgba(148, 163, 184, 0.17);
+      --ink-dark: #111827;
+      --folder-ink: #2b5783;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--ink-dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-arch-grid {
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+      background-position: center center;
+    }
+
+    .safe-area {
+      padding-top: max(0.85rem, env(safe-area-inset-top));
+      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    /* =========================================================
+       BUTTONS, POP ANIMATIONS & SCROLLBARS
+    ========================================================= */
+    .btn-press {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+      cursor: pointer;
+    }
+    .btn-press:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes wordPop {
+      0% { opacity: 0; transform: scale(0.82) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-word {
+      animation: wordPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes countdownPulse {
+      0% { transform: scale(0.55); opacity: 0; }
+      55% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-count {
+      animation: countdownPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Subtle custom scrollbars for folder lists */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* =========================================================
+       12-EXPRESSION ROBOT VISOR LOADING SPLASH
+    ========================================================= */
+    #splash-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #splash-loader.splash-exit {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .visor-frame {
+      position: relative;
+      width: min(76vw, 270px);
+      filter: drop-shadow(0 20px 30px rgba(37, 99, 235, 0.14)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.08));
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes visorBounce {
+      0% { transform: scale(0.92, 1.07); }
+      45% { transform: scale(1.04, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+    .visor-bounce {
+      animation: visorBounce 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes visorScan {
+      0% { transform: translateX(-110%); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.55; }
+      100% { transform: translateX(220%); opacity: 0; }
+    }
+    .visor-shimmer {
+      position: absolute;
+      inset: 12% 8%;
+      border-radius: 9999px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .visor-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.42), transparent);
+      transform: skewX(-20deg);
+      animation: visorScan 1.9s ease-in-out infinite;
+    }
+
+    /* =========================================================
+       MAC-STYLE VERTICAL STACK FLOW & TRANSLUCENT BLUE FOLDERS
+    ========================================================= */
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 330px;
+      perspective: 1200px;
+      perspective-origin: 50% 62%;
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .carousel-stage:active {
+      cursor: grabbing;
+    }
+
+    .folder-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 274px;
+      height: 196px;
+      margin-left: -137px;
+      margin-top: -98px;
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .folder-item {
+        width: 320px;
+        height: 224px;
+        margin-left: -160px;
+        margin-top: -112px;
+      }
+    }
+
+    @media (max-height: 670px) {
+      .folder-item {
+        width: 248px;
+        height: 176px;
+        margin-left: -124px;
+        margin-top: -88px;
+      }
+    }
+
+    /* Top-left folder tab with readable stacked title */
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 0;
+      min-width: 58%;
+      max-width: 84%;
+      width: fit-content;
+      height: 32px;
+      padding: 0 14px 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 15px 18px 0 0;
+      background: var(--f-tab, linear-gradient(180deg, #9ad0ff 0%, #6cb5ff 100%));
+      border-top: 1px solid rgba(255, 255, 255, 0.8);
+      border-left: 1px solid rgba(255, 255, 255, 0.6);
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+      z-index: 2;
+    }
+
+    .folder-tab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+
+    .folder-tab-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    @media (min-width: 640px) {
+      .folder-tab {
+        height: 34px;
+        padding: 0 16px 6px 14px;
+      }
+      .folder-tab-title {
+        font-size: 12px;
+      }
+    }
+
+    /* Back panel of the folder */
+    .folder-back {
+      position: absolute;
+      top: 24px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 0 20px 22px 22px;
+      background: var(--f-back, linear-gradient(155deg, #8cc8ff 0%, #56a3fb 55%, #3b82f6 100%));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 20px 38px -12px var(--f-shadow, rgba(37, 99, 235, 0.32)),
+        0 6px 14px -4px rgba(15, 23, 42, 0.12);
+      z-index: 1;
+    }
+
+    /* White paper sheets peeking out from inside the folder */
+    .folder-papers {
+      position: absolute;
+      top: 30px;
+      left: 14px;
+      right: 14px;
+      height: 104px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .paper-sheet {
+      position: absolute;
+      width: 58%;
+      height: 92px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border-radius: 11px;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      padding: 9px 10px;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .paper-sheet-left {
+      left: 2%;
+      top: 6px;
+      transform: rotate(-5deg);
+    }
+
+    .paper-sheet-right {
+      right: 2%;
+      top: 2px;
+      transform: rotate(3.5deg);
+    }
+
+    .folder-item.is-active .paper-sheet-left {
+      transform: rotate(-7deg) translateY(-7px);
+    }
+    .folder-item.is-active .paper-sheet-right {
+      transform: rotate(5deg) translateY(-9px);
+    }
+
+    /* Translucent frosted glass front pocket */
+    .folder-front {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 67%;
+      z-index: 3;
+      border-radius: 18px 18px 22px 22px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--f-front, linear-gradient(152deg, rgba(227, 242, 255, 0.88) 0%, rgba(176, 217, 255, 0.78) 48%, rgba(104, 176, 255, 0.84) 100%));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 -4px 16px var(--f-shadow-soft, rgba(59, 130, 246, 0.14));
+    }
+
+    /* Subtle 3D bottom thickness edge */
+    .folder-front::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -4px;
+      height: 5px;
+      border-radius: 0 0 14px 14px;
+      background: var(--f-edge, linear-gradient(180deg, rgba(59, 130, 246, 0.34), rgba(37, 99, 235, 0.08)));
+      pointer-events: none;
+    }
+
+    .bot-icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid rgba(17, 24, 39, 0.1);
+      box-shadow: 0 4px 10px var(--f-shadow-soft, rgba(37, 99, 235, 0.14));
+    }
+
+    .bot-picker-btn {
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .bot-picker-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Floating Centered Play Button inside Opened Folder */
+    .floating-play-btn {
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 16px 34px -8px rgba(37, 99, 235, 0.45),
+        0 6px 14px -3px rgba(15, 23, 42, 0.18),
+        0 0 0 5px rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* =========================================================
+       GAMEPLAY SCREEN STATES & LANDSCAPE COMPACT SUPPORT
+    ========================================================= */
+    #screen-game {
+      transition: background-color 0.2s ease;
+      touch-action: none;
+    }
+    .game-bg-neutral {
+      background: radial-gradient(circle at 50% 25%, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+    }
+    .game-bg-correct {
+      background: radial-gradient(circle at 50% 30%, #22c55e 0%, #16a34a 55%, #15803d 100%);
+    }
+    .game-bg-wrong {
+      background: radial-gradient(circle at 50% 30%, #f43f5e 0%, #e11d48 55%, #9f1239 100%);
+    }
+    .game-bg-pass {
+      background: radial-gradient(circle at 50% 30%, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+    }
+
+    #game-word-stage {
+      will-change: transform, opacity;
+    }
+    .word-stage-snap {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .game-word-display {
+      font-size: clamp(2.1rem, 9.5vw, 5.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Giant Transparent Background Timer */
+    .game-bg-timer {
+      font-size: clamp(9.5rem, 42vw, 24rem);
+      letter-spacing: -0.05em;
+      color: rgba(255, 255, 255, 0.14);
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.08);
+      transition: color 0.25s ease, transform 0.2s ease;
+    }
+
+    @keyframes bgTimerPulse {
+      0% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .game-bg-timer-urgent {
+      color: rgba(254, 202, 202, 0.26);
+      -webkit-text-stroke: 2px rgba(254, 226, 226, 0.16);
+      animation: bgTimerPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-height: 460px) {
+      .game-word-display {
+        font-size: clamp(2rem, 11vh, 4.2rem);
+      }
+      .game-bg-timer {
+        font-size: clamp(8.5rem, 66vh, 20rem);
+      }
+      .game-landscape-compact {
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.45rem !important;
+      }
+    }
+
+    /* =========================================================
+       LANDSCAPE PHONE UI OPTIMIZATIONS
+    ========================================================= */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .safe-area {
+        padding-top: max(0.45rem, env(safe-area-inset-top));
+        padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+        padding-left: max(0.85rem, env(safe-area-inset-left));
+        padding-right: max(0.85rem, env(safe-area-inset-right));
+      }
+
+      /* Home screen: fit 3D stack + controls cleanly in short landscape height */
+      #screen-home {
+        max-width: 100%;
+      }
+      #screen-home .carousel-stage {
+        min-height: 0;
+      }
+      #screen-home .folder-item {
+        width: 224px;
+        height: 148px;
+        margin-left: -112px;
+        margin-top: -74px;
+      }
+      #screen-home .folder-tab {
+        height: 26px;
+        padding: 0 11px 4px 10px;
+      }
+      #screen-home .folder-tab-title {
+        font-size: 10px;
+      }
+      #screen-home .folder-back {
+        top: 19px;
+      }
+      #screen-home .folder-papers {
+        top: 23px;
+        height: 74px;
+      }
+      #screen-home .paper-sheet {
+        height: 62px;
+        padding: 6px 8px;
+      }
+      #screen-home .folder-front {
+        padding: 10px 12px;
+      }
+      #screen-home footer {
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        padding-top: 0.15rem;
+        gap: 0.75rem;
+      }
+
+      /* Opened Folder: sleek 2-column landscape layout */
+      #screen-folder {
+        max-width: 100%;
+      }
+      #screen-folder .folder-landscape-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+      #screen-folder .folder-left-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 3.5rem;
+      }
+      #screen-folder #folder-hero-card {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+      #screen-folder .floating-play-wrap {
+        bottom: 0.65rem;
+      }
+      #screen-folder .floating-play-btn {
+        padding: 0.65rem 2.25rem;
+        font-size: 0.95rem;
+      }
+
+      /* Ready Screen: horizontal 2-column forehead briefing */
+      #screen-ready {
+        max-width: 100%;
+      }
+      #screen-ready #ready-instructions {
+        max-width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 1rem;
+        align-items: center;
+        text-align: left;
+      }
+
+      /* Gameplay Screen: bold landscape word + streamlined HUD */
+      #screen-game .game-word-display {
+        font-size: clamp(2.4rem, 13vh, 5.1rem);
+      }
+
+      /* Results Screen: 2-column landscape summary + breakdown */
+      #screen-results {
+        max-width: 100%;
+      }
+      #screen-results .results-landscape-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 0.75rem;
+        flex: 1;
+        min-height: 0;
+      }
+      #screen-results .results-left-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-bottom: 0 !important;
+        padding: 0.85rem !important;
+      }
+      #screen-results .results-right-col {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+    }
+
+    /* Animated rotate-to-landscape phone icon */
+    @keyframes phoneRotateHint {
+      0%, 18% { transform: rotate(0deg); }
+      52%, 75% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .animate-phone-rotate {
+      animation: phoneRotateHint 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      transform-origin: center center;
+    }
+
+    /* =========================================================
+       6-STAGE STREAK FIRE ANIMATIONS (Starts at 2+ Streak)
+    ========================================================= */
+    @keyframes flameDance {
+      0%   { transform: scale(1, 1) skewX(0deg) translateY(0); }
+      25%  { transform: scale(0.95, 1.07) skewX(-3.5deg) translateY(-1.5px); }
+      50%  { transform: scale(1.05, 0.95) skewX(2.5deg) translateY(0.5px); }
+      75%  { transform: scale(0.97, 1.06) skewX(3deg) translateY(-1px); }
+      100% { transform: scale(1, 1) skewX(0deg) translateY(0); }
+    }
+    .fire-flicker {
+      transform-origin: 50% 85%;
+      animation: flameDance 0.72s ease-in-out infinite;
+    }
+
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.12, 1.18); opacity: 1; }
+    }
+    .fire-core-pulse {
+      transform-origin: 50% 82%;
+      animation: corePulse 0.48s ease-in-out infinite;
+    }
+
+    @keyframes firePopBurst {
+      0%   { transform: scale(0.55) rotate(-8deg); }
+      45%  { transform: scale(1.26) rotate(4deg); }
+      75%  { transform: scale(0.94) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .fire-pop {
+      animation: firePopBurst 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes emberRise {
+      0%   { opacity: 0; transform: translate(0, 4px) scale(0.6); }
+      25%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--ex, 6px), -26px) scale(0.15); }
+    }
+    .fire-ember {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: emberRise var(--ed, 0.85s) ease-out infinite;
+      animation-delay: var(--edelay, 0s);
+    }
+
+    #streak-aura-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease, box-shadow 0.4s ease;
+      z-index: 1;
+    }
+
+    /* Dramatic Center Pop-Up Fire Animation for 2+ Streaks */
+    @keyframes streakPopupFlow {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 48px, 0) scale(0.32) rotate(-7deg);
+      }
+      22% {
+        opacity: 1;
+        transform: translate3d(0, -10px, 0) scale(1.14) rotate(3deg);
+      }
+      38% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+      74% {
+        opacity: 1;
+        transform: translate3d(0, -5px, 0) scale(1.03) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, -38px, 0) scale(1.22) rotate(0deg);
+      }
+    }
+    .streak-popup-animate {
+      animation: streakPopupFlow 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes streakShockwave {
+      0% {
+        opacity: 0.92;
+        transform: scale(0.28);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(2.25);
+      }
+    }
+    .streak-shockwave-ring {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 9999px;
+      border: 4px solid rgba(255, 224, 102, 0.85);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .streak-ring-animate {
+      animation: streakShockwave 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes streakRadialSpark {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1.15);
+      }
+      70% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--sx, 40px), var(--sy, -40px), 0) scale(0.15);
+      }
+    }
+    .streak-burst-spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: streakRadialSpark var(--sd, 0.68s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--sdelay, 0s);
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      #streak-popup-fire {
+        width: 5.25rem;
+        height: 6rem;
+      }
+      .streak-shockwave-ring {
+        width: 96px;
+        height: 96px;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-arch-grid overflow-hidden">
+
+  <!-- =========================================================
+       STARTUP SPLASH: 12-EXPRESSION BOT VISOR LOADING FLOW
+  ========================================================= -->
+  <div id="splash-loader" onclick="skipLoadingSplash()" role="status" aria-label="Loading Heads Up">
+    <div class="flex flex-col items-center justify-center px-6 text-center max-w-sm w-full">
+      <div id="splash-visor-wrap" class="visor-frame mb-6">
+        <svg id="splash-visor-svg" viewBox="0 0 200 104" class="w-full h-auto overflow-visible" aria-hidden="true">
+          <rect x="6" y="6" width="188" height="92" rx="46" ry="46" fill="#ffffff" stroke="#111827" stroke-width="5.5" />
+          <g id="splash-visor-eyes"></g>
+        </svg>
+        <div class="visor-shimmer"></div>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111827]">
+        HEADS UP!
+      </h1>
+      <p id="splash-status-label" class="text-xs sm:text-sm font-semibold text-sky-700/90 mt-1.5 h-5">
+        Waking up party bot...
+      </p>
+
+      <!-- Progress Bar -->
+      <div class="w-52 h-2 rounded-full bg-slate-200/90 overflow-hidden mt-4 border border-white/80 shadow-inner">
+        <div id="splash-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] transition-all duration-200"></div>
+      </div>
+
+      <!-- 12 Sequence Dots -->
+      <div id="splash-seq-dots" class="flex items-center justify-center gap-1.5 mt-3"></div>
+
+      <span class="text-[11px] font-medium text-slate-400 mt-5">
+        Tap anywhere to skip
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION (Replaces alert())
+  ========================================================= -->
+  <div id="toast-container" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm flex justify-center">
+    <div id="toast-box" class="hidden px-4 py-2.5 rounded-2xl bg-[#111827]/95 text-white text-xs sm:text-sm font-semibold shadow-xl border border-white/10 text-center">
+      Toast Message
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 1: HOME — MAC-STYLE VERTICAL FOLDER STACK
+  ========================================================= -->
+  <section id="screen-home" class="h-full w-full flex flex-col safe-area max-w-2xl mx-auto">
+    <!-- Top Header -->
+    <header class="shrink-0 flex items-center justify-between gap-2 pb-1">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="runLoadingSplash(true)" title="Replay Bot Intro" aria-label="Replay Bot Intro" class="btn-press w-11 h-9 rounded-2xl bg-white/95 hover:bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-1 shrink-0">
+          <svg viewBox="0 0 200 104" class="w-full h-full" aria-hidden="true">
+            <rect x="6" y="6" width="188" height="92" rx="46" ry="46" fill="#ffffff" stroke="#111827" stroke-width="8" />
+            <path d="M46 60 Q67 34 88 60" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" />
+            <path d="M112 60 Q133 34 154 60" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#111827] leading-none truncate">
+            HEADS UP!
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5 truncate">
+            Swipe stack · Tap front folder
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-sound-home" onclick="toggleSound()" class="btn-press w-10 h-10 rounded-2xl bg-white/95 hover:bg-white border border-slate-200/90 shadow-sm flex items-center justify-center" aria-label="Toggle Sound"></button>
+        <button onclick="openNewFolderModal()" class="btn-press px-3.5 h-10 rounded-2xl bg-[#111827] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-md shadow-slate-900/15 flex items-center gap-1.5">
+          <span class="text-base leading-none">+</span>
+          <span>New Folder</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mac-Style Vertical Stack Flow Carousel -->
+    <main class="flex-1 flex flex-col items-center justify-center relative min-h-0 my-1">
+      <div id="carousel-stage" class="carousel-stage" aria-label="Folder Stack Carousel"></div>
+
+      <!-- Minimalist Stack Counter -->
+      <div id="stack-flow-counter" class="pointer-events-none absolute left-1 bottom-1 text-base sm:text-2xl font-extrabold tracking-tight text-slate-400/55 select-none">
+        Stack 02—06
+      </div>
+    </main>
+
+    <!-- Bottom Controls: Open Pill, Prev / Dots / Next -->
+    <footer class="shrink-0 flex flex-col items-center gap-2.5 pb-1">
+      <button id="btn-open-active-folder" onclick="openActiveFolder()" class="btn-press px-5 py-2.5 rounded-2xl bg-white/95 hover:bg-white border border-sky-200/90 shadow-sm text-xs sm:text-sm font-bold text-[#2b5783] flex items-center gap-2 max-w-[90%] transition-colors duration-300">
+        <span id="active-folder-hint-label" class="truncate">Open Tamil Movies &amp; Shows</span>
+        <span id="active-folder-hint-arrow" class="text-sky-500 shrink-0">→</span>
+      </button>
+
+      <div class="flex items-center justify-center gap-4">
+        <button onclick="stepCarousel(-1)" class="btn-press w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-sm flex items-center justify-center text-slate-600 font-bold" aria-label="Previous Folder">
+          ↑
+        </button>
+        <div id="carousel-dots" class="flex items-center gap-1.5 flex-wrap justify-center max-w-[200px]"></div>
+        <button onclick="stepCarousel(1)" class="btn-press w-9 h-9 rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-sm flex items-center justify-center text-slate-600 font-bold" aria-label="Next Folder">
+          ↓
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: OPENED FOLDER VIEW (Manage Names & Play!)
+  ========================================================= -->
+  <section id="screen-folder" class="hidden relative h-full w-full flex-col safe-area max-w-2xl mx-auto">
+    <!-- Top Bar -->
+    <header class="shrink-0 flex items-center justify-between gap-2 pb-2.5">
+      <button onclick="closeFolderToHome()" class="btn-press px-3.5 py-2 rounded-2xl bg-white/95 hover:bg-white border border-slate-200/90 shadow-sm text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+        <span>←</span>
+        <span>Folders</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="folder-word-count-badge" class="px-3 py-1.5 rounded-full bg-sky-100/90 border border-sky-200 text-xs font-bold text-[#2b5783]">
+          28 names
+        </span>
+        <button id="btn-sound-folder" onclick="toggleSound()" class="btn-press w-9 h-9 rounded-xl bg-white/95 border border-slate-200/90 shadow-sm flex items-center justify-center" aria-label="Toggle Sound"></button>
+      </div>
+    </header>
+
+    <div class="flex-1 min-h-0 flex flex-col folder-landscape-grid">
+      <div class="folder-left-col shrink-0">
+        <!-- Folder Header & Big PLAY Card -->
+        <div id="folder-hero-card" class="shrink-0 rounded-3xl bg-gradient-to-br from-[#e8f4ff] via-white to-[#f0f7ff] border border-sky-200/80 shadow-lg shadow-sky-900/5 p-4 mb-3 transition-all duration-300">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div id="folder-view-emoji" class="w-14 h-11 rounded-2xl bg-white border border-sky-200/90 flex items-center justify-center shadow-sm shrink-0 p-1"></div>
+              <div class="min-w-0 flex-1">
+                <input id="folder-title-input" type="text" maxlength="32" aria-label="Folder Name"
+                  class="w-full bg-transparent text-lg sm:text-xl font-extrabold text-[#111827] leading-tight focus:outline-none focus:bg-white/80 focus:px-2 rounded-lg transition"
+                  oninput="previewRenamedFolderTheme()" onblur="saveRenamedFolder()" onkeydown="if(event.key==='Enter'){this.blur();}" />
+                <p id="folder-subtitle-hint" class="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Tap title to rename · Color adapts to title
+                </p>
+              </div>
+            </div>
+
+            <button id="btn-delete-folder" onclick="openDeleteFolderModal()" class="hidden btn-press px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold shrink-0">
+              Delete
+            </button>
+          </div>
+
+          <!-- Timer Duration Selector -->
+          <div class="flex items-center justify-between gap-1 bg-white/95 p-1 rounded-2xl border border-slate-200/80">
+            <span id="folder-timer-bot-icon" class="px-1.5 flex items-center justify-center shrink-0"></span>
+            <button onclick="setTimerDuration(30)" data-timer="30" class="timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">30s</button>
+            <button onclick="setTimerDuration(60)" data-timer="60" class="timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">60s</button>
+            <button onclick="setTimerDuration(90)" data-timer="90" class="timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">90s</button>
+            <button id="btn-timer-custom" onclick="openCustomTimer()" data-timer="custom" class="timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">Custom</button>
+          </div>
+
+          <!-- Custom Timer Input Bar -->
+          <div id="custom-timer-bar" class="hidden mt-2.5 flex items-center justify-between gap-2 bg-white/95 px-3 py-2 rounded-2xl border border-slate-200/80 shadow-sm animate-pop">
+            <span class="text-xs font-bold text-slate-600 shrink-0">Custom Time</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustCustomTimer(-10)" class="btn-press px-2.5 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center" aria-label="Decrease 10 seconds">−10s</button>
+              <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <input id="custom-timer-input" type="number" inputmode="numeric" min="10" max="600" value="45" aria-label="Custom timer seconds"
+                  class="w-12 bg-transparent text-center text-sm font-extrabold text-[#111827] focus:outline-none tabular-nums"
+                  oninput="applyCustomTimerInput(false)" onblur="applyCustomTimerInput(true)"
+                  onkeydown="if(event.key==='Enter'){applyCustomTimerInput(true); this.blur();}" />
+                <span class="text-xs font-bold text-slate-400">s</span>
+              </div>
+              <button type="button" onclick="adjustCustomTimer(10)" class="btn-press px-2.5 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center" aria-label="Increase 10 seconds">+10s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Add & Save Names Box -->
+        <div class="shrink-0 rounded-2xl bg-white/95 border border-slate-200/90 shadow-sm p-2.5 mb-3">
+          <div class="flex items-center gap-2">
+            <input id="input-add-name" type="text" maxlength="120"
+              placeholder="Add a name (or comma-separated names)..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+              onkeydown="if(event.key==='Enter'){addNamesToCurrentFolder();}" />
+            <button onclick="addNamesToCurrentFolder()" class="btn-press px-4 py-2 rounded-xl bg-[#111827] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shrink-0">
+              + Save
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Names List inside Folder -->
+      <div class="flex-1 min-h-0 flex flex-col rounded-3xl bg-white/90 border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="shrink-0 px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saved Names</span>
+          <button id="btn-reset-defaults" onclick="resetBuiltInWords()" class="hidden btn-press text-[11px] font-bold text-sky-600 hover:text-sky-700">
+            Reset Defaults
+          </button>
+        </div>
+        <div id="folder-names-list" class="flex-1 overflow-y-auto nice-scroll p-3 pb-24 flex flex-wrap content-start gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Centered Floating Play Button -->
+    <div class="floating-play-wrap pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-6 z-30 flex justify-center px-4">
+      <button id="btn-play-folder" onclick="goToReadyScreen()" class="pointer-events-auto btn-press floating-play-btn px-10 sm:px-12 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-[#2563eb] via-[#2b7fff] to-[#0ea5e9] hover:brightness-105 text-white font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-2.5">
+        <span class="text-sm sm:text-base leading-none">▶</span>
+        <span>Play</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3: READY & MOTION CALIBRATION SCREEN (LANDSCAPE READY)
+  ========================================================= -->
+  <section id="screen-ready" class="hidden h-full w-full flex-col justify-between safe-area max-w-3xl mx-auto">
+    <header class="shrink-0 flex items-center justify-between gap-2">
+      <button onclick="cancelToFolder()" class="btn-press px-3.5 py-2 rounded-2xl bg-white/95 border border-slate-200/90 shadow-sm text-xs sm:text-sm font-semibold text-slate-700">
+        ← Back
+      </button>
+      <div id="ready-deck-pill" class="px-3.5 py-1.5 rounded-full bg-white/95 border border-sky-200 shadow-sm text-xs font-bold text-[#2b5783]"></div>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center justify-center text-center px-1 min-h-0 overflow-y-auto nice-scroll">
+      <div id="ready-instructions" class="w-full max-w-md sm:max-w-2xl">
+        <!-- Left Column (Landscape) / Top (Portrait) -->
+        <div>
+          <!-- Rotate Phone to Landscape Prompt (auto-hides once in landscape) -->
+          <div id="landscape-rotate-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-sky-50 border border-sky-200/90 flex items-center gap-3 text-left shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-white border border-sky-200 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 28 28" class="w-6 h-6 text-sky-600 animate-phone-rotate" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <rect x="8" y="3" width="12" height="22" rx="3" />
+                <line x1="12" y1="21" x2="16" y2="21" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-sky-900">Rotate Phone to Landscape</div>
+              <div class="text-[11px] font-medium text-sky-700/90">Turn sideways &amp; hold on forehead for classic Heads Up!</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center sm:justify-start gap-3 mb-2">
+            <div class="w-20 sm:w-24 shrink-0">
+              <svg viewBox="0 0 200 104" class="w-full h-auto drop-shadow-md" aria-hidden="true">
+                <rect x="6" y="6" width="188" height="92" rx="46" ry="46" fill="#ffffff" stroke="#111827" stroke-width="6" />
+                <path d="M46 36 L78 52 L46 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M154 36 L122 52 L154 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="text-left">
+              <h2 class="text-xl sm:text-2xl font-black text-[#111827] tracking-tight leading-tight">
+                Place Sideways on Forehead
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                Screen faces your friends. Auto-calibrates during 3-2-1!
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Tilt Sensor Test Meter -->
+          <div id="ready-tilt-meter" class="rounded-2xl bg-white/95 border border-slate-200/90 p-2.5 mb-3 shadow-sm text-left">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span class="flex items-center gap-1.5 text-slate-600">
+                <span id="ready-sensor-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="ready-sensor-status">Tilt sensor ready on Start</span>
+              </span>
+              <button type="button" onclick="toggleTiltInvert()" id="btn-invert-tilt" class="btn-press px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-600">
+                Normal Tilt
+              </button>
+            </div>
+            <div class="relative h-2.5 rounded-full bg-gradient-to-r from-emerald-200 via-slate-200 to-orange-200 overflow-hidden">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400/70 -translate-x-1/2"></div>
+              <div id="ready-tilt-needle" class="absolute top-1/2 left-1/2 w-3.5 h-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#111827] border-2 border-white shadow transition-all duration-75"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-bold mt-1">
+              <span class="text-emerald-600">↓ Flip Down (Correct)</span>
+              <span class="text-slate-400">Forehead</span>
+              <span class="text-rose-600">↑ Flip Up (Wrong)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (Landscape) / Bottom (Portrait) -->
+        <div>
+          <!-- Tilt Guide Cards -->
+          <div class="grid grid-cols-2 gap-2.5 mb-3 text-left">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 shadow-sm">
+              <div class="text-sm sm:text-base font-black text-emerald-600 mb-0.5">↓ Flip Down</div>
+              <div class="text-xs font-bold text-emerald-900">CORRECT! (+1)</div>
+              <p class="text-[10px] sm:text-[11px] text-emerald-700/80 mt-0.5">Nod screen toward floor · 2+ builds Fire Streak!</p>
+            </div>
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 shadow-sm">
+              <div class="text-sm sm:text-base font-black text-rose-600 mb-0.5">↑ Flip Up</div>
+              <div class="text-xs font-bold text-rose-900">WRONG</div>
+              <p class="text-[10px] sm:text-[11px] text-rose-700/80 mt-0.5">Tilt screen toward ceiling for wrong answer</p>
+            </div>
+          </div>
+
+          <button id="btn-start-round" onclick="initiateRoundWithPermissions()" class="btn-press w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#0ea5e9] text-white font-black text-sm sm:text-lg shadow-xl shadow-blue-500/30">
+            START COUNTDOWN (3...2...1)
+          </button>
+
+          <p class="text-[11px] text-slate-400 font-medium mt-2 text-center">
+            Phone flip auto-enabled · Tap buttons &amp; ↑/↓ keys also work!
+          </p>
+        </div>
+      </div>
+
+      <!-- 3-2-1 Countdown Display -->
+      <div id="ready-countdown-wrap" class="hidden flex-col items-center justify-center">
+        <p class="text-sm sm:text-base font-bold uppercase tracking-widest text-sky-600 mb-1">
+          Hold Landscape on Forehead!
+        </p>
+        <div id="ready-countdown-num" class="text-7xl sm:text-9xl font-black text-[#111827] leading-none">
+          3
+        </div>
+        <p class="text-xs sm:text-sm font-medium text-slate-500 mt-3">
+          Calibrating forehead flip angle...
+        </p>
+      </div>
+    </main>
+
+    <div class="shrink-0 h-1"></div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4: ACTIVE GAMEPLAY (FULL-BLEED LANDSCAPE, TILT & STREAK FIRE)
+  ========================================================= -->
+  <section id="screen-game" class="hidden relative h-full w-full flex-col justify-between safe-area game-bg-neutral text-white game-landscape-compact overflow-hidden">
+    <!-- Dynamic Streak Edge Aura Overlay -->
+    <div id="streak-aura-overlay"></div>
+
+    <!-- Giant Transparent Background Timer (No Icon) -->
+    <div id="game-timer-bg-wrap" class="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center overflow-hidden select-none">
+      <span id="game-timer" class="game-bg-timer font-black tabular-nums leading-none">60</span>
+    </div>
+
+    <!-- Dramatic Pop-Up Fire Animation (Triggers on 2+ Consecutive Correct Answers) -->
+    <div id="streak-popup-overlay" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden">
+      <div id="streak-popup-inner" class="relative flex flex-col items-center justify-center">
+        <div id="streak-popup-ring" class="streak-shockwave-ring"></div>
+        <div id="streak-popup-sparks" class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible"></div>
+        <div id="streak-popup-fire" class="relative z-10 w-28 h-32 sm:w-36 sm:h-40 flex items-center justify-center"></div>
+        <div id="streak-popup-badge" class="relative z-10 -mt-2 px-5 py-1.5 rounded-full bg-black/75 border-2 border-white/40 backdrop-blur-md shadow-2xl flex items-center gap-2">
+          <span id="streak-popup-num" class="text-2xl sm:text-3xl font-black italic tracking-tight text-white tabular-nums leading-none">2x</span>
+          <span id="streak-popup-label" class="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-300 leading-none">ON FIRE!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="relative z-10 shrink-0 flex items-center justify-between gap-2 max-w-4xl w-full mx-auto">
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-black/25 border border-white/20 backdrop-blur-sm flex items-center gap-2">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white/75">Score</span>
+          <span id="game-score" class="text-lg sm:text-2xl font-black tabular-nums leading-none">0</span>
+        </div>
+
+        <!-- Animated Streak Fire Pill (Visible at Streak >= 2) -->
+        <div id="game-streak-pill" class="hidden items-center gap-1.5 pl-2 pr-3 py-1 rounded-2xl bg-black/45 border border-white/25 backdrop-blur-md shadow-lg">
+          <div class="relative w-8 h-9 flex items-center justify-center shrink-0">
+            <div id="game-streak-sparks" class="pointer-events-none absolute inset-0 overflow-visible"></div>
+            <div id="game-streak-fire-svg" class="w-8 h-9 flex items-center justify-center"></div>
+          </div>
+          <div class="flex flex-col leading-none">
+            <span id="game-streak-count" class="text-sm sm:text-base font-black tabular-nums text-white">2x</span>
+            <span id="game-streak-tier" class="text-[9px] font-extrabold uppercase tracking-wider text-amber-300">STREAK</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-game-pause" onclick="openPauseModal()" class="btn-press px-3 py-2 rounded-2xl bg-black/25 hover:bg-black/35 border border-white/20 backdrop-blur-sm flex items-center justify-center" aria-label="Pause Game"></button>
+    </header>
+
+    <!-- Center Word / Status Banner -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-3 min-h-0 max-w-5xl w-full mx-auto">
+      <!-- Swipeable Word Stage -->
+      <div id="game-word-stage" class="w-full flex flex-col items-center justify-center">
+        <!-- Main Word -->
+        <h2 id="game-word" class="game-word-display font-black text-white drop-shadow-md select-none">
+          TITANIC
+        </h2>
+      </div>
+
+      <!-- Flash Feedback Text ("CORRECT!" / "PASS!") + Streak Callout -->
+      <div class="flex items-center justify-center gap-2 mt-2 min-h-[2.1rem]">
+        <div id="game-feedback-badge" class="hidden px-5 py-1 rounded-full bg-white/20 border border-white/35 text-sm sm:text-lg font-black uppercase tracking-widest">
+          CORRECT!
+        </div>
+        <div id="game-streak-callout" class="hidden items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/45 border border-white/30 text-xs sm:text-sm font-black uppercase tracking-wider">
+          <span id="game-streak-callout-fire" class="w-5 h-6 inline-flex items-center justify-center"></span>
+          <span id="game-streak-callout-text">2 STREAK!</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Touch Controls -->
+    <footer class="relative z-10 shrink-0 grid grid-cols-3 gap-2.5 max-w-2xl w-full mx-auto pt-1">
+      <button onclick="triggerAnswer('correct')" class="btn-press py-2.5 sm:py-3.5 rounded-2xl bg-white text-[#1d4ed8] hover:bg-sky-50 font-black text-xs sm:text-base shadow-lg flex items-center justify-center gap-1.5">
+        <span>✓</span>
+        <span>CORRECT</span>
+      </button>
+      <button onclick="triggerAnswer('pass')" class="btn-press py-2.5 sm:py-3.5 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-200/40 backdrop-blur-sm text-white font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5">
+        <span>↓</span>
+        <span>PASS</span>
+      </button>
+      <button onclick="triggerAnswer('wrong')" class="btn-press py-2.5 sm:py-3.5 rounded-2xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-200/40 backdrop-blur-sm text-white font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5">
+        <span>✕</span>
+        <span>WRONG</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 5: ROUND RESULTS & CONFETTI
+  ========================================================= -->
+  <section id="screen-results" class="hidden h-full w-full flex-col safe-area max-w-3xl mx-auto relative">
+    <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-10"></canvas>
+
+    <div class="relative z-20 flex-1 min-h-0 flex flex-col results-landscape-grid">
+      <!-- Results Header Card -->
+      <div class="results-left-col shrink-0 rounded-3xl bg-white/95 border border-sky-200/80 shadow-lg p-4 sm:p-5 mb-3 text-center">
+        <div id="results-bot-visor" class="w-24 sm:w-28 mx-auto mb-1.5"></div>
+
+        <h2 id="results-headline" class="text-xl sm:text-3xl font-black text-[#111827] leading-tight">
+          Time's Up!
+        </h2>
+        <p id="results-deck-name" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">
+          Movies &amp; Shows • 60s Round
+        </p>
+
+        <div class="grid grid-cols-4 gap-2 mt-3.5">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-1">
+            <div id="stat-score" class="text-xl sm:text-2xl font-black text-emerald-600 tabular-nums">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-emerald-800/80">Correct</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 py-2 px-1">
+            <div id="stat-wrong" class="text-xl sm:text-2xl font-black text-rose-600 tabular-nums">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-rose-800/80">Wrong</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 py-2 px-1">
+            <div id="stat-passed" class="text-xl sm:text-2xl font-black text-amber-600 tabular-nums">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-amber-800/80">Passed</div>
+          </div>
+          <div class="rounded-2xl bg-fuchsia-50 border border-fuchsia-200 py-2 px-1 flex flex-col items-center justify-center">
+            <div class="flex items-center justify-center gap-0.5">
+              <span id="stat-streak-fire" class="inline-flex items-center justify-center"></span>
+              <span id="stat-streak" class="text-xl sm:text-2xl font-black text-fuchsia-600 tabular-nums">0</span>
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-fuchsia-800/80">Best Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word-by-Word Breakdown + Actions -->
+      <div class="results-right-col flex-1 min-h-0 flex flex-col">
+        <div class="flex-1 min-h-0 flex flex-col rounded-3xl bg-white/90 border border-slate-200/80 shadow-sm overflow-hidden mb-3">
+          <div class="shrink-0 px-4 py-2 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Round Breakdown
+          </div>
+          <div id="results-list" class="flex-1 overflow-y-auto nice-scroll p-3 space-y-2"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="shrink-0 grid grid-cols-3 gap-2 pb-0.5">
+          <button onclick="playSameFolderAgain()" class="btn-press py-3 px-2 rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#0ea5e9] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-500/25">
+            ↻ Play Again
+          </button>
+          <button onclick="openCurrentDeckFolder()" class="btn-press py-3 px-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-[#2b5783] font-bold text-xs sm:text-sm shadow-sm">
+            Open Folder
+          </button>
+          <button onclick="returnHomeFromResults()" class="btn-press py-3 px-2 rounded-2xl bg-[#111827] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm">
+            All Folders
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL: PAUSE MENU
+  ========================================================= -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-white border border-slate-200 p-6 text-center shadow-2xl animate-pop">
+      <div id="modal-pause-bot-icon" class="w-24 mx-auto mb-2 flex justify-center"></div>
+      <h3 class="text-xl font-extrabold text-[#111827] mb-1">Game Paused</h3>
+      <p class="text-xs text-slate-500 mb-5">Take a breather or recalibrate your angle.</p>
+      <div class="space-y-2.5">
+        <button onclick="resumeGame()" class="btn-press w-full py-3 rounded-2xl bg-[#2563eb] text-white font-bold text-sm">
+          ▶ Resume
+        </button>
+        <button onclick="recalibrateNow(); resumeGame();" class="btn-press w-full py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-[#2b5783] font-semibold text-sm border border-sky-200">
+          Recalibrate &amp; Resume
+        </button>
+        <button onclick="endRoundEarly()" class="btn-press w-full py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-sm border border-amber-200">
+          End Round &amp; See Score
+        </button>
+        <button onclick="cancelToFolder()" class="btn-press w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-sm border border-rose-200">
+          ✕ Back to Folder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CREATE NEW FOLDER
+  ========================================================= -->
+  <div id="modal-new-folder" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-5 shadow-2xl animate-pop max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span id="modal-new-folder-bot-icon" class="flex items-center justify-center"></span>
+          <h3 class="text-lg font-extrabold text-[#111827]">Create New Folder</h3>
+        </div>
+        <button onclick="closeNewFolderModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600" aria-label="Close">✕</button>
+      </div>
+
+      <div class="space-y-3 overflow-y-auto nice-scroll pr-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Choose Bot Icon</label>
+          <div id="bot-icon-picker" class="grid grid-cols-4 gap-2"></div>
+          <input id="new-folder-bot-key" type="hidden" value="bot-party" />
+        </div>
+
+        <div>
+          <label for="new-folder-name" class="block text-xs font-semibold text-slate-500 mb-1">Folder Name</label>
+          <input id="new-folder-name" type="text" maxlength="32" placeholder="e.g., Friends Inside Jokes"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div>
+          <label for="new-folder-words" class="block text-xs font-semibold text-slate-500 mb-1">
+            Initial Names / Words <span class="text-slate-400 font-normal">(optional — you can add inside)</span>
+          </label>
+          <textarea id="new-folder-words" rows="4" placeholder="Late to brunch, Karaoke night, Lost the keys..."
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-400 resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button onclick="closeNewFolderModal()" class="btn-press px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Cancel</button>
+        <button onclick="createNewFolder()" class="btn-press px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+          Create Folder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: DELETE FOLDER CONFIRMATION (Replaces confirm())
+  ========================================================= -->
+  <div id="modal-delete-confirm" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-white border border-slate-200 p-5 text-center shadow-2xl animate-pop">
+      <div id="modal-delete-bot-icon" class="w-24 mx-auto mb-2 flex justify-center"></div>
+      <h3 class="text-lg font-extrabold text-[#111827] mb-1">Delete this folder?</h3>
+      <p id="delete-confirm-desc" class="text-xs text-slate-500 mb-4">
+        All saved names inside this folder will be permanently removed.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeDeleteFolderModal()" class="btn-press py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button onclick="confirmDeleteCurrentFolder()" class="btn-press py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION SCRIPT
+  ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+       1. CURATED DEFAULT DECKS, TITLE COLOR THEMES & STORAGE KEYS
+    ========================================================= */
+    const STORAGE_KEY_DECKS = 'headsup_folders_v4';
+    const STORAGE_KEY_DECKS_PREV = 'headsup_folders_v3';
+    const STORAGE_KEY_SOUND = 'headsup_sound_v3';
+
+    /* Title-driven frosted folder color palettes */
+    const FOLDER_THEMES = {
+      crimson: {
+        tab: 'linear-gradient(180deg, #fda4af 0%, #fb7185 100%)',
+        back: 'linear-gradient(155deg, #fb7185 0%, #f43f5e 55%, #be123c 100%)',
+        front: 'linear-gradient(152deg, rgba(255, 241, 242, 0.91) 0%, rgba(254, 205, 211, 0.82) 48%, rgba(251, 113, 133, 0.86) 100%)',
+        edge: 'linear-gradient(180deg, rgba(225, 29, 72, 0.34), rgba(190, 18, 60, 0.08))',
+        shadow: 'rgba(225, 29, 72, 0.30)',
+        shadowSoft: 'rgba(244, 63, 94, 0.16)',
+        ink: '#881337',
+        accent: '#e11d48',
+        border: '#fecdd3',
+        softBg: 'linear-gradient(135deg, #fff1f2 0%, #ffffff 55%, #ffe4e6 100%)',
+        chipBg: '#fff1f2',
+        chipBorder: '#fecdd3',
+        chipText: '#881337',
+        playGrad: 'linear-gradient(90deg, #e11d48 0%, #f43f5e 55%, #fb7185 100%)'
+      },
+      amber: {
+        tab: 'linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%)',
+        back: 'linear-gradient(155deg, #fbbf24 0%, #f97316 55%, #c2410c 100%)',
+        front: 'linear-gradient(152deg, rgba(255, 251, 235, 0.91) 0%, rgba(254, 215, 170, 0.83) 48%, rgba(251, 146, 60, 0.86) 100%)',
+        edge: 'linear-gradient(180deg, rgba(234, 88, 12, 0.34), rgba(194, 65, 12, 0.08))',
+        shadow: 'rgba(234, 88, 12, 0.28)',
+        shadowSoft: 'rgba(249, 115, 22, 0.16)',
+        ink: '#7c2d12',
+        accent: '#ea580c',
+        border: '#fed7aa',
+        softBg: 'linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #ffedd5 100%)',
+        chipBg: '#fff7ed',
+        chipBorder: '#fed7aa',
+        chipText: '#7c2d12',
+        playGrad: 'linear-gradient(90deg, #ea580c 0%, #f97316 55%, #f59e0b 100%)'
+      },
+      emerald: {
+        tab: 'linear-gradient(180deg, #6ee7b7 0%, #34d399 100%)',
+        back: 'linear-gradient(155deg, #34d399 0%, #10b981 55%, #047857 100%)',
+        front: 'linear-gradient(152deg, rgba(236, 253, 245, 0.91) 0%, rgba(167, 243, 208, 0.82) 48%, rgba(52, 211, 153, 0.84) 100%)',
+        edge: 'linear-gradient(180deg, rgba(16, 185, 129, 0.34), rgba(4, 120, 87, 0.08))',
+        shadow: 'rgba(16, 185, 129, 0.28)',
+        shadowSoft: 'rgba(16, 185, 129, 0.16)',
+        ink: '#064e3b',
+        accent: '#059669',
+        border: '#a7f3d0',
+        softBg: 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%, #d1fae5 100%)',
+        chipBg: '#ecfdf5',
+        chipBorder: '#a7f3d0',
+        chipText: '#064e3b',
+        playGrad: 'linear-gradient(90deg, #059669 0%, #10b981 55%, #14b8a6 100%)'
+      },
+      violet: {
+        tab: 'linear-gradient(180deg, #c4b5fd 0%, #a78bfa 100%)',
+        back: 'linear-gradient(155deg, #a78bfa 0%, #8b5cf6 55%, #6d28d9 100%)',
+        front: 'linear-gradient(152deg, rgba(245, 243, 255, 0.91) 0%, rgba(221, 214, 254, 0.82) 48%, rgba(167, 139, 250, 0.86) 100%)',
+        edge: 'linear-gradient(180deg, rgba(124, 58, 237, 0.34), rgba(109, 40, 217, 0.08))',
+        shadow: 'rgba(124, 58, 237, 0.28)',
+        shadowSoft: 'rgba(139, 92, 246, 0.16)',
+        ink: '#4c1d95',
+        accent: '#7c3aed',
+        border: '#ddd6fe',
+        softBg: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 55%, #ede9fe 100%)',
+        chipBg: '#f5f3ff',
+        chipBorder: '#ddd6fe',
+        chipText: '#4c1d95',
+        playGrad: 'linear-gradient(90deg, #6d28d9 0%, #8b5cf6 55%, #a855f7 100%)'
+      },
+      fuchsia: {
+        tab: 'linear-gradient(180deg, #f0abfc 0%, #e879f9 100%)',
+        back: 'linear-gradient(155deg, #e879f9 0%, #d946ef 55%, #a21caf 100%)',
+        front: 'linear-gradient(152deg, rgba(253, 244, 255, 0.91) 0%, rgba(245, 208, 254, 0.82) 48%, rgba(232, 121, 249, 0.84) 100%)',
+        edge: 'linear-gradient(180deg, rgba(192, 38, 211, 0.34), rgba(162, 28, 175, 0.08))',
+        shadow: 'rgba(192, 38, 211, 0.28)',
+        shadowSoft: 'rgba(217, 70, 239, 0.16)',
+        ink: '#701a75',
+        accent: '#c026d3',
+        border: '#f5d0fe',
+        softBg: 'linear-gradient(135deg, #fdf4ff 0%, #ffffff 55%, #fae8ff 100%)',
+        chipBg: '#fdf4ff',
+        chipBorder: '#f5d0fe',
+        chipText: '#701a75',
+        playGrad: 'linear-gradient(90deg, #a21caf 0%, #d946ef 55%, #ec4899 100%)'
+      },
+      sky: {
+        tab: 'linear-gradient(180deg, #9ad0ff 0%, #6cb5ff 100%)',
+        back: 'linear-gradient(155deg, #8cc8ff 0%, #56a3fb 55%, #2563eb 100%)',
+        front: 'linear-gradient(152deg, rgba(227, 242, 255, 0.90) 0%, rgba(176, 217, 255, 0.80) 48%, rgba(104, 176, 255, 0.85) 100%)',
+        edge: 'linear-gradient(180deg, rgba(59, 130, 246, 0.34), rgba(37, 99, 235, 0.08))',
+        shadow: 'rgba(37, 99, 235, 0.30)',
+        shadowSoft: 'rgba(59, 130, 246, 0.16)',
+        ink: '#1e3a8a',
+        accent: '#2563eb',
+        border: '#bae6fd',
+        softBg: 'linear-gradient(135deg, #e8f4ff 0%, #ffffff 55%, #e0f2fe 100%)',
+        chipBg: '#f0f9ff',
+        chipBorder: '#bae6fd',
+        chipText: '#1e3a5f',
+        playGrad: 'linear-gradient(90deg, #2563eb 0%, #2b7fff 55%, #0ea5e9 100%)'
+      },
+      teal: {
+        tab: 'linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%)',
+        back: 'linear-gradient(155deg, #2dd4bf 0%, #14b8a6 55%, #0f766e 100%)',
+        front: 'linear-gradient(152deg, rgba(240, 253, 250, 0.91) 0%, rgba(153, 246, 228, 0.82) 48%, rgba(45, 212, 191, 0.84) 100%)',
+        edge: 'linear-gradient(180deg, rgba(13, 148, 136, 0.34), rgba(15, 118, 110, 0.08))',
+        shadow: 'rgba(13, 148, 136, 0.28)',
+        shadowSoft: 'rgba(20, 184, 166, 0.16)',
+        ink: '#134e4a',
+        accent: '#0d9488',
+        border: '#99f6e4',
+        softBg: 'linear-gradient(135deg, #f0fdfa 0%, #ffffff 55%, #ccfbf1 100%)',
+        chipBg: '#f0fdfa',
+        chipBorder: '#99f6e4',
+        chipText: '#134e4a',
+        playGrad: 'linear-gradient(90deg, #0f766e 0%, #14b8a6 55%, #06b6d4 100%)'
+      },
+      indigo: {
+        tab: 'linear-gradient(180deg, #a5b4fc 0%, #818cf8 100%)',
+        back: 'linear-gradient(155deg, #818cf8 0%, #6366f1 55%, #4338ca 100%)',
+        front: 'linear-gradient(152deg, rgba(238, 242, 255, 0.91) 0%, rgba(199, 210, 254, 0.82) 48%, rgba(129, 140, 248, 0.85) 100%)',
+        edge: 'linear-gradient(180deg, rgba(79, 70, 229, 0.34), rgba(67, 56, 202, 0.08))',
+        shadow: 'rgba(79, 70, 229, 0.30)',
+        shadowSoft: 'rgba(99, 102, 241, 0.16)',
+        ink: '#312e81',
+        accent: '#4f46e5',
+        border: '#c7d2fe',
+        softBg: 'linear-gradient(135deg, #eef2ff 0%, #ffffff 55%, #e0e7ff 100%)',
+        chipBg: '#eef2ff',
+        chipBorder: '#c7d2fe',
+        chipText: '#312e81',
+        playGrad: 'linear-gradient(90deg, #4338ca 0%, #6366f1 55%, #3b82f6 100%)'
+      }
+    };
+
+    const FOLDER_THEME_KEYS = Object.keys(FOLDER_THEMES);
+
+    function getFolderTheme(title) {
+      const t = String(title || '').toLowerCase();
+      if (/movie|cinema|tamil|kollywood|film|show|series|tv|drama|bollywood|hollywood/.test(t)) return FOLDER_THEMES.crimson;
+      if (/food|drink|dish|menu|hotel|restaurant|biryani|biriyani|tiffin|snack|sweet|cook|indian|tn|spice|cafe/.test(t)) return FOLDER_THEMES.amber;
+      if (/animal|wild|pet|zoo|bird|nature|jungle|forest|fish/.test(t)) return FOLDER_THEMES.emerald;
+      if (/act|charade|mime|dance|action|party|joke|friend|fun|game/.test(t)) return FOLDER_THEMES.violet;
+      if (/celeb|icon|hero|star|music|song|singer|sport|cricket|ipl/.test(t)) return FOLDER_THEMES.fuchsia;
+      if (/world|travel|place|city|country|chennai|map|global|around/.test(t)) return FOLDER_THEMES.sky;
+      if (/tech|code|science|space|car|bike|gadget|school|college/.test(t)) return FOLDER_THEMES.teal;
+
+      // Deterministic title hash so every custom folder title gets its own consistent color
+      let hash = 0;
+      for (let i = 0; i < t.length; i++) {
+        hash = ((hash << 5) - hash) + t.charCodeAt(i);
+        hash |= 0;
+      }
+      return FOLDER_THEMES[FOLDER_THEME_KEYS[Math.abs(hash) % FOLDER_THEME_KEYS.length]];
+    }
+
+    function folderThemeStyleAttr(theme) {
+      return [
+        `--f-tab:${theme.tab}`,
+        `--f-back:${theme.back}`,
+        `--f-front:${theme.front}`,
+        `--f-edge:${theme.edge}`,
+        `--f-shadow:${theme.shadow}`,
+        `--f-shadow-soft:${theme.shadowSoft}`,
+        `--f-ink:${theme.ink}`,
+        `--f-accent:${theme.accent}`
+      ].join(';');
+    }
+
+    const DEFAULT_DECKS = [
+      {
+        id: 'act-it-out',
+        name: 'Act It Out',
+        botIcon: 'bot-act',
+        isBuiltIn: true,
+        words: [
+          'Brushing Teeth', 'Riding a Rollercoaster', 'Walking a Tightrope', 'Playing Air Guitar',
+          'Flipping a Pancake', 'Milking a Cow', 'Taking a Selfie', 'Doing Yoga',
+          'Swimming with Sharks', 'Opening a Pickle Jar', 'Parallel Parking', 'Catching a Butterfly',
+          'Bowling a Strike', 'Blowing Up a Balloon', 'Texting While Walking', 'Skiing Downhill',
+          'Juggling Balls', 'Changing a Diaper', 'Hailing a Taxi', 'Eating Spicy Food',
+          'Mowing the Lawn', 'Playing the Drums', 'Ice Skating', 'Fishing a Big Catch',
+          'Building a Snowman', 'Rock Climbing', 'Chopping Onions', 'Surfing a Wave'
+        ]
+      },
+      {
+        id: 'movies-shows',
+        name: 'Tamil Movies & Shows',
+        botIcon: 'bot-movies',
+        isBuiltIn: true,
+        words: [
+          /* Trending & Recent Blockbusters */
+          'Leo', 'Jailer', 'Vikram', 'Ponniyin Selvan: I', 'Ponniyin Selvan: II',
+          'Amaran', 'Maharaja', 'The Greatest of All Time (GOAT)', 'Vettaiyan', 'Lubber Pandhu',
+          'Vaazhai', 'Meiyazhagan', 'Viduthalai Part 1', 'Viduthalai Part 2', 'Raayan',
+          'Aranmanai 4', 'Garudan', 'Demonte Colony 2', 'Kottukkaali', 'Thangalaan',
+          'Indian 2', 'Captain Miller', 'Ayalaan', 'Lover', 'Star',
+          'Maaveeran', 'Mark Antony', 'Jigarthanda DoubleX', 'Chithha', 'Dada',
+          'Good Night', 'Por Thozhil', 'Parking', 'Maamannan', 'Thunivu',
+          'Varisu', 'Vaathi', 'Thiruchitrambalam', 'Love Today', 'Sardar',
+          'Vendhu Thanindhathu Kaadu', 'Gargi', 'Mahaan', 'Don', 'Beast',
+          'Valimai', 'Etharkkum Thunindhavan', 'Kaathuvaakula Rendu Kaadhal', 'Taanakkaran', 'Rocky',
+          'Master', 'Jai Bhim', 'Maanaadu', 'Doctor', 'Sarpatta Parambarai',
+          'Karnan', 'Mandela', 'Sulthan', 'Koozhangal', 'Coolie',
+          'Vidaamuyarchi', 'Good Bad Ugly', 'Thug Life', 'Retro', 'Dragon',
+          'Kudumbasthan', 'Tourist Family', 'Veera Dheera Sooran', 'Jana Nayagan', 'Madharaasi',
+
+          /* 2015–2020 Modern Classics & Superhits */
+          'Soorarai Pottru', 'Asuran', 'Kaithi', 'Super Deluxe', 'Bigil',
+          'Petta', 'Viswasam', 'Comali', 'Nerkonda Paarvai', 'Peranbu',
+          '96', 'Vada Chennai', 'Ratsasan', 'Pariyerum Perumal', 'Kaala',
+          '2.0', 'Sarkar', 'Kadaikutty Singam', 'Imaikkaa Nodigal', 'Irumbu Thirai',
+          'Kolamaavu Kokila', 'Chekka Chivantha Vaanam', 'Vikram Vedha', 'Mersal', 'Theeran Adhigaaram Ondru',
+          'Maanagaram', 'Aruvi', 'Taramani', 'Aval', 'Velaikkaran',
+          'Kabali', 'Theri', '24', 'Visaranai', 'Iraivi',
+          'Irudhi Suttru', 'Remo', 'Achcham Yenbadhu Madamaiyada', 'Dhuruvangal Pathinaaru', 'Joker',
+          'Thani Oruvan', 'Baahubali: The Beginning', 'Baahubali 2: The Conclusion', 'O Kadhal Kanmani', 'Naanum Rowdy Dhaan',
+          'Kaaka Muttai', 'Papanasam', 'Vedalam', 'Yennai Arindhaal', 'I',
+          'Indru Netru Naalai', 'Demonte Colony', 'Maya', 'Kuttram Kadithal', 'Enakkul Oruvan',
+          'Uttama Villain', 'Kaththi', 'Jigarthanda', 'Velaiilla Pattadhari (VIP)', 'Madras',
+
+          /* 2005–2014 Fan Favorites & Mass Hits */
+          'Sathuranga Vettai', 'Mundasupatti', 'Veeram', 'Jilla', 'Kochadaiiyaan',
+          'Soodhu Kavvum', 'Raja Rani', 'Vishwaroopam', 'Singam II', 'Arrambam',
+          'Ethir Neechal', 'Maryan', 'Varuthapadatha Valibar Sangam', 'Neram', 'Pizza',
+          'Thuppakki', 'Nanban', 'Naan Ee', 'Kumki', 'Sundarapandian',
+          'Naduvula Konjam Pakkatha Kaanom', 'Vazhakku Enn 18/9', 'Mankatha', 'Aadukalam', 'Ko',
+          'Deiva Thirumagal', 'Engeyum Eppodhum', 'Aaranya Kaandam', '7aum Arivu', 'Mayakkam Enna',
+          'Enthiran', 'Vinnaithaandi Varuvaayaa', 'Singam', 'Paiyaa', 'Madrasapattinam',
+          'Boss Engira Bhaskaran', 'Aayirathil Oruvan', 'Mynaa', 'Kalavani', 'Angadi Theru',
+          'Ayan', 'Nadodigal', 'Pasanga', 'Vaaranam Aayiram', 'Subramaniapuram',
+          'Dasavathaaram', 'Yaaradi Nee Mohini', 'Santosh Subramaniam', 'Abhiyum Naanum', 'Anjathe',
+          'Saroja', 'Sivaji: The Boss', 'Paruthiveeran', 'Polladhavan', 'Pokkiri',
+          'Billa', 'Chennai 600028', 'Mozhi', 'Unnale Unnale', 'Vettaiyaadu Vilaiyaadu',
+          'Veyil', 'Pudhupettai', 'Imsai Arasan 23rd Pulikecei', 'Sillunu Oru Kaadhal', 'Varalaru',
+          'Thiruvilaiyaadal Aarambam',
+
+          /* Evergreens & All-Time Kollywood Classics */
+          'Anniyan', 'Chandramukhi', 'Ghajini', 'Raam', 'Sandakozhi',
+          'Sachein', 'Ghilli', 'Virumaandi', 'Autograph', '7G Rainbow Colony',
+          'Kaadhal', 'Aayutha Ezhuthu', 'Vasool Raja MBBS', 'M. Kumaran Son of Mahalakshmi', 'Anbe Sivam',
+          'Kaakha Kaakha', 'Saamy', 'Pithamagan', 'Thirumalai', 'Dhool',
+          'Boys', 'Kannathil Muthamittal', 'Panchathanthiram', 'Run', 'Mounam Pesiyadhe',
+          'Ramanaa', 'Baba', 'Minnale', 'Dhill', 'Friends',
+          'Nandha', 'Citizen', 'Alaipayuthey', 'Kandukondain Kandukondain', 'Hey Ram',
+          'Kushi', 'Thenali', 'Rhythm', 'Padayappa', 'Mudhalvan',
+          'Sethu', 'Vaalee', 'Amarkalam', 'Jeans', 'Kaadhal Mannan',
+          'Minsara Kanavu', 'Iruvar', 'Kadhalukku Mariyadhai', 'Indian', 'Avvai Shanmughi',
+          'Kadhal Kottai', 'Baashha', 'Bombay', 'Muthu', 'Aasai',
+          'Kadhalan', 'Mahanadhi', 'Gentleman', 'Roja', 'Thevar Magan',
+          'Annamalai', 'Thalapathi', 'Michael Madana Kama Rajan', 'Apoorva Sagodharargal', 'Nayakan',
+          'Mouna Ragam', 'Agni Natchathiram', 'Thillu Mullu', 'Mullum Malarum',
+
+          /* Iconic Tamil TV Shows & Web Series */
+          'Cooku with Comali', 'Bigg Boss Tamil', 'Super Singer', 'Neeya Naana', 'Lollu Sabha',
+          'Kalakka Povathu Yaaru', 'Kana Kaanum Kaalangal', 'Metti Oli', 'Marmadesam', 'Kolangal',
+          'Ethirneechal (Serial)', 'Saravanan Meenatchi', 'Suzhal: The Vortex', 'Vilangu', 'Vadhandhi',
+          'Ayali', 'Mathagam', 'Inspector Rishi', 'Heart Beat', 'Uppu Puli Kaaram'
+        ]
+      },
+      {
+        id: 'animals',
+        name: 'Animals',
+        botIcon: 'bot-animals',
+        isBuiltIn: true,
+        words: [
+          'Penguin', 'Kangaroo', 'Octopus', 'Giraffe',
+          'Chameleon', 'Flamingo', 'Sloth', 'Elephant',
+          'Dolphin', 'Koala', 'Cheetah', 'Peacock',
+          'Hedgehog', 'Gorilla', 'Polar Bear', 'Crocodile',
+          'Jellyfish', 'Panda', 'Raccoon', 'Platypus',
+          'Meerkat', 'Cobra', 'Toucan', 'Hippopotamus',
+          'Bald Eagle', 'Seahorse', 'Red Panda', 'Llama'
+        ]
+      },
+      {
+        id: 'food-drinks',
+        name: 'TN & Indian Foods',
+        botIcon: 'bot-food',
+        isBuiltIn: true,
+        words: [
+          /* Tamil Nadu Tiffin & Dosa Varieties */
+          'Masala Dosa', 'Ghee Roast', 'Paper Roast', 'Podi Dosa', 'Rava Dosa',
+          'Onion Uttapam', 'Kal Dosa', 'Egg Dosa', 'Madurai Kari Dosa', 'Adai Avial',
+          'Mallipoo Idli', 'Mini Tiffin', 'Sambar Idli', 'Podi Idli', 'Ven Pongal',
+          'Sakkarai Pongal', 'Medu Vada', 'Masala Vada', 'Curd Vada', 'Sambar Vada',
+          'Poori Masala', 'Chola Poori', 'Idiyappam & Paya', 'Appam & Coconut Milk', 'Puttu Kadala Curry',
+          'Rava Upma', 'Rava Kichadi', 'Kuzhi Paniyaram', 'Sevai (Lemon & Coconut)', 'Ragi Koozh',
+
+          /* Parotta & Night Kadai Specials */
+          'Malabar Parotta', 'Madurai Bun Parotta', 'Coin Parotta', 'Veechu Parotta', 'Kothu Parotta',
+          'Egg Kothu Parotta', 'Chicken Kothu Parotta', 'Ceylon Parotta', 'Kizhi Parotta', 'Nool Parotta',
+          'Chilli Parotta', 'Wheat Parotta', 'Chapathi Kurma', 'Empty Salna',
+
+          /* Biriyani & South Indian Rice Varieties */
+          'Ambur Biriyani', 'Dindigul Thalappakatti Biriyani', 'Chennai Mutton Biriyani', 'Hyderabadi Dum Biriyani', 'Chicken 65 Biriyani',
+          'Kuska', 'Kongu Arisi Paruppu Sadam', 'Sambar Sadam', 'Curd Rice', 'Lemon Rice',
+          'Puliyodharai (Tamarind Rice)', 'Tomato Rice', 'Coconut Rice', 'Ghee Rice', 'Mushroom Biriyani',
+
+          /* Full Meals (Saapadu) & Traditional Sides */
+          'South Indian Full Meals', 'Vatha Kuzhambu', 'Mor Kuzhambu', 'Pepper Rasam', 'Meen Kuzhambu',
+          'Kara Kuzhambu', 'Avial', 'Keerai Kootu', 'Potato Roast', 'Vazhaipoo Vadai', 'Appalam',
+
+          /* Chettinad & Non-Veg Restaurant Specials */
+          'Chicken 65', 'Chettinad Chicken Curry', 'Pepper Chicken', 'Pallipalayam Chicken', 'Chicken Chukka',
+          'Mutton Chukka', 'Mutton Kola Urundai', 'Nattu Kozhi Kuzhambu', 'Vanjiram Fish Fry', 'Nethili Fry',
+          'Prawn Thokku', 'Nandu Rasam (Crab Soup)', 'Kalakki', 'Half Boil', 'Egg Podimas',
+
+          /* Popular Indian Restaurant Dishes */
+          'Butter Naan', 'Garlic Naan', 'Paneer Butter Masala', 'Butter Chicken', 'Tandoori Chicken',
+          'Kadai Paneer', 'Gobi 65', 'Gobi Manchurian', 'Mushroom Pepper Fry', 'Dal Makhani',
+          'Chole Bhature', 'Pav Bhaji', 'Pani Puri', 'Samosa', 'Veg Fried Rice', 'Chicken Fried Rice',
+
+          /* Sweets, Snacks & Drinks */
+          'Degree Filter Coffee', 'Madurai Jigarthanda', 'Badam Milk', 'Rose Milk', 'Nannari Sarbath',
+          'Elaneer Payasam', 'Pal Payasam', 'Mysore Pak', 'Tirunelveli Halwa', 'Jangiri',
+          'Gulab Jamun', 'Rava Kesari', 'Rasmalai', 'Adhirasam', 'Murukku',
+          'Vazhakkai Bajji', 'Mysore Bonda', 'Masala Chai'
+        ]
+      },
+      {
+        id: 'superheroes',
+        name: 'Celebrities & Icons',
+        botIcon: 'bot-icons',
+        isBuiltIn: true,
+        words: [
+          'Taylor Swift', 'Iron Man', 'Cristiano Ronaldo', 'Beyoncé',
+          'Batman', 'Spider-Man', 'Albert Einstein', 'Oprah Winfrey',
+          'Lionel Messi', 'Wonder Woman', 'Elon Musk', 'Rihanna',
+          'Dwayne Johnson', 'Cleopatra', 'Leonardo DiCaprio', 'Serena Williams',
+          'Michael Jackson', 'Harry Potter', 'Sherlock Holmes', 'Lady Gaga',
+          'Shakira', 'Captain America', 'Marilyn Monroe', 'Tom Cruise',
+          'Barbie', 'Darth Vader', 'Pikachu', 'Mario'
+        ]
+      },
+      {
+        id: 'around-the-world',
+        name: 'Around the World',
+        botIcon: 'bot-world',
+        isBuiltIn: true,
+        words: [
+          'Eiffel Tower', 'Taj Mahal', 'Statue of Liberty', 'Great Wall of China',
+          'Pyramids of Giza', 'Colosseum', 'Sydney Opera House', 'Mount Everest',
+          'Toothbrush', 'Umbrella', 'Backpack', 'Headphones',
+          'Coffee Mug', 'Sunglasses', 'Alarm Clock', 'Microwave',
+          'Skateboard', 'Telescope', 'Flashlight', 'Guitar',
+          'Passport', 'Compass', 'Hammock', 'Bicycle',
+          'Hot Air Balloon', 'Submarine', 'Lighthouse', 'Ferris Wheel'
+        ]
+      }
+    ];
+
+    /* =========================================================
+       2. APPLICATION STATE
+    ========================================================= */
+    const state = {
+      screen: 'home',          // 'home' | 'folder' | 'ready' | 'game' | 'results'
+      decks: [],
+      activeIndex: 1,
+      selectedDeck: null,
+      roundDuration: 60,
+      isCustomTimer: false,
+      soundEnabled: true,
+
+      // Gameplay state
+      isPlaying: false,
+      isPaused: false,
+      timeLeft: 60,
+      score: 0,
+      passCount: 0,
+      streak: 0,
+      maxStreak: 0,
+      wordQueue: [],
+      currentWord: '',
+      roundLog: [],            // { word: string, status: 'correct' | 'wrong' | 'pass', wasPassed?: boolean }
+      timerInterval: null,
+      countdownInterval: null,
+      feedbackTimeout: null,
+      streakPopupTimeout: null,
+      answerLocked: false,
+
+      // Tilt Sensor State (Landscape & Portrait Gimbal-Free + DeviceMotion Fallback)
+      sensorActive: false,
+      sensorListening: false,
+      sensorSource: null,      // 'orientation' | 'motion'
+      lastOrientationTime: 0,
+      currentTiltDeg: 0,       // +deg = tilted UP (Pass), -deg = tilted DOWN (Correct)
+      lastRawTiltDeg: null,
+      baselineTiltDeg: 0,      // calibrated forehead upright angle
+      calibrationSamples: [],
+      isCalibrating: false,
+      tiltNeutralReady: true,  // hysteresis lock until returned near neutral
+      tiltInvert: false,
+      lastTriggerTime: 0,
+
+      // Hardware helpers
+      wakeLock: null
+    };
+
+    /* =========================================================
+       3. SAFE STORAGE & UTILITIES
+    ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadDecksFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DECKS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const defaultBotMap = Object.fromEntries(DEFAULT_DECKS.map(d => [d.id, d.botIcon]));
+            state.decks = parsed
+              .filter(d => d && typeof d.id === 'string' && typeof d.name === 'string')
+              .map(d => ({
+                ...d,
+                botIcon: d.botIcon && BOT_ICONS[d.botIcon] ? d.botIcon : (defaultBotMap[d.id] || 'bot-party'),
+                words: Array.isArray(d.words) ? d.words.filter(w => typeof w === 'string' && w.trim()) : []
+              }));
+            if (state.decks.length > 0) return;
+          }
+        }
+      } catch (e) {}
+
+      // Fresh v4 defaults + preserve any custom user-created folders from v3
+      state.decks = DEFAULT_DECKS.map(d => ({ ...d, words: [...d.words] }));
+      try {
+        const oldRaw = localStorage.getItem(STORAGE_KEY_DECKS_PREV);
+        if (oldRaw) {
+          const oldParsed = JSON.parse(oldRaw);
+          if (Array.isArray(oldParsed)) {
+            oldParsed
+              .filter(d => d && !d.isBuiltIn && typeof d.name === 'string')
+              .forEach(custom => {
+                state.decks.push({
+                  ...custom,
+                  botIcon: custom.botIcon && BOT_ICONS[custom.botIcon] ? custom.botIcon : 'bot-party',
+                  words: Array.isArray(custom.words) ? custom.words.filter(w => typeof w === 'string' && w.trim()) : []
+                });
+              });
+          }
+        }
+      } catch (e) {}
+      saveDecksToStorage();
+    }
+
+    function saveDecksToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DECKS, JSON.stringify(state.decks));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2200);
+    }
+
+    /* =========================================================
+       4. WEB AUDIO SOUND ENGINE (Zero external audio files)
+    ========================================================= */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', volume = 0.16, delay = 0) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function sfxCorrect(streak = 1) {
+      const pitchBoost = Math.min(streak - 1, 7) * 42;
+      playTone(587.33 + pitchBoost, 0.11, 'triangle', 0.18, 0);     // D5+
+      playTone(880.0 + pitchBoost * 1.2, 0.18, 'triangle', 0.2, 0.08); // A5+
+      if (streak >= 2) {
+        playTone(1174.66 + pitchBoost * 1.3, 0.22, 'sine', 0.14, 0.14); // Streak sparkle
+      }
+    }
+
+    function sfxWrong() {
+      playTone(320, 0.11, 'sawtooth', 0.11, 0);
+      playTone(230, 0.16, 'sawtooth', 0.11, 0.08);
+    }
+
+    function sfxPass() {
+      playTone(460, 0.08, 'sine', 0.11, 0);
+      playTone(390, 0.11, 'triangle', 0.09, 0.06);
+    }
+
+    function sfxTick(urgent = false) {
+      playTone(urgent ? 920 : 620, 0.07, 'sine', urgent ? 0.14 : 0.08, 0);
+    }
+
+    function sfxGo() {
+      playTone(523.25, 0.09, 'triangle', 0.16, 0);
+      playTone(659.25, 0.09, 'triangle', 0.16, 0.07);
+      playTone(1046.5, 0.24, 'triangle', 0.2, 0.14);
+    }
+
+    function sfxTimeUp() {
+      playTone(440, 0.15, 'square', 0.11, 0);
+      playTone(349.23, 0.15, 'square', 0.11, 0.15);
+      playTone(261.63, 0.35, 'square', 0.12, 0.30);
+    }
+
+    function loadSoundPref() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SOUND);
+        if (saved !== null) state.soundEnabled = saved === 'true';
+      } catch (e) {}
+      syncSoundButtons();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      try {
+        localStorage.setItem(STORAGE_KEY_SOUND, String(state.soundEnabled));
+      } catch (e) {}
+      syncSoundButtons();
+      if (state.soundEnabled) playTone(660, 0.09, 'sine', 0.12);
+      showToast(state.soundEnabled ? 'Sound On' : 'Sound Muted');
+    }
+
+    function syncSoundButtons() {
+      const svg = renderBotIcon(state.soundEnabled ? 'ui-sound-on' : 'ui-sound-off', 'w-7 h-5');
+      const b1 = document.getElementById('btn-sound-home');
+      const b2 = document.getElementById('btn-sound-folder');
+      if (b1) b1.innerHTML = svg;
+      if (b2) b2.innerHTML = svg;
+    }
+
+    /* =========================================================
+       5. 12-EXPRESSION ROBOT VISOR & BOT ICON SYSTEM
+    ========================================================= */
+    const VISOR_EXPRESSIONS = {
+      'sleepy-closed': `
+        <path d="M40 44 Q64 62 88 54" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round" />
+        <path d="M160 44 Q136 62 112 54" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round" />
+      `,
+      'curious-brows': `
+        <path d="M52 28 Q68 20 84 26" fill="none" stroke="#111827" stroke-width="6.5" stroke-linecap="round" />
+        <path d="M148 28 Q132 20 116 26" fill="none" stroke="#111827" stroke-width="6.5" stroke-linecap="round" />
+        <rect x="64" y="42" width="14" height="36" rx="6" fill="#111827" />
+        <rect x="122" y="42" width="14" height="36" rx="6" fill="#111827" />
+      `,
+      'wink-skeptical': `
+        <path d="M44 46 L86 58" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" />
+        <rect x="52" y="52" width="30" height="14" rx="5" fill="#111827" transform="rotate(14 67 59)" />
+        <rect x="122" y="34" width="34" height="34" rx="10" fill="#111827" />
+      `,
+      'half-lidded': `
+        <path d="M42 40 Q62 56 88 52" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round" />
+        <rect x="54" y="52" width="32" height="18" rx="6" fill="#111827" />
+        <path d="M158 40 Q138 56 112 52" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round" />
+        <rect x="114" y="52" width="32" height="18" rx="6" fill="#111827" />
+      `,
+      'side-glare': `
+        <path d="M44 60 L90 48" fill="none" stroke="#111827" stroke-width="7.5" stroke-linecap="round" />
+        <rect x="58" y="54" width="28" height="16" rx="5" fill="#111827" />
+        <path d="M110 42 L158 30" fill="none" stroke="#111827" stroke-width="7.5" stroke-linecap="round" />
+        <rect x="112" y="42" width="30" height="28" rx="6" fill="#111827" />
+      `,
+      'alert-tall': `
+        <rect x="60" y="30" width="15" height="44" rx="6" fill="#111827" />
+        <rect x="125" y="30" width="15" height="44" rx="6" fill="#111827" />
+      `,
+      'happy-arcs': `
+        <path d="M46 60 Q67 34 88 60" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round" />
+        <path d="M112 60 Q133 34 154 60" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round" />
+      `,
+      'calm-smile': `
+        <path d="M52 54 Q70 72 88 54" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" />
+        <path d="M112 54 Q130 72 148 54" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" />
+      `,
+      'wide-square': `
+        <rect x="52" y="34" width="28" height="36" rx="8" fill="#111827" />
+        <rect x="120" y="34" width="28" height="36" rx="8" fill="#111827" />
+      `,
+      'dizzy-xx': `
+        <path d="M48 36 L82 68 M82 36 L48 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" />
+        <path d="M118 36 L152 68 M152 36 L118 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" />
+      `,
+      'baymax': `
+        <circle cx="62" cy="54" r="12" fill="#111827" />
+        <circle cx="138" cy="54" r="12" fill="#111827" />
+        <line x1="68" y1="54" x2="132" y2="54" stroke="#111827" stroke-width="5" stroke-linecap="round" />
+      `,
+      'excited-squint': `
+        <path d="M46 36 L78 52 L46 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M154 36 L122 52 L154 68" fill="none" stroke="#111827" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+      `
+    };
+
+    const SPLASH_SEQUENCE = [
+      { expr: 'sleepy-closed',  label: 'Waking up party bot...' },
+      { expr: 'half-lidded',    label: 'Booting sensors...' },
+      { expr: 'alert-tall',     label: 'Checking tilt axis...' },
+      { expr: 'curious-brows',  label: 'Loading folders...' },
+      { expr: 'side-glare',     label: 'Shuffling words...' },
+      { expr: 'wink-skeptical', label: 'Calibrating timer...' },
+      { expr: 'wide-square',    label: 'Polishing 3D stack...' },
+      { expr: 'baymax',         label: 'Syncing saved decks...' },
+      { expr: 'calm-smile',     label: 'Warming up sound...' },
+      { expr: 'dizzy-xx',       label: 'Testing pass buzz...' },
+      { expr: 'happy-arcs',     label: 'Almost ready...' },
+      { expr: 'excited-squint', label: 'Let’s play Heads Up!' }
+    ];
+
+    const BOT_ICONS = {
+      'bot-act': {
+        label: 'Act',
+        expr: 'excited-squint',
+        top: `
+          <path d="M100 -18 L104 -6 L116 -2 L104 2 L100 14 L96 2 L84 -2 L96 -6 Z" fill="#3b82f6" />
+          <circle cx="42" cy="-2" r="4.5" fill="#60a5fa" />
+          <circle cx="158" cy="-2" r="4.5" fill="#60a5fa" />
+        `
+      },
+      'bot-movies': {
+        label: 'Movies',
+        expr: 'wide-square',
+        top: `
+          <rect x="44" y="-14" width="112" height="19" rx="7" fill="#111827" />
+          <path d="M62 -14 L74 5 M90 -14 L102 5 M118 -14 L130 5" stroke="#ffffff" stroke-width="4.5" />
+        `
+      },
+      'bot-animals': {
+        label: 'Animals',
+        expr: 'happy-arcs',
+        top: `
+          <path d="M36 14 L46 -18 L74 8 Z" fill="#ffffff" stroke="#111827" stroke-width="6.5" stroke-linejoin="round" />
+          <path d="M164 14 L154 -18 L126 8 Z" fill="#ffffff" stroke="#111827" stroke-width="6.5" stroke-linejoin="round" />
+          <circle cx="53" cy="-2" r="4" fill="#38bdf8" />
+          <circle cx="147" cy="-2" r="4" fill="#38bdf8" />
+        `
+      },
+      'bot-food': {
+        label: 'Food',
+        expr: 'calm-smile',
+        top: `
+          <path d="M62 8 C54 -14 78 -24 90 -12 C96 -26 116 -24 118 -10 C134 -20 150 -6 138 8 Z" fill="#ffffff" stroke="#111827" stroke-width="6" stroke-linejoin="round" />
+        `
+      },
+      'bot-icons': {
+        label: 'Icons',
+        expr: 'wink-skeptical',
+        top: `
+          <path d="M66 8 L74 -16 L100 -2 L126 -16 L134 8 Z" fill="#38bdf8" stroke="#111827" stroke-width="6" stroke-linejoin="round" />
+        `
+      },
+      'bot-world': {
+        label: 'World',
+        expr: 'curious-brows',
+        top: `
+          <line x1="100" y1="6" x2="100" y2="-10" stroke="#111827" stroke-width="6" stroke-linecap="round" />
+          <circle cx="100" cy="-16" r="10" fill="#38bdf8" stroke="#111827" stroke-width="5.5" />
+          <path d="M90 -16 H110" stroke="#111827" stroke-width="3.5" />
+        `
+      },
+      'bot-party': {
+        label: 'Party',
+        expr: 'happy-arcs',
+        top: `
+          <path d="M78 8 L100 -24 L122 8 Z" fill="#60a5fa" stroke="#111827" stroke-width="6" stroke-linejoin="round" />
+          <circle cx="100" cy="-26" r="6" fill="#111827" />
+        `
+      },
+      'bot-cool': {
+        label: 'Cool',
+        expr: 'side-glare',
+        top: `
+          <path d="M106 -22 L92 -4 L106 -4 L94 12" fill="none" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        `
+      },
+      'ui-sound-on': {
+        expr: 'happy-arcs',
+        top: `
+          <path d="M188 26 Q204 52 188 78" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round" />
+          <path d="M204 16 Q226 52 204 88" fill="none" stroke="#60a5fa" stroke-width="8" stroke-linecap="round" />
+        `,
+        viewBox: '0 0 232 104'
+      },
+      'ui-sound-off': {
+        expr: 'sleepy-closed',
+        top: `
+          <line x1="184" y1="32" x2="216" y2="72" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" />
+          <line x1="216" y1="32" x2="184" y2="72" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" />
+        `,
+        viewBox: '0 0 232 104'
+      },
+      'ui-timer': {
+        expr: 'curious-brows',
+        top: `
+          <line x1="84" y1="-12" x2="116" y2="-12" stroke="#111827" stroke-width="8" stroke-linecap="round" />
+          <line x1="100" y1="-12" x2="100" y2="6" stroke="#111827" stroke-width="8" />
+        `
+      },
+      'ui-pause': {
+        expr: 'alert-tall',
+        top: ''
+      },
+      'ui-delete': {
+        expr: 'dizzy-xx',
+        top: ''
+      }
+    };
+
+    const PICKABLE_BOT_KEYS = [
+      'bot-party', 'bot-act', 'bot-movies', 'bot-animals',
+      'bot-food', 'bot-icons', 'bot-world', 'bot-cool'
+    ];
+
+    function renderBotIcon(key, className = 'w-11 h-8') {
+      const spec = BOT_ICONS[key] || BOT_ICONS['bot-party'];
+      const exprMarkup = VISOR_EXPRESSIONS[spec.expr] || VISOR_EXPRESSIONS['happy-arcs'];
+      const vb = spec.viewBox || '0 -28 200 136';
+      return `
+        <svg viewBox="${vb}" class="${className} overflow-visible shrink-0" aria-hidden="true">
+          ${spec.top || ''}
+          <rect x="6" y="6" width="188" height="92" rx="46" ry="46" fill="#ffffff" stroke="#111827" stroke-width="6.5" />
+          ${exprMarkup}
+        </svg>
+      `;
+    }
+
+    function renderPlainVisor(exprKey, className = 'w-28 h-auto') {
+      const eyes = VISOR_EXPRESSIONS[exprKey] || VISOR_EXPRESSIONS['happy-arcs'];
+      return `
+        <svg viewBox="0 0 200 104" class="${className} overflow-visible drop-shadow-sm" aria-hidden="true">
+          <rect x="6" y="6" width="188" height="92" rx="46" ry="46" fill="#ffffff" stroke="#111827" stroke-width="6" />
+          ${eyes}
+        </svg>
+      `;
+    }
+
+    function mountStaticBotIcons() {
+      const pairs = [
+        ['folder-timer-bot-icon', 'ui-timer', 'w-7 h-5'],
+        ['btn-game-pause', 'ui-pause', 'w-8 h-5'],
+        ['modal-pause-bot-icon', 'ui-pause', 'w-24 h-14'],
+        ['modal-new-folder-bot-icon', 'bot-party', 'w-9 h-7'],
+        ['modal-delete-bot-icon', 'ui-delete', 'w-24 h-14']
+      ];
+      pairs.forEach(([id, key, cls]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = renderBotIcon(key, cls);
+      });
+    }
+
+    /* Splash Loader Controller (clean timer lifecycle, no dangling timeouts) */
+    const splashCtrl = {
+      stepTimer: null,
+      exitTimer: null,
+      active: false
+    };
+
+    function clearSplashTimers() {
+      clearTimeout(splashCtrl.stepTimer);
+      clearTimeout(splashCtrl.exitTimer);
+      splashCtrl.stepTimer = null;
+      splashCtrl.exitTimer = null;
+    }
+
+    function runLoadingSplash(isReplay = false) {
+      clearSplashTimers();
+      const overlay = document.getElementById('splash-loader');
+      const eyesGroup = document.getElementById('splash-visor-eyes');
+      const wrap = document.getElementById('splash-visor-wrap');
+      const statusEl = document.getElementById('splash-status-label');
+      const progressEl = document.getElementById('splash-progress-fill');
+      const dotsEl = document.getElementById('splash-seq-dots');
+      if (!overlay || !eyesGroup) return;
+
+      splashCtrl.active = true;
+      overlay.classList.remove('hidden', 'splash-exit');
+
+      dotsEl.innerHTML = SPLASH_SEQUENCE.map((_, idx) =>
+        `<span id="splash-dot-${idx}" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-150"></span>`
+      ).join('');
+
+      let step = 0;
+      const stepDelay = isReplay ? 185 : 175;
+
+      const advance = () => {
+        if (!splashCtrl.active) return;
+        const item = SPLASH_SEQUENCE[step];
+        eyesGroup.innerHTML = VISOR_EXPRESSIONS[item.expr];
+        statusEl.textContent = item.label;
+        progressEl.style.width = `${Math.round(((step + 1) / SPLASH_SEQUENCE.length) * 100)}%`;
+
+        wrap.classList.remove('visor-bounce');
+        void wrap.offsetWidth;
+        wrap.classList.add('visor-bounce');
+
+        for (let i = 0; i < SPLASH_SEQUENCE.length; i++) {
+          const dot = document.getElementById(`splash-dot-${i}`);
+          if (!dot) continue;
+          if (i === step) {
+            dot.className = 'w-3.5 h-1.5 rounded-full bg-[#2563eb] transition-all duration-150';
+          } else if (i < step) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 transition-all duration-150';
+          } else {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-150';
+          }
+        }
+
+        step++;
+        if (step < SPLASH_SEQUENCE.length) {
+          splashCtrl.stepTimer = setTimeout(advance, stepDelay);
+        } else {
+          splashCtrl.exitTimer = setTimeout(finishLoadingSplash, 340);
+        }
+      };
+
+      advance();
+    }
+
+    function finishLoadingSplash() {
+      clearSplashTimers();
+      if (!splashCtrl.active) return;
+      splashCtrl.active = false;
+      const overlay = document.getElementById('splash-loader');
+      if (!overlay) return;
+      overlay.classList.add('splash-exit');
+      splashCtrl.exitTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 420);
+    }
+
+    function skipLoadingSplash() {
+      finishLoadingSplash();
+    }
+
+    /* =========================================================
+       6. MAC-STYLE VERTICAL STACK FLOW ANIMATION (SILKY SMOOTH PHYSICS)
+    ========================================================= */
+    const scroll3D = {
+      current: 1,
+      target: 1,
+      dragTarget: 1,
+      velocity: 0,
+      dragging: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      moved: false,
+      lastDragEndTime: 0,
+      lastFrameTime: 0,
+      rafId: null
+    };
+
+    function isCyclicStack() {
+      return state.decks.length >= 4;
+    }
+
+    function normalizeDeckIndex(val) {
+      const n = state.decks.length;
+      if (n <= 0) return 0;
+      return ((val % n) + n) % n;
+    }
+
+    function syncStackToActiveIndex() {
+      if (state.decks.length === 0) return;
+      state.activeIndex = Math.max(0, Math.min(state.decks.length - 1, state.activeIndex));
+      scroll3D.current = state.activeIndex;
+      scroll3D.target = state.activeIndex;
+      scroll3D.dragTarget = state.activeIndex;
+      scroll3D.velocity = 0;
+    }
+
+    function renderCarousel() {
+      const stage = document.getElementById('carousel-stage');
+      const dotsEl = document.getElementById('carousel-dots');
+      if (!stage || !dotsEl) return;
+
+      if (state.decks.length === 0) {
+        stage.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center px-6">
+            <p class="text-sm font-bold text-slate-500 mb-3">No folders yet!</p>
+            <button onclick="openNewFolderModal()" class="btn-press px-4 py-2.5 rounded-2xl bg-[#2563eb] text-white text-sm font-bold">
+              + Create First Folder
+            </button>
+          </div>
+        `;
+        dotsEl.innerHTML = '';
+        return;
+      }
+
+      if (state.activeIndex >= state.decks.length) state.activeIndex = state.decks.length - 1;
+      if (state.activeIndex < 0) state.activeIndex = 0;
+
+      if (!isCyclicStack()) {
+        syncStackToActiveIndex();
+      }
+
+      stage.innerHTML = state.decks.map((deck, idx) => {
+        const preview1 = deck.words[0] || 'Add names inside...';
+        const preview2 = deck.words[1] || 'Tap to play';
+        const botSvg = renderBotIcon(deck.botIcon || 'bot-party', 'w-11 h-8');
+        const theme = getFolderTheme(deck.name);
+        return `
+          <div class="folder-item" data-index="${idx}" style="${folderThemeStyleAttr(theme)}" onclick="handleFolderTap(${idx})">
+            <div class="folder-tab">
+              <span class="folder-tab-dot"></span>
+              <span class="folder-tab-title" style="color:${theme.ink}">${escapeHtml(deck.name)}</span>
+            </div>
+            <div class="folder-back"></div>
+
+            <!-- White Paper Cards Peeking Out -->
+            <div class="folder-papers">
+              <div class="paper-sheet paper-sheet-left">
+                <div class="text-[9px] font-bold text-slate-400 truncate mb-1">${escapeHtml(preview1)}</div>
+                <div class="h-1.5 w-3/4 rounded bg-slate-200/90 mb-1"></div>
+                <div class="h-1.5 w-1/2 rounded bg-slate-100"></div>
+              </div>
+              <div class="paper-sheet paper-sheet-right">
+                <div class="text-[9px] font-bold truncate mb-1" style="color:${theme.accent}">${escapeHtml(preview2)}</div>
+                <div class="h-1.5 w-4/5 rounded bg-slate-200/80 mb-1"></div>
+                <div class="h-1.5 w-2/3 rounded bg-slate-100"></div>
+              </div>
+            </div>
+
+            <!-- Frosted Translucent Front Pocket -->
+            <div class="folder-front">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-base sm:text-lg font-extrabold leading-tight truncate" style="color:${theme.ink}">
+                    ${escapeHtml(deck.name)}
+                  </div>
+                  <div class="text-[11px] font-semibold mt-0.5 opacity-80" style="color:${theme.ink}">
+                    ${deck.words.length} ${deck.words.length === 1 ? 'name' : 'names'}
+                  </div>
+                </div>
+                <div class="flex flex-col gap-1 pt-1 shrink-0 opacity-75">
+                  <span class="w-1 h-1 rounded-full bg-white"></span>
+                  <span class="w-1 h-1 rounded-full bg-white"></span>
+                  <span class="w-1 h-1 rounded-full bg-white"></span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="bot-icon-pill rounded-2xl px-2 py-1">
+                  ${botSvg}
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 shrink-0" style="color:${theme.ink}">
+                  Tap to open
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateCarouselDots();
+      apply3DTransforms();
+      start3DPhysicsLoop();
+    }
+
+    function updateCarouselDots() {
+      const dotsEl = document.getElementById('carousel-dots');
+      if (!dotsEl) return;
+      const activeDeck = state.decks[state.activeIndex];
+      const activeTheme = getFolderTheme(activeDeck ? activeDeck.name : '');
+      dotsEl.innerHTML = state.decks.map((_, idx) => `
+        <button onclick="selectFolderIndex(${idx})" class="h-2 rounded-full transition-all duration-300 ${
+          idx === state.activeIndex ? 'w-6' : 'w-2 bg-slate-300 hover:bg-slate-400'
+        }" style="${idx === state.activeIndex ? `background-color:${activeTheme.accent}` : ''}" aria-label="Folder ${idx + 1}"></button>
+      `).join('');
+    }
+
+    function apply3DTransforms() {
+      const stage = document.getElementById('carousel-stage');
+      const items = document.querySelectorAll('#carousel-stage .folder-item');
+      const n = state.decks.length;
+      if (!stage || n === 0) return;
+
+      // Measure live stage & folder heights so stacked folder tabs always have generous readable room
+      const stageH = stage.clientHeight || 380;
+      const folderH = items[0] ? (items[0].offsetHeight || 196) : 196;
+      const maxSafeFrontY = Math.max(18, Math.floor((stageH - folderH) * 0.44));
+      const baseFrontY = Math.min(92, maxSafeFrontY);
+      const frontTopY = (stageH / 2) + baseFrontY - (folderH / 2);
+      const availableTopSpace = Math.max(54, frontTopY - 10);
+      // Geometric curve gives ~44–54px clear space for folder #1, ~36–43px for #2, ~30–35px for #3
+      const liftMax = Math.min(285, availableTopSpace / 0.59);
+      const exitDrop = Math.max(190, Math.round(stageH * 0.62));
+
+      const pos = scroll3D.current;
+      const cyclic = isCyclicStack();
+
+      items.forEach((el) => {
+        const idx = Number(el.dataset.index);
+        let offset;
+
+        if (cyclic) {
+          const raw = ((idx - pos) % n + n) % n;
+          offset = raw > n - 1.15 ? raw - n : raw;
+        } else {
+          offset = idx - pos;
+        }
+
+        let ty, tz, scale, rotateX, opacity, zIndex, brightness, pointer;
+
+        if (offset >= 0) {
+          // Mac-style exponential scale with exact scale-shrink compensation for readable stacked tabs
+          scale = Math.pow(0.90, offset);
+          const desiredTopLift = liftMax * (1 - Math.pow(0.80, offset));
+          const scaleComp = (1 - scale) * (folderH * 0.5);
+          ty = baseFrontY - desiredTopLift - scaleComp;
+          tz = -offset * 58;
+          rotateX = Math.min(8, offset * 1.8);
+          zIndex = 100 - Math.round(offset * 12);
+          brightness = Math.max(0.88, 1 - offset * 0.032);
+
+          if (offset > 4.3) {
+            opacity = 0;
+            pointer = 'none';
+          } else if (offset > 3.4) {
+            opacity = Math.max(0, 1 - (offset - 3.4) / 0.9);
+            pointer = opacity > 0.2 ? 'auto' : 'none';
+          } else {
+            opacity = 1;
+            pointer = 'auto';
+          }
+        } else {
+          // Front folder gliding smoothly down & forward out of stack
+          const p = -offset;
+          scale = 1 + p * 0.11;
+          ty = baseFrontY + p * exitDrop;
+          tz = p * 90;
+          rotateX = -p * 7;
+          zIndex = 100 + Math.round(p * 24);
+          brightness = 1;
+          opacity = Math.max(0, 1 - Math.pow(p, 1.25) * 1.15);
+          pointer = p < 0.25 ? 'auto' : 'none';
+        }
+
+        el.style.transform = `translate3d(0px, ${ty}px, ${tz}px) rotateX(${rotateX}deg) scale(${scale})`;
+        el.style.zIndex = zIndex;
+        el.style.opacity = opacity;
+        el.style.filter = `brightness(${brightness})`;
+        el.style.pointerEvents = pointer;
+
+        if (Math.abs(offset) < 0.32) {
+          el.classList.add('is-active');
+        } else {
+          el.classList.remove('is-active');
+        }
+      });
+
+      const nearest = cyclic
+        ? normalizeDeckIndex(Math.round(pos))
+        : Math.max(0, Math.min(n - 1, Math.round(pos)));
+
+      if (nearest !== state.activeIndex) {
+        state.activeIndex = nearest;
+        updateCarouselDots();
+      }
+
+      const activeDeck = state.decks[state.activeIndex];
+      const hintLabel = document.getElementById('active-folder-hint-label');
+      const hintBtn = document.getElementById('btn-open-active-folder');
+      const hintArrow = document.getElementById('active-folder-hint-arrow');
+      if (activeDeck && hintLabel) {
+        const activeTheme = getFolderTheme(activeDeck.name);
+        hintLabel.textContent = `Open ${activeDeck.name}`;
+        if (hintBtn) {
+          hintBtn.style.color = activeTheme.ink;
+          hintBtn.style.borderColor = activeTheme.border;
+        }
+        if (hintArrow) {
+          hintArrow.style.color = activeTheme.accent;
+        }
+      }
+
+      const counterEl = document.getElementById('stack-flow-counter');
+      if (counterEl) {
+        const curNum = String(state.activeIndex + 1).padStart(2, '0');
+        const totNum = String(n).padStart(2, '0');
+        counterEl.textContent = `Stack ${curNum}—${totNum}`;
+      }
+    }
+
+    function start3DPhysicsLoop() {
+      if (scroll3D.rafId) return;
+      scroll3D.lastFrameTime = performance.now();
+
+      // Critically-damped macOS spring constants (smooth, zero jitter, refresh-rate independent)
+      const STIFFNESS = 46;
+      const DAMPING = 14.2;
+
+      const tick = (now) => {
+        const dt = Math.min(0.04, Math.max(0.004, (now - scroll3D.lastFrameTime) / 1000));
+        scroll3D.lastFrameTime = now;
+
+        if (scroll3D.dragging) {
+          // Smooth exponential follow during touch/mouse drag for silky tactile weight
+          const lerpAlpha = 1 - Math.exp(-15 * dt);
+          const prev = scroll3D.current;
+          scroll3D.current += (scroll3D.dragTarget - scroll3D.current) * lerpAlpha;
+          scroll3D.velocity = (scroll3D.current - prev) / dt;
+        } else {
+          // Critically-damped spring glide toward target folder
+          const displacement = scroll3D.target - scroll3D.current;
+          const accel = displacement * STIFFNESS - scroll3D.velocity * DAMPING;
+          scroll3D.velocity += accel * dt;
+          scroll3D.current += scroll3D.velocity * dt;
+
+          if (Math.abs(displacement) < 0.0012 && Math.abs(scroll3D.velocity) < 0.006) {
+            scroll3D.current = scroll3D.target;
+            scroll3D.dragTarget = scroll3D.target;
+            scroll3D.velocity = 0;
+            apply3DTransforms();
+            scroll3D.rafId = null;
+            return;
+          }
+        }
+        apply3DTransforms();
+        scroll3D.rafId = requestAnimationFrame(tick);
+      };
+      scroll3D.rafId = requestAnimationFrame(tick);
+    }
+
+    function selectFolderIndex(idx) {
+      const n = state.decks.length;
+      if (n === 0) return;
+
+      if (isCyclicStack()) {
+        const curRound = Math.round(scroll3D.target);
+        const curMod = normalizeDeckIndex(curRound);
+        let diff = idx - curMod;
+        if (diff > n / 2) diff -= n;
+        if (diff < -n / 2) diff += n;
+        scroll3D.target = curRound + diff;
+      } else {
+        scroll3D.target = Math.max(0, Math.min(n - 1, idx));
+      }
+
+      state.activeIndex = normalizeDeckIndex(idx);
+      updateCarouselDots();
+      start3DPhysicsLoop();
+    }
+
+    function stepCarousel(dir) {
+      if (state.decks.length === 0) return;
+      if (isCyclicStack()) {
+        scroll3D.target = Math.round(scroll3D.target) + dir;
+        state.activeIndex = normalizeDeckIndex(scroll3D.target);
+        updateCarouselDots();
+        start3DPhysicsLoop();
+      } else {
+        selectFolderIndex(state.activeIndex + dir);
+      }
+    }
+
+    function handleFolderTap(idx) {
+      // Ignore synthetic click right after a drag gesture
+      if (scroll3D.moved || (Date.now() - scroll3D.lastDragEndTime < 140)) return;
+      if (!state.decks[idx]) return;
+
+      if (idx !== state.activeIndex) {
+        if (isCyclicStack()) {
+          const curRound = Math.round(scroll3D.target);
+          const curMod = normalizeDeckIndex(curRound);
+          const forwardSteps = ((idx - curMod) % state.decks.length + state.decks.length) % state.decks.length;
+          scroll3D.target = curRound + forwardSteps;
+          state.activeIndex = idx;
+          updateCarouselDots();
+          start3DPhysicsLoop();
+        } else {
+          selectFolderIndex(idx);
+        }
+      } else {
+        openFolderById(state.decks[idx].id);
+      }
+    }
+
+    function openActiveFolder() {
+      const deck = state.decks[state.activeIndex];
+      if (deck) openFolderById(deck.id);
+    }
+
+    function initCarouselGestures() {
+      const stage = document.getElementById('carousel-stage');
+      if (!stage) return;
+
+      const maxIdx = () => Math.max(0, state.decks.length - 1);
+
+      // Unified Pointer Events prevent double-firing on mobile touchscreens
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        scroll3D.dragging = true;
+        scroll3D.pointerId = e.pointerId;
+        scroll3D.startX = e.clientX;
+        scroll3D.startY = e.clientY;
+        scroll3D.lastX = e.clientX;
+        scroll3D.lastY = e.clientY;
+        scroll3D.dragTarget = scroll3D.current;
+        scroll3D.velocity = 0;
+        scroll3D.moved = false;
+        start3DPhysicsLoop();
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!scroll3D.dragging || e.pointerId !== scroll3D.pointerId) return;
+        const totalDx = e.clientX - scroll3D.startX;
+        const totalDy = e.clientY - scroll3D.startY;
+        if (Math.abs(totalDx) > 8 || Math.abs(totalDy) > 8) {
+          scroll3D.moved = true;
+        }
+
+        const stepX = e.clientX - scroll3D.lastX;
+        const stepY = e.clientY - scroll3D.lastY;
+        scroll3D.lastX = e.clientX;
+        scroll3D.lastY = e.clientY;
+
+        // Gentle, controlled travel distance per folder so scrolling never feels twitchy
+        const primary = Math.abs(stepY) >= Math.abs(stepX) ? stepY : -stepX;
+        const delta = primary / 215;
+
+        let next = scroll3D.dragTarget + delta;
+        if (!isCyclicStack()) {
+          if (next < 0) next = next * 0.35;
+          if (next > maxIdx()) next = maxIdx() + (next - maxIdx()) * 0.35;
+        }
+
+        scroll3D.dragTarget = next;
+      });
+
+      const finishPointer = (e) => {
+        if (!scroll3D.dragging || e.pointerId !== scroll3D.pointerId) return;
+        scroll3D.dragging = false;
+        scroll3D.pointerId = null;
+
+        if (scroll3D.moved) {
+          scroll3D.lastDragEndTime = Date.now();
+        }
+
+        // Subtle momentum glide clamped so a quick flick smoothly advances at most 1 folder
+        const momentum = Math.max(-0.55, Math.min(0.55, scroll3D.velocity * 0.14));
+        const projected = scroll3D.dragTarget + momentum;
+        if (isCyclicStack()) {
+          scroll3D.target = Math.round(projected);
+        } else {
+          scroll3D.target = Math.max(0, Math.min(maxIdx(), Math.round(projected)));
+        }
+        // Soften release velocity for a plush macOS deceleration curve
+        scroll3D.velocity = Math.max(-2.4, Math.min(2.4, scroll3D.velocity * 0.45));
+        start3DPhysicsLoop();
+      };
+
+      window.addEventListener('pointerup', finishPointer);
+      window.addEventListener('pointercancel', finishPointer);
+
+      // Gentle, cushioned trackpad / mouse wheel scrolling
+      let wheelSnapTimeout = null;
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rawDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        const clamped = Math.max(-90, Math.min(90, rawDelta));
+        const delta = clamped / 420;
+
+        if (isCyclicStack()) {
+          scroll3D.target += delta;
+        } else {
+          scroll3D.target = Math.max(-0.25, Math.min(maxIdx() + 0.25, scroll3D.target + delta));
+        }
+
+        start3DPhysicsLoop();
+        clearTimeout(wheelSnapTimeout);
+        wheelSnapTimeout = setTimeout(() => {
+          scroll3D.target = isCyclicStack()
+            ? Math.round(scroll3D.target)
+            : Math.max(0, Math.min(maxIdx(), Math.round(scroll3D.target)));
+          start3DPhysicsLoop();
+        }, 150);
+      }, { passive: false });
+    }
+
+    window.addEventListener('resize', () => {
+      updateOrientationBanner();
+      if (state.screen === 'home') {
+        apply3DTransforms();
+      }
+      if (confetti.running) {
+        resizeConfettiCanvas();
+      }
+    });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        updateOrientationBanner();
+        if (state.screen === 'home') apply3DTransforms();
+      }, 120);
+    });
+
+    /* =========================================================
+       6B. 6-STAGE STREAK FIRE ENGINE (Starts at 2+ Consecutive Answers)
+    ========================================================= */
+    const STREAK_FIRE_TIERS = [
+      {
+        stage: 1, min: 2, label: 'WARMING UP',
+        textColor: '#fde047',
+        emberColors: ['#f026d8', '#ff6b2b', '#ffe566'],
+        aura: 'inset 0 0 65px 8px rgba(255, 107, 43, 0.38)',
+        stops: ['#f026d8', '#ff5722', '#ffe566'],
+        coreStops: ['#fffbe6', '#ffd447']
+      },
+      {
+        stage: 2, min: 3, label: 'ON FIRE!',
+        textColor: '#fdba74',
+        emberColors: ['#ff1ec8', '#ff521b', '#ffeb6b'],
+        aura: 'inset 0 0 78px 12px rgba(255, 72, 36, 0.45)',
+        stops: ['#ff1ec8', '#ff521b', '#ffeb6b'],
+        coreStops: ['#fffde7', '#ffca3a']
+      },
+      {
+        stage: 3, min: 4, label: 'BLAZING!',
+        textColor: '#f9a8d4',
+        emberColors: ['#ff1fd6', '#ff4b2b', '#fff078'],
+        aura: 'inset 0 0 92px 14px rgba(244, 63, 94, 0.50)',
+        stops: ['#ff1fd6', '#ff4b2b', '#fff078'],
+        coreStops: ['#ffffff', '#ffe066']
+      },
+      {
+        stage: 4, min: 5, label: 'INFERNO!',
+        textColor: '#fda4af',
+        emberColors: ['#ff0fd4', '#ff3d14', '#fff48f'],
+        aura: 'inset 0 0 110px 18px rgba(236, 72, 153, 0.54)',
+        stops: ['#ff0fd4', '#ff4518', '#fff48f'],
+        coreStops: ['#ffffff', '#ffea75']
+      },
+      {
+        stage: 5, min: 6, label: 'BLUE FLAME!',
+        textColor: '#93c5fd',
+        emberColors: ['#e0aaff', '#4f6bff', '#7dd3fc'],
+        aura: 'inset 0 0 118px 20px rgba(99, 102, 241, 0.58)',
+        stops: ['#e0aaff', '#4f6bff', '#c7f9ff'],
+        coreStops: ['#ffffff', '#7dd3fc']
+      },
+      {
+        stage: 6, min: 8, label: 'GODLIKE!',
+        textColor: '#6ee7b7',
+        emberColors: ['#43ffd8', '#10b981', '#a7f3d0'],
+        aura: 'inset 0 0 130px 24px rgba(16, 185, 129, 0.62)',
+        stops: ['#43ffd8', '#14b8a6', '#d9ffec'],
+        coreStops: ['#ffffff', '#6ee7b7']
+      }
+    ];
+
+    function getStreakFireTier(streak) {
+      if (streak < 2) return null;
+      let chosen = STREAK_FIRE_TIERS[0];
+      for (const tier of STREAK_FIRE_TIERS) {
+        if (streak >= tier.min) chosen = tier;
+      }
+      return chosen;
+    }
+
+    let fireUidCounter = 0;
+    function renderStreakFireSVG(streak, className = 'w-8 h-9', animate = true) {
+      const tier = getStreakFireTier(streak);
+      if (!tier) return '';
+      const uid = `f${++fireUidCounter}`;
+      const [cTop, cMid, cBot] = tier.stops;
+      const [coreTop, coreBot] = tier.coreStops;
+
+      let outerPath = '';
+      let innerPath = '';
+
+      if (tier.stage === 1) {
+        // Stage 1: Smooth glowing teardrop flame
+        outerPath = 'M33 6 C35 20 54 31 54 48 C54 61 44 70 32 70 C20 70 10 61 10 48 C10 33 26 22 33 6 Z';
+        innerPath = 'M33 30 C35 39 43 45 43 53 C43 59 38 64 32 64 C26 64 21 59 21 53 C21 44 29 38 33 30 Z';
+      } else if (tier.stage === 2) {
+        // Stage 2: Curved flicked flame with right notch
+        outerPath = 'M38 6 C36 18 28 24 36 33 C42 39 48 36 53 31 C56 44 54 56 46 64 C41 68 36 70 30 70 C18 70 10 60 10 48 C10 32 23 21 38 6 Z';
+        innerPath = 'M31 35 C29 44 33 49 41 46 C43 55 39 63 31 63 C24 63 19 57 19 50 C19 42 25 38 31 35 Z';
+      } else {
+        // Stages 3, 4, 5, 6: Roaring multi-tongue crown flame (crimson, inferno, plasma blue, emerald mint)
+        outerPath = 'M35 4 C31 15 41 19 46 26 C50 32 47 39 43 43 C48 43 53 39 56 35 C58 50 51 64 38 69 C35 70 31 70 27 70 C15 68 8 58 9 45 C10 35 16 28 21 23 C20 29 22 34 25 36 C25 23 27 13 35 4 Z';
+        innerPath = 'M32 37 C34 45 37 48 43 43 C45 53 40 63 32 63 C23 63 18 55 20 44 C25 48 28 45 32 37 Z';
+      }
+
+      const flickerCls = animate ? 'fire-flicker' : '';
+      const coreCls = animate ? 'fire-core-pulse' : '';
+
+      return `
+        <svg viewBox="0 0 64 76" class="${className} overflow-visible shrink-0" style="filter: drop-shadow(0 0 8px ${cMid});" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}-outer" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="${cTop}" />
+              <stop offset="52%" stop-color="${cMid}" />
+              <stop offset="100%" stop-color="${cBot}" />
+            </linearGradient>
+            <linearGradient id="${uid}-core" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="${coreTop}" />
+              <stop offset="100%" stop-color="${coreBot}" />
+            </linearGradient>
+          </defs>
+          <g class="${flickerCls}">
+            <path d="${outerPath}" fill="url(#${uid}-outer)" stroke="#09090b" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" />
+            <g class="${coreCls}">
+              <path d="${innerPath}" fill="url(#${uid}-core)" />
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function updateStreakUI(justIncremented = false) {
+      const pill = document.getElementById('game-streak-pill');
+      const svgWrap = document.getElementById('game-streak-fire-svg');
+      const sparksWrap = document.getElementById('game-streak-sparks');
+      const countEl = document.getElementById('game-streak-count');
+      const tierEl = document.getElementById('game-streak-tier');
+      const auraEl = document.getElementById('streak-aura-overlay');
+      const callout = document.getElementById('game-streak-callout');
+      const calloutFire = document.getElementById('game-streak-callout-fire');
+      const calloutText = document.getElementById('game-streak-callout-text');
+
+      if (!pill || !svgWrap || !auraEl) return;
+
+      const tier = getStreakFireTier(state.streak);
+      if (!tier) {
+        pill.classList.add('hidden');
+        pill.classList.remove('flex');
+        auraEl.style.opacity = '0';
+        if (callout) {
+          callout.classList.add('hidden');
+          callout.classList.remove('flex');
+        }
+        return;
+      }
+
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      svgWrap.innerHTML = renderStreakFireSVG(state.streak, 'w-8 h-9', true);
+      countEl.textContent = `${state.streak}x`;
+      tierEl.textContent = tier.label;
+      tierEl.style.color = tier.textColor;
+
+      // Render rising animated sparks matching current flame palette
+      if (sparksWrap) {
+        const offsets = [-12, -5, 4, 11, -8, 8];
+        const count = Math.min(6, 2 + tier.stage);
+        sparksWrap.innerHTML = Array.from({ length: count }, (_, i) => {
+          const color = tier.emberColors[i % tier.emberColors.length];
+          const ex = offsets[i % offsets.length];
+          const ed = (0.65 + (i % 3) * 0.18).toFixed(2);
+          const edelay = (i * 0.14).toFixed(2);
+          return `<span class="fire-ember" style="background:${color};box-shadow:0 0 6px ${color};--ex:${ex}px;--ed:${ed}s;--edelay:${edelay}s;"></span>`;
+        }).join('');
+      }
+
+      // Dynamic screen-edge glow aura
+      auraEl.style.boxShadow = tier.aura;
+      auraEl.style.opacity = '1';
+
+      if (justIncremented) {
+        pill.classList.remove('fire-pop');
+        void pill.offsetWidth;
+        pill.classList.add('fire-pop');
+      }
+    }
+
+    function hideStreakFirePopup() {
+      clearTimeout(state.streakPopupTimeout);
+      state.streakPopupTimeout = null;
+      const overlay = document.getElementById('streak-popup-overlay');
+      const inner = document.getElementById('streak-popup-inner');
+      const ring = document.getElementById('streak-popup-ring');
+      if (inner) inner.classList.remove('streak-popup-animate');
+      if (ring) ring.classList.remove('streak-ring-animate');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function showStreakFirePopup(streak) {
+      const tier = getStreakFireTier(streak);
+      if (!tier) {
+        hideStreakFirePopup();
+        return;
+      }
+
+      const overlay = document.getElementById('streak-popup-overlay');
+      const inner = document.getElementById('streak-popup-inner');
+      const ring = document.getElementById('streak-popup-ring');
+      const sparksWrap = document.getElementById('streak-popup-sparks');
+      const fireWrap = document.getElementById('streak-popup-fire');
+      const badge = document.getElementById('streak-popup-badge');
+      const numEl = document.getElementById('streak-popup-num');
+      const labelEl = document.getElementById('streak-popup-label');
+      if (!overlay || !inner || !fireWrap) return;
+
+      clearTimeout(state.streakPopupTimeout);
+
+      // Render large animated flame matching the current 6-stage streak tier
+      fireWrap.innerHTML = renderStreakFireSVG(streak, 'w-full h-full', true);
+      if (numEl) numEl.textContent = `${streak}x`;
+      if (labelEl) {
+        labelEl.textContent = tier.label;
+        labelEl.style.color = tier.textColor;
+      }
+      if (badge) {
+        badge.style.borderColor = tier.stops[1];
+        badge.style.boxShadow = `0 12px 30px -4px ${tier.stops[1]}, 0 0 18px ${tier.stops[0]}`;
+      }
+      if (ring) {
+        ring.style.borderColor = tier.stops[0];
+        ring.style.boxShadow = `0 0 28px ${tier.stops[1]}, inset 0 0 18px ${tier.stops[2]}`;
+      }
+
+      // Spawn radial glowing sparks bursting outward from the flame
+      if (sparksWrap) {
+        const sparkCount = Math.min(14, 8 + tier.stage);
+        sparksWrap.innerHTML = Array.from({ length: sparkCount }, (_, i) => {
+          const angle = (Math.PI * 2 * i) / sparkCount + (i % 2 === 0 ? 0.14 : -0.14);
+          const dist = 62 + (i % 3) * 26;
+          const sx = Math.round(Math.cos(angle) * dist);
+          const sy = Math.round(Math.sin(angle) * dist - 14);
+          const color = tier.emberColors[i % tier.emberColors.length];
+          const sd = (0.56 + (i % 3) * 0.12).toFixed(2);
+          const sdelay = ((i % 4) * 0.03).toFixed(2);
+          return `<span class="streak-burst-spark" style="background:${color};box-shadow:0 0 10px ${color};--sx:${sx}px;--sy:${sy}px;--sd:${sd}s;--sdelay:${sdelay}s;"></span>`;
+        }).join('');
+      }
+
+      // Show and restart pop-up spring animation
+      overlay.classList.remove('hidden');
+      inner.classList.remove('streak-popup-animate');
+      if (ring) ring.classList.remove('streak-ring-animate');
+      void inner.offsetWidth;
+      inner.classList.add('streak-popup-animate');
+      if (ring) ring.classList.add('streak-ring-animate');
+
+      state.streakPopupTimeout = setTimeout(() => {
+        hideStreakFirePopup();
+      }, 880);
+    }
+
+    /* =========================================================
+       6C. LANDSCAPE ORIENTATION HELPERS
+    ========================================================= */
+    function isLandscapeViewport() {
+      return window.innerWidth >= window.innerHeight;
+    }
+
+    function updateOrientationBanner() {
+      const banner = document.getElementById('landscape-rotate-banner');
+      if (!banner) return;
+      const isNarrowPortrait = !isLandscapeViewport() && window.innerWidth <= 900;
+      if (isNarrowPortrait) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function tryLockLandscape() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (e) {
+        // Safely ignored on iOS Safari / desktop browsers that don't allow lock outside fullscreen
+      }
+    }
+
+    function tryUnlockOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       7. NAVIGATION & OPENED FOLDER INTERIOR MANAGEMENT
+    ========================================================= */
+    function showScreen(name) {
+      const screens = ['home', 'folder', 'ready', 'game', 'results'];
+      if (state.screen === 'results' && name !== 'results') {
+        stopConfetti();
+      }
+      state.screen = name;
+      screens.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (!el) return;
+        if (s === name) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      if (name === 'home') {
+        renderCarousel();
+      }
+    }
+
+    function applyFolderInteriorTheme(title) {
+      const theme = getFolderTheme(title);
+      const heroCard = document.getElementById('folder-hero-card');
+      const countBadge = document.getElementById('folder-word-count-badge');
+      const emojiBox = document.getElementById('folder-view-emoji');
+      const playBtn = document.getElementById('btn-play-folder');
+
+      if (heroCard) {
+        heroCard.style.background = theme.softBg;
+        heroCard.style.borderColor = theme.border;
+      }
+      if (countBadge) {
+        countBadge.style.backgroundColor = theme.chipBg;
+        countBadge.style.borderColor = theme.chipBorder;
+        countBadge.style.color = theme.ink;
+      }
+      if (emojiBox) {
+        emojiBox.style.borderColor = theme.border;
+      }
+      if (playBtn) {
+        playBtn.style.background = theme.playGrad;
+        playBtn.style.boxShadow = `0 16px 34px -8px ${theme.shadow}, 0 6px 14px -3px rgba(15, 23, 42, 0.18), 0 0 0 5px rgba(255, 255, 255, 0.68)`;
+      }
+      return theme;
+    }
+
+    function previewRenamedFolderTheme() {
+      const input = document.getElementById('folder-title-input');
+      if (!input) return;
+      const theme = applyFolderInteriorTheme(input.value.trim() || (state.selectedDeck ? state.selectedDeck.name : ''));
+      document.querySelectorAll('#folder-names-list .folder-name-chip').forEach(chip => {
+        chip.style.backgroundColor = theme.chipBg;
+        chip.style.borderColor = theme.chipBorder;
+        chip.style.color = theme.chipText;
+      });
+    }
+
+    function openFolderById(id) {
+      const idx = state.decks.findIndex(d => d.id === id);
+      if (idx === -1) return;
+      state.activeIndex = idx;
+      state.selectedDeck = state.decks[idx];
+      renderFolderInterior();
+      showScreen('folder');
+    }
+
+    function openCurrentDeckFolder() {
+      if (state.selectedDeck) {
+        openFolderById(state.selectedDeck.id);
+      } else {
+        showScreen('home');
+      }
+    }
+
+    function closeFolderToHome() {
+      syncStackToActiveIndex();
+      showScreen('home');
+    }
+
+    function renderFolderInterior() {
+      const deck = state.selectedDeck;
+      if (!deck) return;
+
+      const theme = applyFolderInteriorTheme(deck.name);
+
+      document.getElementById('folder-view-emoji').innerHTML =
+        renderBotIcon(deck.botIcon || 'bot-party', 'w-11 h-8');
+      document.getElementById('folder-title-input').value = deck.name;
+      document.getElementById('folder-word-count-badge').textContent =
+        `${deck.words.length} ${deck.words.length === 1 ? 'name' : 'names'}`;
+
+      const delBtn = document.getElementById('btn-delete-folder');
+      const resetBtn = document.getElementById('btn-reset-defaults');
+      if (deck.isBuiltIn) {
+        if (delBtn) delBtn.classList.add('hidden');
+        if (resetBtn) resetBtn.classList.remove('hidden');
+      } else {
+        if (delBtn) delBtn.classList.remove('hidden');
+        if (resetBtn) resetBtn.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('folder-names-list');
+      if (deck.words.length === 0) {
+        listEl.innerHTML = `
+          <div class="w-full py-10 text-center">
+            <p class="text-sm font-bold text-slate-400">No names saved in this folder yet</p>
+            <p class="text-xs text-slate-400 mt-1">Type a name above and tap <strong>+ Save</strong> to start playing!</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = deck.words.map((word, idx) => `
+          <span class="folder-name-chip inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-xl border text-xs sm:text-sm font-semibold transition-colors"
+            style="background-color:${theme.chipBg}; border-color:${theme.chipBorder}; color:${theme.chipText};">
+            <span>${escapeHtml(word)}</span>
+            <button type="button" onclick="removeWordFromCurrentFolder(${idx})" class="w-5 h-5 rounded-full hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs font-bold transition" aria-label="Remove ${escapeHtml(word)}">×</button>
+          </span>
+        `).join('');
+      }
+    }
+
+    function saveRenamedFolder() {
+      const deck = state.selectedDeck;
+      const input = document.getElementById('folder-title-input');
+      if (!deck || !input) return;
+      const trimmed = input.value.trim();
+      if (!trimmed) {
+        input.value = deck.name;
+        applyFolderInteriorTheme(deck.name);
+        return;
+      }
+      if (trimmed !== deck.name) {
+        deck.name = trimmed;
+        saveDecksToStorage();
+        renderFolderInterior();
+        showToast('Folder renamed & color updated!');
+      }
+    }
+
+    function addNamesToCurrentFolder() {
+      const deck = state.selectedDeck;
+      const input = document.getElementById('input-add-name');
+      if (!deck || !input) return;
+
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('Type a name first!');
+        return;
+      }
+
+      const incoming = raw
+        .split(/[\n,]+/)
+        .map(w => w.trim())
+        .filter(w => w.length > 0);
+
+      if (incoming.length === 0) {
+        showToast('Type a valid name!');
+        return;
+      }
+
+      const existingLower = new Set(deck.words.map(w => w.toLowerCase()));
+      let addedCount = 0;
+
+      incoming.forEach(w => {
+        const low = w.toLowerCase();
+        if (!existingLower.has(low)) {
+          existingLower.add(low);
+          deck.words.unshift(w);
+          addedCount++;
+        }
+      });
+
+      input.value = '';
+      if (addedCount > 0) {
+        saveDecksToStorage();
+        renderFolderInterior();
+        showToast(addedCount === 1 ? 'Saved 1 new name!' : `Saved ${addedCount} new names!`);
+      } else {
+        showToast('Already saved in this folder');
+      }
+    }
+
+    function removeWordFromCurrentFolder(idx) {
+      const deck = state.selectedDeck;
+      if (!deck || idx < 0 || idx >= deck.words.length) return;
+      const removed = deck.words.splice(idx, 1)[0];
+      saveDecksToStorage();
+      renderFolderInterior();
+      showToast(`Removed "${removed}"`);
+    }
+
+    function resetBuiltInWords() {
+      const deck = state.selectedDeck;
+      if (!deck || !deck.isBuiltIn) return;
+      const def = DEFAULT_DECKS.find(d => d.id === deck.id);
+      if (!def) return;
+      deck.name = def.name;
+      deck.words = [...def.words];
+      saveDecksToStorage();
+      renderFolderInterior();
+      showToast('Folder reset to default names');
+    }
+
+    function setTimerDuration(sec, isCustom = false) {
+      const clamped = Math.max(10, Math.min(600, Math.round(Number(sec) || 60)));
+      state.roundDuration = clamped;
+      state.isCustomTimer = isCustom;
+
+      const customBar = document.getElementById('custom-timer-bar');
+      const customBtn = document.getElementById('btn-timer-custom');
+
+      if (customBar) {
+        if (isCustom) customBar.classList.remove('hidden');
+        else customBar.classList.add('hidden');
+      }
+
+      if (customBtn) {
+        customBtn.textContent = isCustom ? `${clamped}s` : 'Custom';
+      }
+
+      document.querySelectorAll('.timer-opt').forEach(btn => {
+        const raw = btn.dataset.timer;
+        const isActive = isCustom ? raw === 'custom' : Number(raw) === clamped;
+        if (isActive) {
+          btn.className = 'timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-[#111827] text-white shadow-sm';
+        } else {
+          btn.className = 'timer-opt btn-press flex-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function openCustomTimer() {
+      const input = document.getElementById('custom-timer-input');
+      const currentVal = input ? (parseInt(input.value, 10) || state.roundDuration || 45) : 45;
+      const clamped = Math.max(10, Math.min(600, currentVal));
+      if (input) input.value = clamped;
+      setTimerDuration(clamped, true);
+      if (input) {
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 40);
+      }
+    }
+
+    function adjustCustomTimer(delta) {
+      const input = document.getElementById('custom-timer-input');
+      const current = input ? (parseInt(input.value, 10) || state.roundDuration || 45) : state.roundDuration;
+      const next = Math.max(10, Math.min(600, current + delta));
+      if (input) input.value = next;
+      setTimerDuration(next, true);
+    }
+
+    function applyCustomTimerInput(clampAndSync = false) {
+      const input = document.getElementById('custom-timer-input');
+      if (!input) return;
+      const parsed = parseInt(input.value, 10);
+      if (isNaN(parsed)) {
+        if (clampAndSync) input.value = state.roundDuration;
+        return;
+      }
+      const clamped = Math.max(10, Math.min(600, parsed));
+      if (clampAndSync) {
+        input.value = clamped;
+        if (parsed < 10 || parsed > 600) {
+          showToast('Timer must be between 10s and 600s');
+        }
+      }
+      setTimerDuration(clamped, true);
+    }
+
+    /* =========================================================
+       8. CREATE & DELETE FOLDER MODALS
+    ========================================================= */
+    function renderBotIconPicker(selectedKey) {
+      const picker = document.getElementById('bot-icon-picker');
+      const hidden = document.getElementById('new-folder-bot-key');
+      if (!picker || !hidden) return;
+      hidden.value = selectedKey;
+
+      picker.innerHTML = PICKABLE_BOT_KEYS.map(key => {
+        const isSel = key === selectedKey;
+        const spec = BOT_ICONS[key];
+        return `
+          <button type="button" onclick="selectNewFolderBot('${key}')" class="bot-picker-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl border-2 ${
+            isSel
+              ? 'border-sky-500 bg-sky-50 shadow-sm'
+              : 'border-slate-200/80 bg-slate-50/70 hover:bg-white'
+          }">
+            ${renderBotIcon(key, 'w-11 h-8')}
+            <span class="text-[10px] font-bold ${isSel ? 'text-sky-700' : 'text-slate-500'}">${spec.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectNewFolderBot(key) {
+      renderBotIconPicker(key);
+    }
+
+    function openNewFolderModal() {
+      renderBotIconPicker('bot-party');
+      document.getElementById('modal-new-folder').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('new-folder-name');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closeNewFolderModal() {
+      document.getElementById('modal-new-folder').classList.add('hidden');
+    }
+
+    function createNewFolder() {
+      const botIcon = (document.getElementById('new-folder-bot-key').value || 'bot-party').trim();
+      const name = (document.getElementById('new-folder-name').value || '').trim();
+      const rawWords = (document.getElementById('new-folder-words').value || '').trim();
+
+      if (!name) {
+        showToast('Please enter a folder name!');
+        return;
+      }
+
+      const uniqueWords = [];
+      const seen = new Set();
+      rawWords
+        .split(/[\n,]+/)
+        .map(w => w.trim())
+        .filter(w => w.length > 0)
+        .forEach(w => {
+          const low = w.toLowerCase();
+          if (!seen.has(low)) {
+            seen.add(low);
+            uniqueWords.push(w);
+          }
+        });
+
+      const newFolder = {
+        id: 'custom-' + Date.now(),
+        name,
+        botIcon,
+        isBuiltIn: false,
+        words: uniqueWords
+      };
+
+      state.decks.push(newFolder);
+      state.activeIndex = state.decks.length - 1;
+      syncStackToActiveIndex();
+      saveDecksToStorage();
+
+      document.getElementById('new-folder-name').value = '';
+      document.getElementById('new-folder-words').value = '';
+      closeNewFolderModal();
+
+      openFolderById(newFolder.id);
+      showToast(`"${name}" folder created!`);
+    }
+
+    function openDeleteFolderModal() {
+      const deck = state.selectedDeck;
+      if (!deck || deck.isBuiltIn) return;
+      document.getElementById('delete-confirm-desc').textContent =
+        `Delete "${deck.name}" and its ${deck.words.length} saved names?`;
+      document.getElementById('modal-delete-confirm').classList.remove('hidden');
+    }
+
+    function closeDeleteFolderModal() {
+      document.getElementById('modal-delete-confirm').classList.add('hidden');
+    }
+
+    function confirmDeleteCurrentFolder() {
+      const deck = state.selectedDeck;
+      if (!deck || deck.isBuiltIn) return;
+      const idx = state.decks.findIndex(d => d.id === deck.id);
+      if (idx !== -1) {
+        state.decks.splice(idx, 1);
+        state.activeIndex = Math.max(0, Math.min(idx, state.decks.length - 1));
+        state.selectedDeck = null;
+        syncStackToActiveIndex();
+        saveDecksToStorage();
+      }
+      closeDeleteFolderModal();
+      showScreen('home');
+      showToast('Folder deleted');
+    }
+
+    /* =========================================================
+       9. ORIENTATION SENSOR (LANDSCAPE & PORTRAIT PHONE FLIP ENGINE)
+    ========================================================= */
+    function toggleTiltInvert() {
+      state.tiltInvert = !state.tiltInvert;
+      const btn = document.getElementById('btn-invert-tilt');
+      if (btn) {
+        btn.textContent = state.tiltInvert ? 'Inverted Tilt' : 'Normal Tilt';
+      }
+      showToast(state.tiltInvert ? 'Tilt direction inverted' : 'Normal tilt direction');
+    }
+
+    function processTiltSample(rawDeg, source) {
+      // Reject single-frame Euler flip spikes (>68 deg jump in one sample during landscape ±90° crossing)
+      if (
+        source === 'orientation' &&
+        state.lastRawTiltDeg !== null &&
+        Math.abs(rawDeg - state.lastRawTiltDeg) > 68
+      ) {
+        state.lastRawTiltDeg = rawDeg;
+        return;
+      }
+      state.lastRawTiltDeg = rawDeg;
+
+      const signedDeg = state.tiltInvert ? -rawDeg : rawDeg;
+
+      if (!state.sensorActive) {
+        state.currentTiltDeg = signedDeg;
+        state.sensorActive = true;
+      } else {
+        // Responsive low-pass filter to remove hand tremor while keeping fast flip reaction
+        state.currentTiltDeg = state.currentTiltDeg * 0.35 + signedDeg * 0.65;
+      }
+
+      // Collect calibration samples during 3-2-1 countdown for accurate forehead baseline
+      if (state.isCalibrating) {
+        state.calibrationSamples.push(state.currentTiltDeg);
+        if (state.calibrationSamples.length > 40) state.calibrationSamples.shift();
+      }
+
+      updateSensorHUD();
+
+      if (!state.isPlaying || state.isPaused || state.answerLocked) return;
+
+      const delta = state.currentTiltDeg - state.baselineTiltDeg;
+      const now = Date.now();
+      const TRIGGER_DEG = 28;
+      const NEUTRAL_DEG = 13;
+      const COOLDOWN_MS = 550;
+
+      // Require returning near forehead-vertical before next flip registers
+      if (!state.tiltNeutralReady) {
+        if (Math.abs(delta) <= NEUTRAL_DEG) {
+          state.tiltNeutralReady = true;
+        }
+        return;
+      }
+
+      if (now - state.lastTriggerTime < COOLDOWN_MS) return;
+
+      if (delta <= -TRIGGER_DEG) {
+        // Phone screen flipped DOWN toward floor -> CORRECT!
+        state.tiltNeutralReady = false;
+        state.lastTriggerTime = now;
+        triggerAnswer('correct');
+      } else if (delta >= TRIGGER_DEG) {
+        // Phone screen flipped UP toward ceiling -> WRONG!
+        state.tiltNeutralReady = false;
+        state.lastTriggerTime = now;
+        triggerAnswer('wrong');
+      }
+    }
+
+    function handleDeviceOrientation(e) {
+      if (e.beta === null || e.gamma === null) return;
+      state.lastOrientationTime = Date.now();
+      state.sensorSource = 'orientation';
+
+      // Exact screen-normal dot World-Up using Z-X'-Y'' rotation matrix:
+      // screenUp = cos(beta) * cos(gamma)
+      // +1 = screen facing ceiling (UP -> PASS)
+      //  0 = screen vertical on forehead (NEUTRAL, both Landscape & Portrait!)
+      // -1 = screen facing floor (DOWN -> CORRECT)
+      const betaRad = e.beta * (Math.PI / 180);
+      const gammaRad = e.gamma * (Math.PI / 180);
+      const screenUp = Math.max(-1, Math.min(1, Math.cos(betaRad) * Math.cos(gammaRad)));
+      const tiltDeg = Math.asin(screenUp) * (180 / Math.PI);
+
+      processTiltSample(tiltDeg, 'orientation');
+    }
+
+    function handleDeviceMotion(e) {
+      // Automatic fallback when DeviceOrientation is unavailable or silent (>750ms)
+      if (Date.now() - state.lastOrientationTime < 750) return;
+      const acc = e.accelerationIncludingGravity;
+      if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+
+      const mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+      if (mag < 2) return;
+
+      state.sensorSource = 'motion';
+      // iOS Safari reports inverted gravity Z relative to W3C Android standard
+      const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const zNorm = Math.max(-1, Math.min(1, (isAppleTouch ? -acc.z : acc.z) / mag));
+      const tiltDeg = Math.asin(zNorm) * (180 / Math.PI);
+
+      processTiltSample(tiltDeg, 'motion');
+    }
+
+    function startOrientationListener() {
+      if (state.sensorListening) return;
+      state.lastRawTiltDeg = null;
+      window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+      window.addEventListener('devicemotion', handleDeviceMotion, true);
+      state.sensorListening = true;
+    }
+
+    function stopOrientationListener() {
+      if (!state.sensorListening) return;
+      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+      window.removeEventListener('devicemotion', handleDeviceMotion, true);
+      state.sensorListening = false;
+    }
+
+    function computeCalibratedBaseline() {
+      let rawBase = state.currentTiltDeg;
+      if (state.calibrationSamples.length >= 3) {
+        const sorted = [...state.calibrationSamples].sort((a, b) => a - b);
+        rawBase = sorted[Math.floor(sorted.length / 2)];
+      }
+      // Keep baseline within realistic upright forehead range (-28°..+28°)
+      return Math.max(-28, Math.min(28, rawBase));
+    }
+
+    function recalibrateNow() {
+      state.baselineTiltDeg = Math.max(-28, Math.min(28, state.currentTiltDeg));
+      state.tiltNeutralReady = true;
+      showToast('Forehead angle calibrated!');
+    }
+
+    function updateSensorHUD() {
+      const delta = Math.round(state.currentTiltDeg - state.baselineTiltDeg);
+      const clampedPct = Math.max(6, Math.min(94, 50 + (delta / 45) * 44));
+
+      // Update Ready screen live tilt meter
+      const readyDot = document.getElementById('ready-sensor-dot');
+      const readyStatus = document.getElementById('ready-sensor-status');
+      const readyNeedle = document.getElementById('ready-tilt-needle');
+      if (readyDot && readyStatus && readyNeedle) {
+        if (state.sensorActive) {
+          readyDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          readyStatus.textContent = `Tilt Active (${delta >= 0 ? '+' : ''}${delta}°) — try flipping!`;
+          readyNeedle.style.left = `${clampedPct}%`;
+          if (delta <= -28) {
+            readyNeedle.style.backgroundColor = '#16a34a';
+          } else if (delta >= 28) {
+            readyNeedle.style.backgroundColor = '#ea580c';
+          } else {
+            readyNeedle.style.backgroundColor = '#111827';
+          }
+        } else {
+          readyDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          readyStatus.textContent = 'Tilt activates on Start (tap to allow)';
+          readyNeedle.style.left = '50%';
+        }
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !state.wakeLock) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => { state.wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (state.wakeLock) {
+          state.wakeLock.release();
+          state.wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       10. GAMEPLAY FLOW: READY -> COUNTDOWN -> PLAY -> RESULTS
+    ========================================================= */
+    function clearGameTimers() {
+      clearInterval(state.countdownInterval);
+      clearInterval(state.timerInterval);
+      clearTimeout(state.feedbackTimeout);
+      clearTimeout(state.streakPopupTimeout);
+      state.countdownInterval = null;
+      state.timerInterval = null;
+      state.feedbackTimeout = null;
+      state.streakPopupTimeout = null;
+    }
+
+    function goToReadyScreen() {
+      if (state.isCustomTimer) {
+        applyCustomTimerInput(true);
+      }
+      const deck = state.selectedDeck;
+      if (!deck) return;
+      if (deck.words.length === 0) {
+        showToast('Add at least 1 name to this folder first!');
+        const inp = document.getElementById('input-add-name');
+        if (inp) inp.focus();
+        return;
+      }
+
+      clearGameTimers();
+      state.isPlaying = false;
+      state.isPaused = false;
+
+      document.getElementById('ready-instructions').classList.remove('hidden');
+      document.getElementById('ready-countdown-wrap').classList.add('hidden');
+      document.getElementById('ready-countdown-wrap').classList.remove('flex');
+
+      document.getElementById('ready-deck-pill').innerHTML = `
+        <span class="inline-flex items-center gap-2">
+          ${renderBotIcon(deck.botIcon || 'bot-party', 'w-7 h-5')}
+          <span>${escapeHtml(deck.name)}</span>
+        </span>
+      `;
+
+      // Auto-preview tilt sensor on Android/browsers that don't require iOS permission prompt
+      const needsIOSPerm =
+        (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ||
+        (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function');
+      if (!needsIOSPerm && (typeof DeviceOrientationEvent !== 'undefined' || typeof DeviceMotionEvent !== 'undefined')) {
+        state.baselineTiltDeg = 0;
+        startOrientationListener();
+      }
+
+      showScreen('ready');
+      updateOrientationBanner();
+      updateSensorHUD();
+      tryLockLandscape();
+    }
+
+    async function initiateRoundWithPermissions() {
+      // Unlock Web Audio immediately inside user gesture
+      getAudioCtx();
+      tryLockLandscape();
+
+      let grantedAny = false;
+
+      // Request iOS 13+ DeviceOrientation permission directly inside tap gesture
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm === 'granted') grantedAny = true;
+        } catch (e) {}
+      }
+
+      // Also request iOS 13+ DeviceMotion permission for reliable fallback
+      if (
+        typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function'
+      ) {
+        try {
+          const permM = await DeviceMotionEvent.requestPermission();
+          if (permM === 'granted') grantedAny = true;
+        } catch (e) {}
+      }
+
+      const needsIOSPerm =
+        (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ||
+        (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function');
+
+      if (!needsIOSPerm || grantedAny) {
+        startOrientationListener();
+      } else {
+        showToast('Motion denied — using tap controls');
+      }
+
+      requestWakeLock();
+      startCountdown();
+    }
+
+    function startCountdown() {
+      clearGameTimers();
+
+      document.getElementById('ready-instructions').classList.add('hidden');
+      const wrap = document.getElementById('ready-countdown-wrap');
+      const numEl = document.getElementById('ready-countdown-num');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+
+      // Begin sampling forehead angle throughout the 3-2-1 countdown
+      state.calibrationSamples = [];
+      state.isCalibrating = true;
+
+      let count = 3;
+      const showCount = (val) => {
+        numEl.textContent = val;
+        numEl.classList.remove('animate-count');
+        void numEl.offsetWidth;
+        numEl.classList.add('animate-count');
+        sfxTick(val === 1);
+      };
+
+      showCount(count);
+
+      state.countdownInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          showCount(count);
+        } else {
+          clearInterval(state.countdownInterval);
+          state.countdownInterval = null;
+          // Auto-calibrate forehead angle from collected median right as game starts!
+          state.isCalibrating = false;
+          state.baselineTiltDeg = computeCalibratedBaseline();
+          state.tiltNeutralReady = true;
+          sfxGo();
+          beginRound();
+        }
+      }, 900);
+    }
+
+    function beginRound() {
+      const deck = state.selectedDeck;
+      if (!deck || deck.words.length === 0) {
+        cancelToFolder();
+        return;
+      }
+
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.answerLocked = false;
+      state.timeLeft = state.roundDuration;
+      state.score = 0;
+      state.passCount = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.roundLog = [];
+      state.wordQueue = shuffleArray(deck.words);
+      state.lastTriggerTime = Date.now();
+
+      resetGameSwipeStage(true);
+      hideStreakFirePopup();
+      setGameBackground('neutral');
+      document.getElementById('game-score').textContent = '0';
+      const timerEl = document.getElementById('game-timer');
+      if (timerEl) {
+        timerEl.textContent = String(state.timeLeft);
+        timerEl.classList.remove('game-bg-timer-urgent');
+      }
+      document.getElementById('game-feedback-badge').classList.add('hidden');
+      updateStreakUI(false);
+
+      updateSensorHUD();
+      showScreen('game');
+      nextWord();
+      startRoundTimer();
+    }
+
+    function startRoundTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.isPlaying || state.isPaused) return;
+        state.timeLeft--;
+        const timerEl = document.getElementById('game-timer');
+        if (timerEl) timerEl.textContent = String(Math.max(0, state.timeLeft));
+
+        if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          if (timerEl) {
+            timerEl.classList.remove('game-bg-timer-urgent');
+            void timerEl.offsetWidth;
+            timerEl.classList.add('game-bg-timer-urgent');
+          }
+          sfxTick(true);
+        }
+
+        if (state.timeLeft <= 0) {
+          finishRound();
+        }
+      }, 1000);
+    }
+
+    function nextWord() {
+      const deck = state.selectedDeck;
+      if (!deck || deck.words.length === 0) return;
+
+      if (state.wordQueue.length === 0) {
+        // Reshuffle seamlessly if all words in the folder were played
+        state.wordQueue = shuffleArray(deck.words);
+        if (state.wordQueue.length > 1 && state.wordQueue[0] === state.currentWord) {
+          const first = state.wordQueue.shift();
+          state.wordQueue.push(first);
+        }
+        showToast('Deck reshuffled!');
+      }
+
+      state.currentWord = state.wordQueue.shift();
+      resetGameSwipeStage(true);
+      const wordEl = document.getElementById('game-word');
+      if (wordEl) {
+        wordEl.textContent = state.currentWord;
+        wordEl.classList.remove('animate-word');
+        void wordEl.offsetWidth;
+        wordEl.classList.add('animate-word');
+      }
+    }
+
+    function setGameBackground(mode) {
+      const el = document.getElementById('screen-game');
+      if (!el) return;
+      el.classList.remove('game-bg-neutral', 'game-bg-correct', 'game-bg-wrong', 'game-bg-pass');
+      el.classList.add(`game-bg-${mode}`);
+    }
+
+    function triggerAnswer(type) {
+      if (!state.isPlaying || state.isPaused || state.answerLocked) return;
+      state.answerLocked = true;
+
+      const word = state.currentWord;
+      const badge = document.getElementById('game-feedback-badge');
+
+      if (type === 'correct') {
+        state.score++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        document.getElementById('game-score').textContent = String(state.score);
+        sfxCorrect(state.streak);
+        updateStreakUI(state.streak >= 2);
+        if (state.streak >= 2) {
+          showStreakFirePopup(state.streak);
+        }
+
+        // Resolve any earlier pending pass entry for this word
+        const pendingIdx = state.roundLog.findIndex(r => r.word === word && r.status === 'pass');
+        const wasPassed = pendingIdx !== -1;
+        if (wasPassed) state.roundLog.splice(pendingIdx, 1);
+        state.roundLog.push({ word, status: 'correct', wasPassed });
+
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(state.streak >= 2 ? [35, 25, 55] : 45);
+          }
+        } catch (e) {}
+
+        setGameBackground('correct');
+        badge.textContent = 'CORRECT! +1';
+      } else if (type === 'wrong') {
+        state.streak = 0;
+        sfxWrong();
+        updateStreakUI(false);
+        hideStreakFirePopup();
+
+        // Resolve any earlier pending pass entry for this word
+        const pendingIdx = state.roundLog.findIndex(r => r.word === word && r.status === 'pass');
+        const wasPassed = pendingIdx !== -1;
+        if (wasPassed) state.roundLog.splice(pendingIdx, 1);
+        state.roundLog.push({ word, status: 'wrong', wasPassed });
+
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([40, 35, 40]);
+          }
+        } catch (e) {}
+
+        setGameBackground('wrong');
+        badge.textContent = 'WRONG!';
+      } else {
+        // PASS: Not a wrong answer — keep streak intact and re-queue word to return soon in this round!
+        state.passCount++;
+        sfxPass();
+
+        // Insert passed word 3–4 cards ahead so it reliably comes back in time during the round
+        const returnOffset = Math.min(state.wordQueue.length, 3 + Math.floor(Math.random() * 2));
+        state.wordQueue.splice(returnOffset, 0, word);
+
+        if (!state.roundLog.some(r => r.word === word && r.status === 'pass')) {
+          state.roundLog.push({ word, status: 'pass' });
+        }
+
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(25);
+          }
+        } catch (e) {}
+
+        setGameBackground('pass');
+        badge.textContent = 'PASS ↻';
+      }
+
+      badge.classList.remove('hidden');
+
+      clearTimeout(state.feedbackTimeout);
+      state.feedbackTimeout = setTimeout(() => {
+        if (!state.isPlaying) return;
+        setGameBackground('neutral');
+        badge.classList.add('hidden');
+        const callout = document.getElementById('game-streak-callout');
+        if (callout) {
+          callout.classList.add('hidden');
+          callout.classList.remove('flex');
+        }
+        state.answerLocked = false;
+        nextWord();
+        updateSensorHUD();
+      }, 480);
+    }
+
+    /* =========================================================
+       10B. GAME SCREEN SWIPE CONTROLS (LEFT / DOWN = PASS, RIGHT = CORRECT)
+    ========================================================= */
+    const gameSwipe = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      startTime: 0
+    };
+
+    function resetGameSwipeStage(instant = false) {
+      gameSwipe.active = false;
+      gameSwipe.pointerId = null;
+      const stage = document.getElementById('game-word-stage');
+      if (!stage) return;
+      if (instant) {
+        stage.classList.remove('word-stage-snap');
+        stage.style.transform = '';
+        stage.style.opacity = '';
+      } else {
+        stage.classList.add('word-stage-snap');
+        stage.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+        stage.style.opacity = '1';
+      }
+    }
+
+    function initGameSwipeGestures() {
+      const gameScreen = document.getElementById('screen-game');
+      if (!gameScreen) return;
+
+      gameScreen.addEventListener('pointerdown', (e) => {
+        if (state.screen !== 'game' || !state.isPlaying || state.isPaused || state.answerLocked) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target && e.target.closest('button')) return;
+
+        gameSwipe.active = true;
+        gameSwipe.pointerId = e.pointerId;
+        gameSwipe.startX = e.clientX;
+        gameSwipe.startY = e.clientY;
+        gameSwipe.lastX = e.clientX;
+        gameSwipe.lastY = e.clientY;
+        gameSwipe.startTime = performance.now();
+
+        const stage = document.getElementById('game-word-stage');
+        if (stage) stage.classList.remove('word-stage-snap');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!gameSwipe.active || e.pointerId !== gameSwipe.pointerId) return;
+        if (!state.isPlaying || state.isPaused || state.answerLocked) {
+          resetGameSwipeStage(true);
+          return;
+        }
+
+        const dx = e.clientX - gameSwipe.startX;
+        const dy = e.clientY - gameSwipe.startY;
+        gameSwipe.lastX = e.clientX;
+        gameSwipe.lastY = e.clientY;
+
+        const stage = document.getElementById('game-word-stage');
+        if (!stage) return;
+
+        // Follow horizontal swipe (Left = Pass, Right = Correct)
+        if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+          const clampedX = Math.max(-180, Math.min(180, dx));
+          const rot = (clampedX / 180) * 9;
+          const opacity = Math.max(0.5, 1 - Math.abs(clampedX) / 360);
+          stage.style.transform = `translate3d(${clampedX}px, 0px, 0px) rotate(${rot}deg)`;
+          stage.style.opacity = String(opacity);
+        } else if (dy > 8 && dy > Math.abs(dx) * 0.85) {
+          // Follow downward swipe (Down = Pass)
+          const clampedY = Math.max(0, Math.min(165, dy));
+          const scale = Math.max(0.9, 1 - clampedY / 1100);
+          const opacity = Math.max(0.45, 1 - clampedY / 310);
+          stage.style.transform = `translate3d(0px, ${clampedY}px, 0px) scale(${scale})`;
+          stage.style.opacity = String(opacity);
+        }
+      });
+
+      const finishGameSwipe = (e) => {
+        if (!gameSwipe.active || e.pointerId !== gameSwipe.pointerId) return;
+        const dx = e.clientX - gameSwipe.startX;
+        const dy = e.clientY - gameSwipe.startY;
+        const elapsed = Math.max(1, performance.now() - gameSwipe.startTime);
+        const hVelocity = Math.abs(dx) / elapsed; // px per ms
+        const vVelocity = dy / elapsed;           // px per ms (downward)
+
+        gameSwipe.active = false;
+        gameSwipe.pointerId = null;
+
+        if (!state.isPlaying || state.isPaused || state.answerLocked) {
+          resetGameSwipeStage(true);
+          return;
+        }
+
+        const hThreshold = Math.max(55, Math.min(105, window.innerWidth * 0.15));
+        const vThreshold = Math.max(48, Math.min(95, window.innerHeight * 0.16));
+        const isHorizontal = Math.abs(dx) >= Math.abs(dy) * 0.9;
+        const isDownward = dy > 0 && dy > Math.abs(dx) * 0.9;
+
+        const triggeredHorizontal = isHorizontal && (Math.abs(dx) >= hThreshold || (Math.abs(dx) >= 34 && hVelocity >= 0.35));
+        const triggeredDown = isDownward && (dy >= vThreshold || (dy >= 30 && vVelocity >= 0.32));
+
+        if (triggeredHorizontal) {
+          const stage = document.getElementById('game-word-stage');
+          if (stage) {
+            const exitX = dx > 0 ? 150 : -150;
+            const exitRot = dx > 0 ? 8 : -8;
+            stage.classList.add('word-stage-snap');
+            stage.style.transform = `translate3d(${exitX}px, 0px, 0px) rotate(${exitRot}deg)`;
+            stage.style.opacity = '0.25';
+          }
+          // Swipe Right = Correct, Swipe Left = Wrong
+          triggerAnswer(dx > 0 ? 'correct' : 'wrong');
+        } else if (triggeredDown) {
+          const stage = document.getElementById('game-word-stage');
+          if (stage) {
+            stage.classList.add('word-stage-snap');
+            stage.style.transform = 'translate3d(0px, 145px, 0px) scale(0.88)';
+            stage.style.opacity = '0.2';
+          }
+          // Swipe Down = Pass (comes back again in time)
+          triggerAnswer('pass');
+        } else {
+          resetGameSwipeStage(false);
+        }
+      };
+
+      window.addEventListener('pointerup', finishGameSwipe);
+      window.addEventListener('pointercancel', () => resetGameSwipeStage(false));
+    }
+
+    function openPauseModal() {
+      if (!state.isPlaying) return;
+      state.isPaused = true;
+      resetGameSwipeStage(true);
+      hideStreakFirePopup();
+      document.getElementById('modal-pause').classList.remove('hidden');
+    }
+
+    function resumeGame() {
+      document.getElementById('modal-pause').classList.add('hidden');
+      if (!state.isPlaying) return;
+      state.isPaused = false;
+      state.answerLocked = false;
+      state.tiltNeutralReady = true;
+      updateSensorHUD();
+    }
+
+    function endRoundEarly() {
+      document.getElementById('modal-pause').classList.add('hidden');
+      finishRound();
+    }
+
+    function cancelToFolder() {
+      clearGameTimers();
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.isCalibrating = false;
+      state.answerLocked = false;
+      resetGameSwipeStage(true);
+      hideStreakFirePopup();
+      stopOrientationListener();
+      releaseWakeLock();
+      tryUnlockOrientation();
+      document.getElementById('modal-pause').classList.add('hidden');
+      if (state.selectedDeck) {
+        renderFolderInterior();
+        showScreen('folder');
+      } else {
+        showScreen('home');
+      }
+    }
+
+    function finishRound() {
+      clearGameTimers();
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.isCalibrating = false;
+      state.answerLocked = false;
+      hideStreakFirePopup();
+      stopOrientationListener();
+      releaseWakeLock();
+      sfxTimeUp();
+
+      const correctCount = state.roundLog.filter(r => r.status === 'correct').length;
+      const wrongCount = state.roundLog.filter(r => r.status === 'wrong').length;
+      const judgedTotal = correctCount + wrongCount;
+      const accuracy = judgedTotal > 0 ? Math.round((correctCount / judgedTotal) * 100) : 0;
+
+      // Reactive Bot-Visor emotion based on score
+      let expr = 'calm-smile';
+      let headline = "Time's Up!";
+      if (correctCount >= 10) {
+        expr = 'excited-squint';
+        headline = 'Unstoppable!';
+      } else if (correctCount >= 5) {
+        expr = 'happy-arcs';
+        headline = 'Awesome Round!';
+      } else if (correctCount === 0) {
+        expr = 'dizzy-xx';
+        headline = 'Warm-Up Round!';
+      }
+
+      document.getElementById('results-bot-visor').innerHTML = renderPlainVisor(expr, 'w-24 sm:w-28 h-auto mx-auto');
+      document.getElementById('results-headline').textContent = headline;
+      document.getElementById('results-deck-name').textContent =
+        `${state.selectedDeck ? state.selectedDeck.name : 'Heads Up'} • ${state.roundDuration}s • ${accuracy}% Accuracy`;
+
+      document.getElementById('stat-score').textContent = String(correctCount);
+      document.getElementById('stat-wrong').textContent = String(wrongCount);
+      document.getElementById('stat-passed').textContent = String(state.passCount);
+
+      const streakStatEl = document.getElementById('stat-streak');
+      const streakFireEl = document.getElementById('stat-streak-fire');
+      if (streakStatEl) streakStatEl.textContent = String(state.maxStreak);
+      if (streakFireEl) {
+        streakFireEl.innerHTML = state.maxStreak >= 2
+          ? renderStreakFireSVG(state.maxStreak, 'w-6 h-7', true)
+          : '';
+      }
+
+      const listEl = document.getElementById('results-list');
+      if (state.roundLog.length === 0) {
+        listEl.innerHTML = `
+          <p class="text-center text-xs sm:text-sm text-slate-400 py-8 font-medium">
+            No cards were answered this round.
+          </p>
+        `;
+      } else {
+        listEl.innerHTML = state.roundLog.map(item => {
+          if (item.status === 'correct') {
+            return `
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border bg-emerald-50/90 border-emerald-200 text-emerald-950">
+                <span class="font-bold text-xs sm:text-sm truncate">${escapeHtml(item.word)}</span>
+                <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500 text-white">
+                  ✓ Correct
+                </span>
+              </div>
+            `;
+          }
+          if (item.status === 'wrong') {
+            return `
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border bg-rose-50/90 border-rose-200 text-rose-950">
+                <span class="font-bold text-xs sm:text-sm truncate">${escapeHtml(item.word)}</span>
+                <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500 text-white">
+                  ✕ Wrong
+                </span>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border bg-amber-50/90 border-amber-200 text-amber-950">
+              <span class="font-bold text-xs sm:text-sm truncate">${escapeHtml(item.word)}</span>
+              <span class="shrink-0 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-white">
+                ↓ Passed
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      showScreen('results');
+      if (correctCount > 0) {
+        launchConfetti();
+      }
+    }
+
+    function playSameFolderAgain() {
+      stopConfetti();
+      goToReadyScreen();
+    }
+
+    function returnHomeFromResults() {
+      stopConfetti();
+      tryUnlockOrientation();
+      syncStackToActiveIndex();
+      showScreen('home');
+    }
+
+    /* =========================================================
+       11. CONFETTI CELEBRATION (Responsive & Properly Cleaned Up)
+    ========================================================= */
+    const confetti = {
+      rafId: null,
+      particles: [],
+      running: false
+    };
+
+    function resizeConfettiCanvas() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function stopConfetti() {
+      confetti.running = false;
+      if (confetti.rafId) {
+        cancelAnimationFrame(confetti.rafId);
+        confetti.rafId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function launchConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      resizeConfettiCanvas();
+      const colors = ['#2563eb', '#38bdf8', '#22c55e', '#f59e0b', '#fb7185', '#8b5cf6'];
+      confetti.particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.45,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3.2,
+        vy: 2.6 + Math.random() * 3.8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      confetti.running = true;
+      const startTime = performance.now();
+
+      const draw = (now) => {
+        if (!confetti.running) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const elapsed = now - startTime;
+        const alpha = elapsed > 2800 ? Math.max(0, 1 - (elapsed - 2800) / 900) : 1;
+        ctx.globalAlpha = alpha;
+
+        confetti.particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        ctx.globalAlpha = 1;
+        if (elapsed < 3700) {
+          confetti.rafId = requestAnimationFrame(draw);
+        } else {
+          stopConfetti();
+        }
+      };
+
+      confetti.rafId = requestAnimationFrame(draw);
+    }
+
+    /* =========================================================
+       12. KEYBOARD SHORTCUTS (Input-Safe)
+    ========================================================= */
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if (splashCtrl.active && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        skipLoadingSplash();
+        return;
+      }
+
+      if (state.screen === 'home') {
+        const modalOpen = !document.getElementById('modal-new-folder').classList.contains('hidden');
+        if (modalOpen) {
+          if (e.key === 'Escape') closeNewFolderModal();
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepCarousel(1);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepCarousel(-1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openActiveFolder();
+        }
+      } else if (state.screen === 'game') {
+        if (e.key === 'Escape') {
+          if (state.isPaused) resumeGame();
+          else openPauseModal();
+        } else if (!state.isPaused) {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            triggerAnswer('correct');
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            triggerAnswer('wrong');
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            triggerAnswer('pass');
+          }
+        }
+      }
+    });
+
+    // Auto-reacquire Wake Lock if returning to tab mid-round
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.isPlaying && !state.isPaused) {
+        requestWakeLock();
+      }
+    });
+
+    /* =========================================================
+       13. INITIALIZATION
+    ========================================================= */
+    window.addEventListener('load', () => {
+      loadDecksFromStorage();
+      mountStaticBotIcons();
+      loadSoundPref();
+      setTimerDuration(60);
+
+      // Focus "Movies & Shows" on load if available
+      const moviesIdx = state.decks.findIndex(d => d.id === 'movies-shows');
+      state.activeIndex = moviesIdx >= 0 ? moviesIdx : 0;
+      syncStackToActiveIndex();
+
+      renderCarousel();
+      initCarouselGestures();
+      initGameSwipeGestures();
+      updateOrientationBanner();
+      showScreen('home');
+      runLoadingSplash(false);
+    });
+  </script>
+</body>
+</html>
