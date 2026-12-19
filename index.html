@@ -1450,6 +1450,22 @@
         chipBorder: '#c7d2fe',
         chipText: '#312e81',
         playGrad: 'linear-gradient(90deg, #4338ca 0%, #6366f1 55%, #3b82f6 100%)'
+      },
+      cyan: {
+        tab: 'linear-gradient(180deg, #67e8f9 0%, #22d3ee 100%)',
+        back: 'linear-gradient(155deg, #22d3ee 0%, #06b6d4 55%, #0e7490 100%)',
+        front: 'linear-gradient(152deg, rgba(236, 254, 255, 0.91) 0%, rgba(165, 243, 252, 0.82) 48%, rgba(34, 211, 238, 0.85) 100%)',
+        edge: 'linear-gradient(180deg, rgba(8, 145, 178, 0.34), rgba(14, 116, 144, 0.08))',
+        shadow: 'rgba(8, 145, 178, 0.30)',
+        shadowSoft: 'rgba(6, 182, 212, 0.16)',
+        ink: '#164e63',
+        accent: '#0891b2',
+        border: '#a5f3fc',
+        softBg: 'linear-gradient(135deg, #ecfeff 0%, #ffffff 55%, #cffafe 100%)',
+        chipBg: '#ecfeff',
+        chipBorder: '#a5f3fc',
+        chipText: '#164e63',
+        playGrad: 'linear-gradient(90deg, #0e7490 0%, #06b6d4 55%, #22d3ee 100%)'
       }
     };
 
@@ -1457,12 +1473,15 @@
 
     function getFolderTheme(title) {
       const t = String(title || '').toLowerCase();
+      if (/anime|cartoon|manga|toon|shinchan|naruto/.test(t)) return FOLDER_THEMES.indigo;
+      if (/character|villain|role/.test(t)) return FOLDER_THEMES.teal;
+      if (/country|countries|nation|flag/.test(t)) return FOLDER_THEMES.cyan;
       if (/movie|cinema|tamil|kollywood|film|show|series|tv|drama|bollywood|hollywood/.test(t)) return FOLDER_THEMES.crimson;
       if (/food|drink|dish|menu|hotel|restaurant|biryani|biriyani|tiffin|snack|sweet|cook|indian|tn|spice|cafe/.test(t)) return FOLDER_THEMES.amber;
       if (/animal|wild|pet|zoo|bird|nature|jungle|forest|fish/.test(t)) return FOLDER_THEMES.emerald;
       if (/act|charade|mime|dance|action|party|joke|friend|fun|game/.test(t)) return FOLDER_THEMES.violet;
       if (/celeb|icon|hero|star|music|song|singer|sport|cricket|ipl/.test(t)) return FOLDER_THEMES.fuchsia;
-      if (/world|travel|place|city|country|chennai|map|global|around/.test(t)) return FOLDER_THEMES.sky;
+      if (/world|travel|place|city|chennai|map|global|around/.test(t)) return FOLDER_THEMES.sky;
       if (/tech|code|science|space|car|bike|gadget|school|college/.test(t)) return FOLDER_THEMES.teal;
 
       // Deterministic title hash so every custom folder title gets its own consistent color
@@ -1667,6 +1686,139 @@
           'Passport', 'Compass', 'Hammock', 'Bicycle',
           'Hot Air Balloon', 'Submarine', 'Lighthouse', 'Ferris Wheel'
         ]
+      },
+      {
+        id: 'anime-cartoons',
+        name: 'Anime & Cartoons',
+        botIcon: 'bot-anime',
+        isBuiltIn: true,
+        words: [
+          /* Top Anime Series */
+          'Naruto', 'One Piece', 'Dragon Ball Z', 'Attack on Titan', 'Demon Slayer',
+          'Jujutsu Kaisen', 'Death Note', 'Solo Leveling', 'Bleach', 'My Hero Academia',
+          'Chainsaw Man', 'Spy x Family', 'Tokyo Revengers', 'Hunter x Hunter', 'Fullmetal Alchemist',
+          'Haikyuu!!', 'Blue Lock', 'Vinland Saga', 'Dandadan', 'One Punch Man',
+          'Pokémon', 'Beyblade', 'Doraemon', 'Shinchan', 'Ninja Hattori',
+          'Perman', 'Kiteretsu', 'Kochikame', 'Black Clover', 'Tokyo Ghoul',
+          'Dr. Stone', 'Mob Psycho 100', 'Sword Art Online', 'Spirited Away', 'Your Name',
+          'Suzume',
+
+          /* Popular Cartoon Shows */
+          'Tom and Jerry', 'Ben 10', 'Chhota Bheem', 'Motu Patlu', 'Oggy and the Cockroaches',
+          'Mr. Bean Animated', 'SpongeBob SquarePants', 'Scooby-Doo', 'Jackie Chan Adventures', 'Courage the Cowardly Dog',
+          'The Powerpuff Girls', 'Phineas and Ferb', 'Kick Buttowski', 'Roll No 21', 'Little Singham',
+          'Shaun the Sheep', 'Pink Panther', 'Looney Tunes', 'Popeye the Sailor', 'The Flintstones',
+          'Avatar: The Last Airbender', 'Gravity Falls', 'Rick and Morty', 'The Simpsons', 'DuckTales',
+          'Teen Titans', 'Dexter\'s Laboratory', 'Johnny Bravo', 'Slugterra', 'Supa Strikas',
+          'Kung Fu Panda', 'Toy Story',
+
+          /* Iconic Anime Characters */
+          'Naruto Uzumaki', 'Sasuke Uchiha', 'Itachi Uchiha', 'Kakashi Hatake', 'Madara Uchiha',
+          'Jiraiya', 'Monkey D. Luffy', 'Roronoa Zoro', 'Sanji', 'Shanks',
+          'Goku', 'Vegeta', 'Gohan', 'Piccolo', 'Frieza',
+          'Gojo Satoru', 'Ryomen Sukuna', 'Yuji Itadori', 'Megumi Fushiguro', 'Tanjiro Kamado',
+          'Nezuko Kamado', 'Zenitsu Agatsuma', 'Inosuke Hashibira', 'Eren Yeager', 'Levi Ackerman',
+          'Mikasa Ackerman', 'Light Yagami', 'L Lawliet', 'Ryuk', 'Sung Jin-Woo',
+          'Saitama', 'Genos', 'Ichigo Kurosaki', 'Sosuke Aizen', 'Denji',
+          'Anya Forger', 'Ash Ketchum', 'Pikachu', 'Nobita', 'Gian',
+          'Suneo', 'Shizuka', 'Shinchan Nohara', 'Himawari', 'Shishimaru',
+
+          /* Iconic Cartoon Characters */
+          'Tom', 'Jerry', 'Ben Tennyson', 'Grandpa Max', 'Kevin Levin',
+          'Chutki', 'Kalia', 'Indumati', 'Motu', 'Patlu',
+          'Dr. Jhatka', 'Inspector Chingum', 'Oggy', 'Jack', 'SpongeBob',
+          'Patrick Star', 'Squidward', 'Mr. Krabs', 'Shaggy', 'Bugs Bunny',
+          'Daffy Duck', 'Tweety', 'Mickey Mouse', 'Donald Duck', 'Goofy',
+          'Winnie the Pooh', 'Elsa', 'Olaf', 'Buzz Lightyear', 'Woody',
+          'Po (Kung Fu Panda)', 'Shrek', 'Minions', 'Lightning McQueen', 'Simba',
+          'Aang', 'Prince Zuko', 'Uncle Iroh'
+        ]
+      },
+      {
+        id: 'movie-characters',
+        name: 'Movie Characters',
+        botIcon: 'bot-cool',
+        isBuiltIn: true,
+        words: [
+          /* Iconic Tamil Movie Characters */
+          'Baashha / Manikkam', 'Muthuvel Pandian (Jailer)', 'Agent Vikram', 'Rolex (Vikram)', 'Santhanam (Vikram)',
+          'Amar (Vikram)', 'Leo Das / Parthiban', 'Harold Das (Leo)', 'Antony Das (Leo)', 'Dilli (Kaithi)',
+          'JD (Master)', 'Bhavani (Master)', 'Velu (Ghilli)', 'Muthupandi (Ghilli)', 'Jagadish (Thuppakki)',
+          'Kathiresan (Kaththi)', 'Vetrimaran (Mersal)', 'Rayappan (Bigil)', 'Vinayak Mahadev (Mankatha)', 'David Billa',
+          'Vedha (Vikram Vedha)', 'Anbu (Vada Chennai)', 'Rajan (Vada Chennai)', 'Padayappa', 'Neelambari (Padayappa)',
+          'Chitti the Robot', 'Dr. Vaseegaran', 'Sivaji the Boss', 'Kaala Karikaalan', 'Kabali',
+          'Petta Velan', 'Ambi / Anniyan', 'Senapathy (Indian Thatha)', 'Velu Nayakar (Nayakan)', 'Surya (Thalapathi)',
+          'Deva (Thalapathi)', 'Virumaandi', 'Raghuvaran (VIP)', 'Kokki Kumar (Pudhupettai)', 'Sivasami (Asuran)',
+          'Nedumaaran / Maara', 'Siddharth Abhimanyu', 'Mithran IPS', 'Duraisingam (Singam)', 'Anbuselvan IPS',
+          'Karthik (VTV)', 'Jessie (VTV)', 'Ram (96)', 'Jaanu (96)', 'Kabilan (Sarpatta)',
+          'Dancing Rose', 'Rangan Vaathiyar', 'Abdul Khaliq (Maanaadu)', 'DCP Dhanushkodi', 'Major Mukund Varadarajan',
+          'Maharaja', 'Assault Sethu', 'Allius Caesar', 'Vandiyathevan', 'Aditha Karikalan',
+          'Nandini (Ponniyin Selvan)', 'Kundavai', 'Chandramukhi', 'Dr. Saravanan', 'Chithan (Pithamagan)',
+          'Paruthiveeran', 'Contractor Nesamani', 'Kaipulla (Winner)', 'Snake Babu', 'Naai Sekar',
+          'Pulikesi (23rd)', 'Vandu Murugan', 'Pazham (Thiruchitrambalam)', 'Shobana (Thiruchitrambalam)', 'Varun (Doctor)',
+          'Amarendra Baahubali', 'Kattappa', 'Bhallaladeva', 'Rocky Bhai (KGF)', 'Pushpa Raj',
+
+          /* Top Hollywood Movie Characters */
+          'Tony Stark / Iron Man', 'Steve Rogers / Captain America', 'Thor', 'Bruce Banner / Hulk', 'Peter Parker / Spider-Man',
+          'Doctor Strange', 'Thanos', 'Loki', 'Black Panther', 'Deadpool',
+          'Wolverine / Logan', 'Bruce Wayne / Batman', 'The Joker', 'Clark Kent / Superman', 'Wonder Woman',
+          'Harley Quinn', 'Captain Jack Sparrow', 'Harry Potter', 'Hermione Granger', 'Ron Weasley',
+          'Lord Voldemort', 'Albus Dumbledore', 'Severus Snape', 'Darth Vader', 'Luke Skywalker',
+          'Yoda', 'Obi-Wan Kenobi', 'Ethan Hunt', 'James Bond (007)', 'John Wick',
+          'Dominic Toretto', 'Brian O\'Conner', 'Neo (The Matrix)', 'Morpheus', 'Terminator (T-800)',
+          'Rocky Balboa', 'Indiana Jones', 'Forrest Gump', 'Jack Dawson (Titanic)', 'Rose (Titanic)',
+          'Vito Corleone', 'Michael Corleone', 'Tyler Durden', 'Dom Cobb (Inception)', 'Cooper (Interstellar)',
+          'Jordan Belfort', 'Maximus (Gladiator)', 'Frodo Baggins', 'Gandalf', 'Gollum',
+          'Aragorn', 'Katniss Everdeen', 'Barbie', 'Jake Sully (Avatar)', 'Paul Atreides (Dune)',
+          'Hannibal Lecter', 'Marty McFly', 'Kevin McCallister', 'Godzilla', 'King Kong',
+          'Optimus Prime', 'Bumblebee'
+        ]
+      },
+      {
+        id: 'country-names',
+        name: 'Country Names',
+        botIcon: 'bot-world',
+        isBuiltIn: true,
+        words: [
+          /* Asia */
+          'India', 'Japan', 'South Korea', 'China', 'Singapore',
+          'Malaysia', 'Thailand', 'Sri Lanka', 'Nepal', 'Bangladesh',
+          'Pakistan', 'Maldives', 'Indonesia', 'Vietnam', 'Philippines',
+          'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Oman', 'Kuwait',
+          'Bahrain', 'Israel', 'Jordan', 'Lebanon', 'Iran',
+          'Iraq', 'Afghanistan', 'Myanmar', 'Cambodia', 'Laos',
+          'Mongolia', 'Bhutan', 'Brunei', 'Kazakhstan', 'Uzbekistan',
+          'North Korea', 'Armenia', 'Georgia', 'Azerbaijan', 'Yemen',
+
+          /* Europe */
+          'United Kingdom', 'France', 'Germany', 'Italy', 'Spain',
+          'Switzerland', 'Netherlands', 'Sweden', 'Norway', 'Denmark',
+          'Finland', 'Iceland', 'Ireland', 'Portugal', 'Greece',
+          'Turkey', 'Russia', 'Ukraine', 'Poland', 'Austria',
+          'Belgium', 'Czech Republic', 'Hungary', 'Romania', 'Croatia',
+          'Serbia', 'Bulgaria', 'Vatican City', 'Monaco', 'Luxembourg',
+          'Malta', 'Cyprus', 'Estonia', 'Latvia', 'Lithuania',
+          'Slovakia', 'Slovenia', 'Albania', 'Belarus', 'Bosnia and Herzegovina',
+
+          /* Americas */
+          'United States', 'Canada', 'Mexico', 'Brazil', 'Argentina',
+          'Colombia', 'Peru', 'Chile', 'Uruguay', 'Ecuador',
+          'Venezuela', 'Bolivia', 'Paraguay', 'Cuba', 'Jamaica',
+          'Bahamas', 'Costa Rica', 'Panama', 'Guatemala', 'Honduras',
+          'Dominican Republic', 'Haiti', 'Trinidad and Tobago', 'Barbados', 'El Salvador',
+
+          /* Africa */
+          'Egypt', 'South Africa', 'Kenya', 'Nigeria', 'Morocco',
+          'Ghana', 'Ethiopia', 'Tanzania', 'Uganda', 'Rwanda',
+          'Algeria', 'Tunisia', 'Libya', 'Zimbabwe', 'Madagascar',
+          'Mauritius', 'Seychelles', 'Senegal', 'Cameroon', 'Ivory Coast',
+          'Namibia', 'Botswana', 'Zambia', 'Angola', 'Mozambique',
+          'Sudan', 'Somalia', 'Mali', 'Congo',
+
+          /* Oceania */
+          'Australia', 'New Zealand', 'Fiji', 'Papua New Guinea', 'Samoa',
+          'Tonga', 'Vanuatu', 'Solomon Islands'
+        ]
       }
     ];
 
@@ -1752,7 +1904,19 @@
                 botIcon: d.botIcon && BOT_ICONS[d.botIcon] ? d.botIcon : (defaultBotMap[d.id] || 'bot-party'),
                 words: Array.isArray(d.words) ? d.words.filter(w => typeof w === 'string' && w.trim()) : []
               }));
-            if (state.decks.length > 0) return;
+            if (state.decks.length > 0) {
+              // Automatically merge in any newly added built-in folders without overwriting saved user data
+              const existingIds = new Set(state.decks.map(d => d.id));
+              let mergedNew = false;
+              DEFAULT_DECKS.forEach(def => {
+                if (!existingIds.has(def.id)) {
+                  state.decks.push({ ...def, words: [...def.words] });
+                  mergedNew = true;
+                }
+              });
+              if (mergedNew) saveDecksToStorage();
+              return;
+            }
           }
         }
       } catch (e) {}
@@ -2039,6 +2203,13 @@
         expr: 'side-glare',
         top: `
           <path d="M106 -22 L92 -4 L106 -4 L94 12" fill="none" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        `
+      },
+      'bot-anime': {
+        label: 'Anime',
+        expr: 'excited-squint',
+        top: `
+          <path d="M52 10 L68 -18 L92 2 L108 -22 L124 2 L148 -14 L146 10 Z" fill="#6366f1" stroke="#111827" stroke-width="6" stroke-linejoin="round" />
         `
       },
       'ui-sound-on': {
