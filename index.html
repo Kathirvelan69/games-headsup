@@ -7117,10 +7117,51 @@ drawTodPrompt = function () {
 <style>#tp li button{padding:8px!important;font-size:12px!important}#tp-sex{flex:1}</style>
 
 <script>
-/* Male/female, late-night pair pool, solo protection */
+/* Male/female, Hard interactive dares, Extreme kissing/18+ dares, Gossip truths, solo protection */
 (() => {
 const L = s => s.trim().split('\n').map(x => x.split('|'));
 const cross = (lead, body) => lead.flatMap(a => body.map(b => [`${a[0]}, ${b[0]}`, `${a[1]}, ${b[1]}`]));
+
+const HARD_LEAD = L(`Be bold|Thairiyamaa
+No hesitation|Thayangaama
+With everyone watching|Ellaarum paakka
+Like a movie scene|Cinema scene maadhiri
+Without laughing|Sirikkaama
+Holding eye contact|Kannodu kann paathu
+With full confidence|Full confidence-oda
+Just for this round|Indha round mattum`);
+
+const HARD_PAIR = {
+dare: cross(HARD_LEAD, L(`hold {n}'s hands with interlocked fingers and give them a real compliment.|{n} viralgalai korthu kai pidichu oru unmaiyaana paaraattu sollu.
+sit on {n}'s lap and stay balanced while answering one quick question.|{n} madila ukkandhu oru kutti kelvikku badhil sollu.
+give {n} a tight cross hug wrapping both arms around them from the side.|Pakkathula irundhu rendu kaiyaalum {n}-ai irukkama cross hug pannu.
+give {n} a warm front hug and hold it while counting slowly to fifteen.|{n}-ai neradiyaa kattipudichu medhuva 15 ennu.
+lock arms with {n} and take a dramatic slow walk across the room together.|{n} kooda kai korthu room full-a dramatic slow walk nadandhu vaa.
+sit side by side with {n} with shoulders pressed together and hold their hand.|{n} pakkathula thol odi thol ukkandhu avanga kaiya pidichittu iru.
+wrap your arm tightly around {n}'s shoulders and pull them in close for a pose.|{n} thol mela kai pottu pakkathula izhuthu oru pose kudu.
+rest your head softly on {n}'s shoulder while holding their hand.|{n} kaiya pidichutte avanga thol-la thalaiya saanju iru.
+sit on {n}'s lap facing outward and strike a royal couple pose.|Velila paakkara maadhiri {n} madila ukkandhu royal couple pose kudu.
+stand back-to-back with {n}, link arms tightly, and try to sit down together.|{n} kooda mudhugu-kku mudhugu ninnu, kai korthu onna ukkara try pannu.
+pull {n} in for a tight bear hug and spin slowly in one full circle.|{n}-ai irukkama bear hug panni medhuva oru muzhu suthu sutthu.
+hold both of {n}'s hands, lean in close, and deliver a filmy movie dialogue.|{n} rendu kaiyaiyum pidichu pakkathula saanju oru cinema dialogue sollu.
+let {n} sit on your lap while you hold their waist lightly so they do not fall.|{n} un madila ukkara, vizhaama irukka iduppula leysa pidichukko.
+do a close cross-hug pose with {n} like a romantic movie poster and freeze for ten seconds.|Romantic movie poster maadhiri {n} kooda close cross-hug pose pottu 10 second freeze aagu.
+interlace your fingers with {n}'s and trace a slow circle on the back of their hand.|{n} viralgalai korthu avanga kai pinnadi medhuva vattam varai.
+wrap your arms around {n}'s waist from behind in a playful back hug for ten seconds.|Pinnadi irundhu {n} iduppula kai pottu 10 second back hug kudu.
+sit knee-to-knee with {n}, clasp both hands together, and keep eye contact without blinking.|{n} kooda mutti-kku mutti ukkandhu, rendu kaiya pidichu kanna simittaama paaru.
+hold {n}'s wrist, pull them closer dramatically, and stop right before your noses touch.|{n} manikkattai pidichu pakkathula izhuthu mookku thodaama stop pannu.
+let {n} wrap both arms around your neck while you stand close together for ten seconds.|{n} rendu kaiya un kazhutha suthi vaikka, 10 second pakkathula nillu.
+sit beside {n} resting your head near their chest or shoulder until the count of ten.|10 ennura varaikkum {n} pakkathula thol-la illa nenjula saanju ukkaaru.
+turn a pinky promise into holding both of {n}'s hands tightly for twenty seconds.|Pinky promise panni appadiye {n} rendu kaiya 20 second irukkama pidi.
+give {n} a playful lifting hug or piggyback hold for five seconds.|{n}-ai thookki 5 second playful lifting hug illa piggyback kudu.
+slow dance holding {n}'s waist and hand while swaying close for twenty seconds.|{n} iduppaiyum kaiyaiyum pidichu 20 second pakkathula slow dance aadu.
+touch foreheads gently with {n} while holding both of their hands for ten seconds.|{n} rendu kaiya pidichu 10 second netthi-yoda netthi medhuva thottu nillu.
+lean close to {n}'s ear and whisper a bold compliment while holding their shoulder.|{n} thol-la kai vechu kaadhula pakkathula poi oru bold compliment kisukisu.
+have {n} sit on your lap or right against your side while holding hands until the next turn.|Adutha turn varaikkum {n} un madila illa otti ukkandhu kai pidichittu irukka.
+give {n} a tight diagonal cross-body hug and pat their back like a dramatic reunion.|Dramatic reunion maadhiri {n}-ai irukkama cross-body hug panni mudhugula thatti kudu.
+sit close with {n} wrapping one arm behind them while holding their opposite hand.|{n} pinnadi oru kai pottu marukkaiya pidichutte pakkathula ukkaaru.`))
+};
+
 const LEAD = L(`Be bold|Thairiyamaa
 No hiding|Maraikkaama
 With everyone watching|Ellaarum paakka
@@ -7136,6 +7177,7 @@ Just for tonight|Indha raathiri mattum
 From the heart|Manasula irundhu
 With full confidence|Full confidence-oda
 Straight to the point|Neradiyaa`);
+
 const LATE = {
 dare: cross(LEAD, L(`kiss {n} on the cheek.|{n} kannathula muththam kudu.
 kiss {n}'s hand like a {role}.|{role} maadhiri {n} kaila muththam kudu.
@@ -7143,6 +7185,26 @@ kiss {n} on the forehead.|{n} netthila muththam kudu.
 give {n} a kiss wherever {n} picks.|{n} select panra idathula oru muththam kudu.
 ask {n} for a kiss on your cheek.|{n}-kitta kannathula muththam kelu.
 blow {n} your most dramatic flying kiss.|{n}-kku dramatic flying kiss kudu.
+give {n} a slow kiss on the cheek and linger for three seconds.|{n} kannathula medhuva muththam kuduthu 3 second nillu.
+kiss the back of {n}'s wrist while keeping steady eye contact.|Kannodu kann paathutte {n} manikkattu pinnadi muththam kudu.
+give {n} a soft kiss along the jawline.|{n} thaadai orama medhuva oru muththam kudu.
+plant a teasing kiss right beside {n}'s lips without touching their lips.|{n} udhadukku romba pakkathula udhada thodaama oru teasing muththam kudu.
+give {n} a quick peck on the lips.|{n} udhadula oru quick peck kudu.
+share a bold three-second kiss with {n}.|{n} kooda oru bold 3-second muththam share pannu.
+give {n} a slow, soft kiss on the neck just below the ear.|{n} kaadhukku keela kazhuthula medhuva oru soft muththam kudu.
+give {n} a butterfly kiss by fluttering your eyelashes against their cheek.|{n} kannathula kan imaigala thottu butterfly kiss kudu.
+give {n} a soft kiss on the nose, then a quick kiss on the cheek.|{n} mookkula oru soft muththam, appuram kannathula oru quick muththam kudu.
+close your eyes and let {n} pick where to give you a five-second kiss.|Kanna moodikittu, {n} enga 5-second muththam kudukkanum-nu select panna vidu.
+kiss {n}'s shoulder softly while holding them close from behind.|Pinnadi irundhu {n}-ai pakkathula pidichu avanga thol-la medhuva muththam kudu.
+give {n} a dramatic movie-style dip and a bold cheek kiss.|Cinema style-la {n}-ai dip panni kannathula oru bold muththam kudu.
+sit on {n}'s lap and kiss their cheek slowly while the group counts to five.|{n} madila ukkandhu group 5 ennura varaikkum medhuva kannathula muththam kudu.
+whisper what you want to do next into {n}'s ear, then softly kiss their earlobe.|Aduthu enna panna aasai-nu {n} kaadhula kisukisuthu, kaadhu madal-la soft muththam kudu.
+give {n} a kiss on both cheeks, then pause just inches from their lips.|{n} rendu kannathulayum muththam kuduthu udhadukku konja thoorathula nillu.
+leave a playful kiss on {n}'s collarbone or upper shoulder.|{n} collarbone illa upper shoulder-la oru playful muththam kudu.
+hold {n}'s face gently with both hands and give a slow forehead-to-cheek kiss.|Rendu kaiyaalum {n} mugatha pidichu netthila irundhu kannam varaikkum medhuva muththam kudu.
+let {n} hold your waist close and share a ten-second nose touch followed by a cheek kiss.|{n} un iduppa pidichu pakkathula nikka, 10 second mookku thottu appuram kannathula muththam kudu.
+kiss {n}'s knuckles softly, then pull them in for a tight hug.|{n} viral muttugal-la medhuva muththam kuduthu irukkama kattipudi.
+stare straight at {n}'s lips for five seconds, then give a bold kiss on the cheek or lips.|5 second {n} udhada neradiyaa paathuttu kannathula illa udhadula bold muththam kudu.
 slow dance with {n}.|{n} kooda slow dance aadu.
 hold {n}'s hands and say what attracts you.|{n} kaiya pidichu enna eerkkudhu-nu sollu.
 whisper something daring to {n}.|{n} kaadhula thunichalaana onnu sollu.
@@ -7173,6 +7235,79 @@ what song plays in your head near {n}?|{n} pakkathula endha paattu odum?
 what would you steal from {n}: a kiss, a hoodie or a secret?|{n} kitta enna thiruduva: muththam, hoodie, illa ragasiyam?
 what compliment have you held back from {n}?|{n}-kku sollaama vechurukka paaraattu enna?
 who makes the first move between you and {n}?|Unakkum {n}-kkum first move yaaru pannuva?`))};
+
+const GOSSIP_PAIR_TRUTH = L(`What is the biggest rumor you have heard about {n}?|{n} pathi nee ketta romba periya rumor enna?
+Have you ever gossiped about {n} behind their back? What did you say?|{n} illaadha bodhu avangala pathi gossip pannirukkiya? Enna sonna?
+What screenshot involving {n} do you still remember or have?|{n} irukkura endha chat screenshot innum unakku nyaabagam irukku illa vechurukka?
+Who do you think secretly has a crush on {n}?|Yaarukku {n} mela ragasiyama crush irukkum-nu nenaikkira?
+What is something funny or embarrassing you know about {n} that most people do not?|Pala perukku theriyaadha {n}-oda funny illa embarrassing vishayam enna?
+If {n} suddenly went offline for two days, what drama would you assume happened?|{n} rendu naal offline poyitta, enna drama nadandhirukkum-nu nenaippa?
+Do you think {n} is hiding a secret crush or situationship right now?|Ippo {n} oru secret crush illa situationship-a maraikkiraangala?
+What is one habit of {n} that people secretly complain about?|{n}-oda endha pazhakkaththa pala per ragasiyama complain pannuvaanga?
+Have you ever stalked {n}'s followers, likes, or old posts late at night?|Raathiri {n}-oda followers, likes illa old posts-a stalk pannirukkiya?
+Who is the worst match in {n}'s dating history, in your opinion?|Un karuthupadi {n}-oda love history-la romba worst jodi yaaru?
+If {n}'s phone unlocked in your hand for 10 seconds, which chat would you open first?|10 second {n} phone un kaila irundhaa, first endha chat open pannuva?
+What is the biggest lie you think {n} tells everyone?|{n} ellaarkittayum sollura romba periya poi enna-nu nenaikkira?
+Has {n} ever accidentally spilled someone else's secret to you?|{n} thappu thappa vera yaaroda ragasiyathaavathu unkitta olarirukkaangala?
+Between you and {n}, who keeps more secrets from the rest of the circle?|Unakkum {n}-kkum yaaru romba secrets maraippaanga?
+What was the last text from {n} that made you raise your eyebrows?|Aacharyappada vecha {n}-oda kadaisi message enna?
+Who in your circle gets jealous of {n} without admitting it?|Othukkaama {n}-a paathu poraamai padra aal yaaru?
+Would you tell {n} if you saw their crush texting someone else?|{n}-oda crush vera oruthar kooda chat pannraanga-nu therinja {n}-kku solluviya?
+What is one dramatic moment involving {n} that nobody ever brings up?|Yaarum pesaadha {n} sambaandhapetta oru dramatic moment enna?
+Do you think {n} ever double-texts an ex when bored?|Bore adicha {n} pazhaya ex-kku double-text pannuvaangala?
+What is the most chaotic rumor you could imagine being true about {n}?|{n} pathi unmaiya irukkalaam-nu thoonura romba wild rumor enna?
+If you had to rate how good {n} is at keeping a secret from 1 to 10, what score and why?|Ragasiyam kaappathuradhula {n}-kku 10-kku enna mark, yen?
+Has {n} ever canceled a plan with you and you later found out the real reason?|{n} plan cancel pannitu appuram unmai kaaranam unakku therinjadhaa?
+What is something you secretly wish {n} would confess right now?|{n} ippo ragasiyama enna confession sollanum-nu aasappadura?
+Whose secret story do you think {n} knows best?|Yaaroda ragasiya kadhai {n}-kku romba nalla theriyum-nu nenaikkira?`);
+
+const GOSSIP_TRUTH = L(`What is the juiciest rumor you heard recently that turned out to be true?|Recent-a ketta endha periya rumor kadaisila unmaiyaa aachu?
+Have you ever secretly snooped through someone's chats or phone?|Yaaroda phone illa chat-aiyavadhu ragasiyama paathirukkiya?
+What is a secret about your ex that you never told them you know?|Un ex pathi avangalukke theriyaadha oru ragasiyam unakku enna theriyum?
+Have you ever taken a screenshot of a chat just to send it to someone else?|Vera orutharukku anuppa chat screenshot edutthirukkiya?
+What is the most dramatic breakup or fight you witnessed up close?|Nee neradiyaa paatha romba dramatic breakup illa sandai edhu?
+Who do you suspect is secretly talking to an ex right now?|Ippo yaaru ragasiyama avanga ex kooda pesittu irukkaanga-nu sandhegam?
+Have you ever made up a fake excuse because you simply did not want to see someone?|Oruthara paakka pudikkaama poi kaaranam sollirukkiya?
+What is the biggest secret you were told to never repeat, without saying names?|Peru sollaama, yaarkittayum solla koodaadhu-nu sonna periya ragasiyam enna?
+Have you ever stalked a crush's ex on social media?|Un crush-oda ex profile-a social media-la stalk pannirukkiya?
+Do you have a second or private account people do not know about?|Pala perukku theriyaadha second illa private account vechurukkiya?
+What is the shadiest compliment someone has ever given you?|Oruthar unakku kudutha romba kuththu-aana compliment enna?
+Have you ever leaked a secret by accident in the wrong chat?|Thappaana chat-la oru ragasiyatha olarirukkiya?
+What is the most embarrassing rumor anyone ever spread about you?|Unna pathi yaaraavadhu parappina romba embarrassing rumor enna?
+Have you ever pretended to be asleep or busy just to avoid a call?|Call avoid panna thookkamaa illa busy-aa nadichirukkiya?
+What is the pettiest reason you ever stopped talking to someone?|Oruthar kooda pesuratha niruthinadhukku romba chinna kaaranam enna?
+Have you ever secretly hated a close friend's boyfriend or girlfriend?|Un close friend-oda lover-a ragasiyama pudikkaama irundhirukkiya?
+Who from school or college would shock everyone with how much they changed?|School illa college-la irundha yaara ippo paatha ellaarum shock aavaanga?
+What is one secret crush you kept hidden for more than a year?|Oru varushathukku mela nee maraicha oru secret crush yaaru?
+Have you ever flirted with two people at the same time?|Ore nerathula rendu per kooda flirt pannirukkiya?
+What is the biggest lie written on your social media profile or bio?|Un social media profile illa bio-la irukka periya poi enna?
+Have you ever read a message from notifications so the sender would not see blue ticks?|Blue tick kaattaama irukka notification-laye message padichirukkiya?
+What is the craziest late-night confession someone sent you?|Raathiri yaaraavadhu unakku anuppina romba wild confession enna?
+Have you ever gone out with someone just to make another person jealous?|Vera oruthara poraamai pada vaikka innoruthar kooda velila poyirukkiya?
+What is the most scandalous thing you ever saw happen at a wedding or party?|Wedding illa party-la nee paatha romba shocking vishayam enna?
+Have you ever secretly wished a couple would break up?|Oru jodi pirinjuraanum-nu ragasiyama nenachirukkiya?
+What is the worst piece of advice you gave someone just to see what happens?|Enna nadakkudhu-nu paakka yaarukkavadhu mosamaana advice kuduthirukkiya?
+What is a juicy secret about a relative that your family whispers about?|Un family kulla ragasiyama pesikkura oru uravinaar secret enna?
+Have you ever unfollowed or muted someone because you were jealous of their posts?|Posts paathu poraamai vandhu yaaraiyaavadhu mute illa unfollow pannirukkiya?
+What is the biggest red flag you ignored because someone looked good?|Azhaga irundhaanga-nu nee kandukkaama vitta periya red flag enna?
+Have you ever lied about being single or taken?|Single-nu illa committed-nu poi sollirukkiya?
+What is the sneakiest thing you did without your parents ever finding out?|Appa amma-kku theriyama nee panna romba sneaky vishayam enna?
+Have you ever ghosted someone and then bumped into them in public?|Ghost pannitu appuram nerla paatha embarrassing moment irukka?
+What is a secret DM slide that totally failed?|Romba flop aana oru secret DM try enna?
+Have you ever pretended to like someone's gift, outfit, or cooking while secretly hating it?|Gift, dress illa samayal pudikkaama pudicha maadhiri nadichirukkiya?
+Who do you think has the most hidden drama in their life right now?|Ippo yaaroda life-la romba hidden drama irukku-nu nenaikkira?
+What is the most shocking thing you found out about someone you trusted?|Nee nambina oruthara pathi therinja romba shocking unmai enna?
+Who in this room talks the sweetest to someone's face and gossips the most later?|Inga yaaru mugathukku munnaadi sweet-aa pesittu pinnadi romba gossip pannuvaanga?
+Who in this room is most likely to date their friend's ex?|Inga yaaru friend-oda ex-a ragasiyama date panna vaaippu adhigam?
+Who in this room definitely hides a secret second chat app or folder?|Inga yaaru confirm-aa oru secret chat illa folder maraikkiraanga?
+Who in this room falls in love way too fast and denies it?|Inga yaaru seekiramaa love-la vizhundhuttu othukka maattaanga?
+Who in this room checks their ex's profile the most?|Inga yaaru adikkadi ex profile-a check pannuvaanga?
+Who in this room would spill every secret first under pressure?|Pressure vandhaa inga yaaru first ellaa secrets-aiyum ularuvaanga?
+Who in this room sends screenshots to the group chat fastest?|Inga yaaru group chat-kku screenshot vegama anuppuvaanga?
+Who in this room has the biggest crush they refuse to admit?|Inga yaarukku othukka maattaadha oru periya crush irukku?
+Who in the group is most likely to get caught lying?|Indha group-la poi sonna yaaru udane maattikkuvaanga?
+Which two people in this room would secretly make the wildest couple?|Inga endha rendu per ragasiyama wild jodi-aa iruppaanga?`);
+
 const FUN = {
 dare: L(`Play rock paper scissors with {n}; the loser does a silly dance.|{n} kooda stone paper scissors; thothavanga comedy dance.
 Have a staring contest with {n}.|{n} kooda staring contest podu.
@@ -7188,35 +7323,94 @@ What surprised you about {n}?|{n} kitta unnai aacharyappaduthinadhu enna?
 Who would win an argument, you or {n}?|Sandaila yaar jeyippa, nee-ya {n}-a?`)};
 
 // Solo players never get prompts that involve other people
-const OTHERS = /chosen player|someone here|the group|a friend|to the room|player|partner/i;
+const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|player|partner/i;
 const inner = drawTodPrompt;
+
+function pickUnseen(store, key, list) {
+  const seen = (store[key] ||= new Set());
+  const free = list.map((_, i) => i).filter(i => !seen.has(i));
+  if (!free.length) return null;
+  const idx = free[Math.floor(Math.random() * free.length)];
+  seen.add(idx);
+  return list[idx];
+}
+
+function showTodPrompt(en, ta, label) {
+  todPrompt = [en, ta, label];
+  todState.showTanglish = false;
+  updateTodCardPromptPreview();
+  startTodCooldown();
+}
+
 drawTodPrompt = function () {
   const me = todState.players[todState.activePlayerIdx], mode = todState.cardMode, id = TOD_PACKS[todState.packIndex].id;
+  const mySeen = (todState.seenPrompts[me.id] ||= {});
+
+  // Truth mode: prioritize gossip questions (solo-safe for solo players)
+  if (mode === 'truth' && id !== 'mine') {
+    if (!me.group) {
+      const soloGossip = GOSSIP_TRUTH.filter(q => !OTHERS.test(q[0]));
+      if (Math.random() < 0.8) {
+        const q = pickUnseen(mySeen, 'gossipSolo', soloGossip);
+        if (q) return showTodPrompt(q[0], q[1], 'Gossip Truth');
+      }
+      let n = 0;
+      do inner(); while (OTHERS.test(todPrompt[0]) && ++n < 60);
+      return;
+    }
+
+    let mates = todState.players.filter(p => p !== me && p.group);
+    const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
+    if (opposite.length) mates = opposite;
+
+    const pairChance = id === 'extreme' ? 0.55 : id === 'hard' ? 0.6 : 0.5;
+    if (mates.length && Math.random() < pairChance) {
+      const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
+      const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
+      const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
+      const useLate = id === 'extreme' && Math.random() < 0.5;
+      const store = (mySeen.gossipPair ||= {});
+      const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
+      const q = pickUnseen(store, (useLate ? 'ext:' : 'gos:') + m.id, list);
+      if (q) return showTodPrompt(fill(q[0]), fill(q[1]), (useLate ? 'With ' : 'Gossip · ') + name);
+    }
+
+    if (Math.random() < 0.82) {
+      const q = pickUnseen(mySeen, 'gossip', GOSSIP_TRUTH);
+      if (q) return showTodPrompt(q[0], q[1], 'Gossip Truth');
+    }
+    return inner();
+  }
+
   if (!me.group) {
     let n = 0;
     do inner(); while (id !== 'mine' && OTHERS.test(todPrompt[0]) && ++n < 60);
     return;
   }
+
   let mates = todState.players.filter(p => p !== me && p.group);
   const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
   if (opposite.length) mates = opposite;
-  const late = id === 'extreme';
-  if (!mates.length || id === 'mine' || Math.random() > (late ? .7 : .35)) return inner();
+
+  const isExt = id === 'extreme';
+  const isHard = id === 'hard';
+  const prob = isExt ? 0.85 : isHard ? 0.85 : 0.35;
+  if (!mates.length || id === 'mine' || Math.random() > prob) return inner();
+
   const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
-  const list = (late ? LATE : FUN)[mode];
-  const seen = (((todState.seenPrompts[me.id] ||= {}).late ||= {})[late + mode + m.id] ||= new Set());
-  const free = list.map((x, i) => i).filter(i => !seen.has(i));
-  if (!free.length) return inner();
-  const i = free[Math.floor(Math.random() * free.length)];
-  seen.add(i);
+  const list = isExt ? LATE.dare : isHard ? HARD_PAIR.dare : FUN.dare;
+  const tierKey = isExt ? 'ext' : isHard ? 'hard' : 'fun';
+  const store = (mySeen.late ||= {});
+  const q = pickUnseen(store, tierKey + mode + m.id, list);
+  if (!q) return inner();
+
   const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
   const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
-  todPrompt = [fill(list[i][0]), fill(list[i][1]), 'With ' + name];
-  todState.showTanglish = false;
-  updateTodCardPromptPreview();
-  startTodCooldown();
+  showTodPrompt(fill(q[0]), fill(q[1]), 'With ' + name);
 };
 window.todLate = LATE;
+window.todHardPair = HARD_PAIR;
+window.todGossipTruth = GOSSIP_TRUTH;
 
 const label = g => g === 'm' ? '♂ Male' : g === 'f' ? '♀ Female' : '♂ / ♀';
 const next = g => g === 'm' ? 'f' : 'm';
