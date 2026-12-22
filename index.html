@@ -128,6 +128,10 @@
       background-size: 56px 56px;
       transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    #splash-loader.splash-enter {
+      opacity: 0;
+      transform: scale(0.96);
+    }
     #splash-loader.splash-exit {
       opacity: 0;
       transform: scale(1.04);
@@ -2891,17 +2895,23 @@
     const splashCtrl = {
       stepTimer: null,
       exitTimer: null,
+      readyTimer: null,
+      onReady: null,
+      onExitStart: null,
+      onComplete: null,
       active: false
     };
 
     function clearSplashTimers() {
       clearTimeout(splashCtrl.stepTimer);
       clearTimeout(splashCtrl.exitTimer);
+      clearTimeout(splashCtrl.readyTimer);
       splashCtrl.stepTimer = null;
       splashCtrl.exitTimer = null;
+      splashCtrl.readyTimer = null;
     }
 
-    function runLoadingSplash(isReplay = false) {
+    function runLoadingSplash(isReplay = false, options = {}) {
       clearSplashTimers();
       const overlay = document.getElementById('splash-loader');
       const eyesGroup = document.getElementById('splash-visor-eyes');
@@ -2909,17 +2919,39 @@
       const statusEl = document.getElementById('splash-status-label');
       const progressEl = document.getElementById('splash-progress-fill');
       const dotsEl = document.getElementById('splash-seq-dots');
-      if (!overlay || !eyesGroup) return;
+      if (!overlay || !eyesGroup) {
+        if (typeof options.onReady === 'function') options.onReady();
+        if (typeof options.onComplete === 'function') options.onComplete();
+        return;
+      }
 
       splashCtrl.active = true;
+      splashCtrl.onReady = typeof options.onReady === 'function' ? options.onReady : null;
+      splashCtrl.onExitStart = typeof options.onExitStart === 'function' ? options.onExitStart : null;
+      splashCtrl.onComplete = typeof options.onComplete === 'function' ? options.onComplete : null;
+
       overlay.classList.remove('hidden', 'splash-exit');
+      if (options.fromSwitch) {
+        overlay.classList.add('splash-enter');
+        void overlay.offsetWidth;
+        requestAnimationFrame(() => overlay.classList.remove('splash-enter'));
+        splashCtrl.readyTimer = setTimeout(() => {
+          if (splashCtrl.onReady) {
+            const fn = splashCtrl.onReady;
+            splashCtrl.onReady = null;
+            fn();
+          }
+        }, 280);
+      } else {
+        overlay.classList.remove('splash-enter');
+      }
 
       dotsEl.innerHTML = SPLASH_SEQUENCE.map((_, idx) =>
         `<span id="splash-dot-${idx}" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-150"></span>`
       ).join('');
 
       let step = 0;
-      const stepDelay = isReplay ? 185 : 175;
+      const stepDelay = options.stepDelay || (isReplay ? 185 : 175);
 
       const advance = () => {
         if (!splashCtrl.active) return;
@@ -2927,6 +2959,10 @@
         eyesGroup.innerHTML = VISOR_EXPRESSIONS[item.expr];
         statusEl.textContent = item.label;
         progressEl.style.width = `${Math.round(((step + 1) / SPLASH_SEQUENCE.length) * 100)}%`;
+
+        if (options.fromSwitch && step % 3 === 0) {
+          playTone(460 + (step % 4) * 55, 0.055, 'sine', 0.05);
+        }
 
         wrap.classList.remove('visor-bounce');
         void wrap.offsetWidth;
@@ -2959,11 +2995,31 @@
       clearSplashTimers();
       if (!splashCtrl.active) return;
       splashCtrl.active = false;
+
+      // Ensure underlying target screen is ready even if user skipped early
+      if (splashCtrl.onReady) {
+        const fn = splashCtrl.onReady;
+        splashCtrl.onReady = null;
+        fn();
+      }
+      if (splashCtrl.onExitStart) {
+        const fn = splashCtrl.onExitStart;
+        splashCtrl.onExitStart = null;
+        fn();
+      }
+      const doneCb = splashCtrl.onComplete;
+      splashCtrl.onComplete = null;
+
       const overlay = document.getElementById('splash-loader');
-      if (!overlay) return;
+      if (!overlay) {
+        if (doneCb) doneCb();
+        return;
+      }
+      overlay.classList.remove('splash-enter');
       overlay.classList.add('splash-exit');
       splashCtrl.exitTimer = setTimeout(() => {
         overlay.classList.add('hidden');
+        if (doneCb) doneCb();
       }, 420);
     }
 
@@ -5664,49 +5720,29 @@
         return;
       }
 
-      // Snappy Smart Animate morph back to Heads Up
-      const overlay = document.getElementById('smart-switch-morph');
-      const card = document.getElementById('smart-morph-card');
-      const title = document.getElementById('smart-morph-title');
-      const heroEmoji = document.getElementById('smart-morph-hero-emoji');
-      const sub = document.getElementById('smart-morph-sub');
-      const progWrap = document.getElementById('smart-morph-progress-wrap');
+      // Play the 12-expression Robot Visor loading animation when returning to Heads Up!
+      const mineModal = document.getElementById('tod-mine');
+      if (mineModal) mineModal.hidden = true;
 
-      if (overlay && card && title) {
-        overlay.classList.remove('is-tod-loader');
-        if (heroEmoji) heroEmoji.classList.add('hidden');
-        if (sub) sub.classList.add('hidden');
-        if (progWrap) progWrap.classList.add('hidden');
-
-        card.style.background = 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)';
-        title.className = 'font-black text-2xl tracking-tight text-center px-4';
-        title.textContent = 'HEADS UP!';
-
-        overlay.classList.add('is-running');
-        card.classList.remove('smart-morph-animate');
-        void card.offsetWidth;
-        card.classList.add('smart-morph-animate');
-
-        setTimeout(() => {
+      runLoadingSplash(false, {
+        fromSwitch: true,
+        stepDelay: 165,
+        onReady: () => {
           syncStackToActiveIndex();
           showScreen('home');
+        },
+        onExitStart: () => {
           const homeEl = document.getElementById('screen-home');
           if (homeEl) {
             homeEl.classList.remove('tod-smart-enter');
             void homeEl.offsetWidth;
             homeEl.classList.add('tod-smart-enter');
           }
-        }, 250);
-
-        setTimeout(() => {
-          overlay.classList.remove('is-running');
-          card.classList.remove('smart-morph-animate');
+        },
+        onComplete: () => {
           todState.isSwitching = false;
-        }, 560);
-      } else {
-        showScreen('home');
-        todState.isSwitching = false;
-      }
+        }
+      });
     }
 
     function openTodScreen(screenName, withAnim = true) {
