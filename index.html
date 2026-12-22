@@ -6925,11 +6925,7 @@ drawTodPrompt = function () {
   updateTodCardPromptPreview();
   startTodCooldown();
 };
-const basePreview = updateTodCardPromptPreview;
-updateTodCardPromptPreview = function () {
-  basePreview();
-  if (todPrompt) $('tod-lang-badge').textContent = `Challenge type: ${todPrompt[2]} · ${todState.showTanglish ? 'Tanglish' : 'English'}`;
-};
+
 
 // Solo / group toggle and My Dares editor
 const box = document.createElement('div');
@@ -7192,7 +7188,10 @@ body #screen-tod-card #tod-read-card #tod-card-mode-title{font-family:'Permanent
 (() => {
 const title = $('tod-card-mode-title'), card = $('tod-card-prompt-text').closest('[role=button]').parentElement;
 card.id = 'tod-read-card';
+const catEl = document.createElement('div');
+catEl.id = 'tod-card-category';
 card.prepend(title);
+card.prepend(catEl);
 })();
 </script>
 <style>
@@ -7243,7 +7242,9 @@ face.addEventListener('click', () => { face.classList.remove('tod-flip'); void f
 #screen-tod-card #tod-read-card{background:#fff!important;color:#111827}
 body #screen-tod-card #tod-read-card #tod-card-mode-title{color:var(--mode)}
 #screen-tod-card #tod-card-prompt-text,#screen-tod-card #tod-card-sub-hint{color:#111827}
-#screen-tod-card #tod-lang-badge{background:var(--mode);color:#fff}
+#screen-tod-card #tod-card-category{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-align:right;color:#111827;opacity:.42;line-height:1.1;margin:0 2px -2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-tod-card #tod-read-card #tod-card-mode-title{line-height:1.05}
+#screen-tod-card #tod-lang-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--mode);color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:6px 16px;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.15;border-radius:9999px;margin-bottom:8px}
 #tod-read-card>i{background:rgba(255,255,255,.45)!important}
 #tod-read-card>i+i{background:rgba(255,255,255,.25)!important}
 #screen-tod-card #tod-actions button[onclick]{background:rgba(255,255,255,.22)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)}
@@ -7611,19 +7612,48 @@ function pickUnseen(store, key, list) {
   return list[idx];
 }
 
-function showTodPrompt(en, ta, label) {
-  todPrompt = [en, ta, label];
+function getCategoryTitle(catId) {
+  const pack = TOD_PACKS.find(p => p.id === catId);
+  return pack ? pack.title : (TOD_PACKS[todState.packIndex]?.title || '');
+}
+
+const baseCardPreview = updateTodCardPromptPreview;
+updateTodCardPromptPreview = function () {
+  baseCardPreview();
+  if (!todPrompt) return;
+  const catEl = $('tod-card-category');
+  const badge = $('tod-lang-badge');
+  const catName = todState.currentCategoryLabel || getCategoryTitle(TOD_PACKS[todState.packIndex]?.id);
+  if (catEl) catEl.textContent = catName;
+
+  // Show the colored badge ONLY for interactive challenges with another player (single line)
+  const partner = (todPrompt[3] || '').trim();
+  if (badge) {
+    if (partner) {
+      badge.textContent = `With ${partner}`;
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.textContent = '';
+      badge.style.display = 'none';
+    }
+  }
+};
+
+function showTodPrompt(en, ta, catLabel, partnerName = '') {
+  todState.currentCategoryLabel = catLabel;
+  todPrompt = [en, ta, catLabel, partnerName];
   todState.showTanglish = false;
   updateTodCardPromptPreview();
   startTodCooldown();
 }
 
 function drawSoloDare(me, mySeen, cat) {
-  const packTitle = (TOD_PACKS.find(p => p.id === cat) || {}).title || 'Solo Dare';
+  const packTitle = getCategoryTitle(cat);
+  todState.currentCategoryLabel = packTitle;
   const customSolo = SOLO_DARES[cat];
   if (customSolo && Math.random() < 0.72) {
     const q = pickUnseen((mySeen.soloDare ||= {}), cat, customSolo);
-    if (q) return showTodPrompt(q[0], q[1], packTitle + ' · Solo');
+    if (q) return showTodPrompt(q[0], q[1], packTitle, '');
   }
   const bankList = (window.todBank && window.todBank[cat] && window.todBank[cat].dare) || [];
   const soloBank = bankList.filter(q => !OTHERS.test(q[0]));
@@ -7634,19 +7664,32 @@ function drawSoloDare(me, mySeen, cat) {
       store[cat] = new Set();
       q = pickUnseen(store, cat, soloBank);
     }
-    if (q) return showTodPrompt(q[0], q[1], packTitle + ' · Solo');
+    if (q) return showTodPrompt(q[0], q[1], packTitle, '');
   }
   let n = 0;
   do inner(); while (OTHERS.test(todPrompt[0]) && ++n < 60);
+  if (todPrompt) {
+    todPrompt[3] = '';
+    updateTodCardPromptPreview();
+  }
 }
 
 drawTodPrompt = function () {
   const me = todState.players[todState.activePlayerIdx], mode = todState.cardMode;
   const rawId = TOD_PACKS[todState.packIndex].id;
   const id = rawId === 'spin' ? ['fun', 'soft', 'hot', 'hard', 'extreme'][Math.floor(Math.random() * 5)] : rawId;
+  const catTitle = getCategoryTitle(id);
+  todState.currentCategoryLabel = catTitle;
   const mySeen = (todState.seenPrompts[me.id] ||= {});
 
-  if (id === 'mine') return inner();
+  if (id === 'mine') {
+    inner();
+    if (todPrompt) {
+      todPrompt[3] = '';
+      updateTodCardPromptPreview();
+    }
+    return;
+  }
 
   // Truth mode: prioritize gossip questions (balanced solo/general vs partner gossip; Extreme leans interactive)
   if (mode === 'truth') {
@@ -7654,10 +7697,14 @@ drawTodPrompt = function () {
       const soloGossip = GOSSIP_TRUTH.filter(q => !OTHERS.test(q[0]));
       if (Math.random() < 0.8) {
         const q = pickUnseen(mySeen, 'gossipSolo', soloGossip);
-        if (q) return showTodPrompt(q[0], q[1], 'Gossip Truth');
+        if (q) return showTodPrompt(q[0], q[1], catTitle, '');
       }
       let n = 0;
       do inner(); while (OTHERS.test(todPrompt[0]) && ++n < 60);
+      if (todPrompt) {
+        todPrompt[3] = '';
+        updateTodCardPromptPreview();
+      }
       return;
     }
 
@@ -7674,14 +7721,19 @@ drawTodPrompt = function () {
       const store = (mySeen.gossipPair ||= {});
       const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
       const q = pickUnseen(store, (useLate ? 'ext:' : 'gos:') + m.id, list);
-      if (q) return showTodPrompt(fill(q[0]), fill(q[1]), (useLate ? 'With ' : 'Gossip · ') + name);
+      if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
     }
 
     if (Math.random() < 0.82) {
       const q = pickUnseen(mySeen, 'gossip', GOSSIP_TRUTH);
-      if (q) return showTodPrompt(q[0], q[1], 'Gossip Truth');
+      if (q) return showTodPrompt(q[0], q[1], catTitle, '');
     }
-    return inner();
+    inner();
+    if (todPrompt) {
+      todPrompt[3] = '';
+      updateTodCardPromptPreview();
+    }
+    return;
   }
 
   // Dare mode: Solo players always get alone dares
@@ -7725,7 +7777,7 @@ drawTodPrompt = function () {
 
   const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
   const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
-  showTodPrompt(fill(q[0]), fill(q[1]), 'With ' + name);
+  showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
 };
 window.todLate = LATE;
 window.todHardPair = HARD_PAIR;
