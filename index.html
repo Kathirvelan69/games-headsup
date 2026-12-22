@@ -1641,13 +1641,10 @@
 
     <!-- Bottom Frosted Pill CTA: Add Players -->
     <footer class="shrink-0 flex flex-col items-center pb-2 max-w-md w-full mx-auto">
-      <button onclick="openTodScreen('tod-players')" class="btn-press tod-glass-pill px-8 py-3 rounded-full text-white font-bold text-sm sm:text-base tracking-wide flex items-center gap-2 hover:bg-white/30">
+      <button onclick="sfxTodPop(620); openTodScreen('tod-players')" class="btn-press tod-glass-pill px-8 py-3 rounded-full text-white font-bold text-sm sm:text-base tracking-wide flex items-center gap-2 hover:bg-white/30">
         <span class="font-script text-lg leading-none">Add Players</span>
         <span class="text-xs opacity-90">→</span>
       </button>
-      <p class="text-[11px] text-white/75 font-medium mt-2">
-        Swipe cards to loop game modes
-      </p>
     </footer>
   </section>
 
@@ -2640,6 +2637,189 @@
       playTone(261.63, 0.35, 'square', 0.12, 0.30);
     }
 
+    /* Truth or Dare & Scroll Musical Sound Effects */
+    let _lastScrollClickAt = 0;
+
+    function unlockAudioOnGesture() {
+      getAudioCtx();
+    }
+    window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+    window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+
+    // Tactile "click-click-click" wheel/card scroll sound
+    function sfxTodScrollClick(pitchMul = 1) {
+      if (!state.soundEnabled) return;
+      const nowMs = performance.now();
+      if (nowMs - _lastScrollClickAt < 32) return;
+      _lastScrollClickAt = nowMs;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1050 * pitchMul, t);
+        osc.frequency.exponentialRampToValueAtTime(360 * pitchMul, t + 0.026);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.032);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.036);
+
+        // Subtle crisp high tick transient
+        const hi = ctx.createOscillator();
+        const hiGain = ctx.createGain();
+        hi.type = 'sine';
+        hi.frequency.setValueAtTime(2200 * pitchMul, t);
+        hiGain.gain.setValueAtTime(0.045, t);
+        hiGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.012);
+        hi.connect(hiGain);
+        hiGain.connect(ctx.destination);
+        hi.start(t);
+        hi.stop(t + 0.016);
+      } catch (e) {}
+    }
+
+    // DARE selected: bold, fiery dramatic musical sting
+    function sfxTodDare() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        // Deep punchy low-pass bass drop
+        const bass = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const bassGain = ctx.createGain();
+        bass.type = 'sawtooth';
+        bass.frequency.setValueAtTime(146.83, now); // D3
+        bass.frequency.exponentialRampToValueAtTime(73.42, now + 0.32); // D2
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + 0.34);
+        bassGain.gain.setValueAtTime(0.001, now);
+        bassGain.gain.linearRampToValueAtTime(0.22, now + 0.018);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        bass.connect(filter);
+        filter.connect(bassGain);
+        bassGain.connect(ctx.destination);
+        bass.start(now);
+        bass.stop(now + 0.40);
+
+        // Bold rising D-minor power motif (D4 -> F4 -> A4 -> D5 + fifth accent)
+        const notes = [
+          { f: 293.66, d: 0.13, t: 0.00, v: 0.14, type: 'sawtooth' },
+          { f: 349.23, d: 0.13, t: 0.08, v: 0.14, type: 'sawtooth' },
+          { f: 440.00, d: 0.16, t: 0.16, v: 0.15, type: 'triangle' },
+          { f: 587.33, d: 0.34, t: 0.24, v: 0.18, type: 'triangle' },
+          { f: 880.00, d: 0.28, t: 0.25, v: 0.09, type: 'sine' }
+        ];
+        notes.forEach(n => {
+          const o = ctx.createOscillator();
+          const f = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          o.type = n.type;
+          o.frequency.setValueAtTime(n.f, now + n.t);
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(n.type === 'sawtooth' ? 1600 : 3200, now + n.t);
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.linearRampToValueAtTime(n.v, now + n.t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          o.connect(f);
+          f.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + n.t);
+          o.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    // TRUTH selected: shimmering, intriguing crystalline musical chime
+    function sfxTodTruth() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        // Lush crystalline bell arpeggio (E5 -> G#5 -> B5 -> D#6 -> E6)
+        const notes = [
+          { f: 523.25, d: 0.24, t: 0.00, v: 0.13 }, // C5
+          { f: 659.25, d: 0.26, t: 0.07, v: 0.14 }, // E5
+          { f: 783.99, d: 0.28, t: 0.14, v: 0.14 }, // G5
+          { f: 987.77, d: 0.32, t: 0.21, v: 0.13 }, // B5
+          { f: 1174.66, d: 0.42, t: 0.28, v: 0.14 } // D6
+        ];
+        notes.forEach(n => {
+          const o = ctx.createOscillator();
+          const o2 = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o2.type = 'triangle';
+          o.frequency.setValueAtTime(n.f, now + n.t);
+          o2.frequency.setValueAtTime(n.f * 2, now + n.t);
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.linearRampToValueAtTime(n.v, now + n.t + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.22, now + n.t);
+          o.connect(g);
+          o2.connect(g2);
+          g2.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + n.t);
+          o2.start(now + n.t);
+          o.stop(now + n.t + n.d + 0.02);
+          o2.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    // Random player TAP start chime
+    function sfxTodTapStart() {
+      playTone(440, 0.09, 'triangle', 0.13, 0);
+      playTone(659.25, 0.13, 'triangle', 0.14, 0.055);
+    }
+
+    // Reel spin tick (pitch builds subtly as spin approaches winner)
+    function sfxTodReelTick(progress = 0) {
+      sfxTodScrollClick(0.88 + Math.min(1, progress) * 0.42);
+    }
+
+    // Random player winner reveal fanfare
+    function sfxTodWinner() {
+      playTone(523.25, 0.12, 'triangle', 0.15, 0);
+      playTone(659.25, 0.12, 'triangle', 0.15, 0.08);
+      playTone(783.99, 0.14, 'triangle', 0.16, 0.16);
+      playTone(1046.5, 0.30, 'sine', 0.18, 0.24);
+    }
+
+    // Card flip (English <-> Tanglish) swoosh
+    function sfxTodFlip() {
+      playTone(620, 0.06, 'sine', 0.09, 0);
+      playTone(860, 0.08, 'triangle', 0.08, 0.04);
+    }
+
+    // Destructive reroll sting
+    function sfxTodReroll() {
+      playTone(540, 0.08, 'sawtooth', 0.09, 0);
+      playTone(390, 0.09, 'sawtooth', 0.09, 0.06);
+      playTone(640, 0.14, 'triangle', 0.12, 0.13);
+    }
+
+    // Subtle unlock ping after 15s Destructive cooldown completes
+    function sfxTodUnlock() {
+      playTone(740, 0.08, 'sine', 0.07, 0);
+      playTone(987.77, 0.14, 'sine', 0.08, 0.07);
+    }
+
+    // Soft pop for Truth or Dare UI controls (buttons, toggles, add/remove player)
+    function sfxTodPop(freq = 560) {
+      playTone(freq, 0.055, 'sine', 0.09, 0);
+    }
+
     function loadSoundPref() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY_SOUND);
@@ -3253,6 +3433,7 @@
       if (nearest !== state.activeIndex) {
         state.activeIndex = nearest;
         updateCarouselDots();
+        if (scroll3D.dragging || scroll3D.rafId) sfxTodScrollClick(0.95);
       }
 
       const activeDeck = state.decks[state.activeIndex];
@@ -5364,7 +5545,11 @@
           : Math.max(0, Math.min(n - 1, Math.round(pos)));
 
         if (nearest !== ctrl.lastReportedIdx) {
+          const hadPrev = ctrl.lastReportedIdx !== -1;
           ctrl.lastReportedIdx = nearest;
+          if (hadPrev && (ctrl.dragging || ctrl.rafId)) {
+            sfxTodScrollClick(1.0);
+          }
           if (typeof config.onIndexChange === 'function') {
             config.onIndexChange(nearest);
           }
@@ -6326,6 +6511,7 @@
 
     function toggleTodTanglishPreview() {
       todState.showTanglish = !todState.showTanglish;
+      sfxTodFlip();
       updateTodCardPromptPreview();
     }
 
@@ -6554,6 +6740,7 @@ function spinTodPlayer() {
   const n = todState.players.length;
   if (todSpinning || !n) return;
   todSpinning = true;
+  sfxTodTapStart();
   const pool = todState.players.map((p, i) => i).filter(i => n < 2 || todState.players[i].id !== todLast);
   const winner = pool[Math.floor(Math.random() * pool.length)];
   const token = ++todSpin, start = performance.now();
@@ -6566,9 +6753,11 @@ function spinTodPlayer() {
       let i = Math.floor(Math.random() * n);
       if (n > 1 && i === last) i = (i + 1) % n;
       last = i;
+      sfxTodReelTick(t);
       todReel(escapeHtml(todName(i)), gap * .9);
       return setTimeout(tick, gap);
     }
+    sfxTodWinner();
     todReel(`<span class="win">${escapeHtml(todName(winner))}</span>`, 350);
     setTimeout(() => {
       if (token !== todSpin) return;
@@ -6603,13 +6792,20 @@ function drawTodPrompt() {
 function startTodCooldown() {
   clearInterval(todTimer);
   const btn = todSkipBtn(), end = Date.now() + 15000;
+  let unlockedPinged = false;
   const tick = () => {
     const left = Math.ceil((end - Date.now()) / 1000);
     btn.disabled = left > 0;
     btn.textContent = 'Destructive';
     btn.style.opacity = left > 0 ? '.5' : '1';
     btn.style.boxShadow = left > 0 ? '' : '0 0 0 3px #e11d48';
-    if (left <= 0) clearInterval(todTimer);
+    if (left <= 0) {
+      clearInterval(todTimer);
+      if (!unlockedPinged) {
+        unlockedPinged = true;
+        sfxTodUnlock();
+      }
+    }
   };
   todTimer = setInterval(tick, 250);
   tick();
@@ -6617,6 +6813,8 @@ function startTodCooldown() {
 
 openTodCardPreview = function (mode) {
   if (todPicked === null) return showToast('Tap to pick a player first');
+  if (mode === 'dare') sfxTodDare();
+  else sfxTodTruth();
   todState.activePlayerIdx = todPicked;
   todState.cardMode = mode;
   const p = todState.players[todPicked], screen = $('screen-tod-card');
@@ -6639,7 +6837,13 @@ updateTodCardPromptPreview = function () {
 };
 
 finishTodPreviewTurn = function (action) {
-  if (action === 'skip') { if (!todSkipBtn().disabled) drawTodPrompt(); return; }
+  if (action === 'skip') {
+    if (!todSkipBtn().disabled) {
+      sfxTodReroll();
+      drawTodPrompt();
+    }
+    return;
+  }
   clearInterval(todTimer);
   sfxCorrect();
   todPicked = null;
@@ -6716,11 +6920,6 @@ drawTodPrompt = function () {
   const i = free[Math.floor(Math.random() * free.length)];
   seen.add(i);
   let [en, ta, type] = list[i];
-  const mates = todState.players.filter(p => p !== player && p.group);
-  if (mode === 'dare' && player.group && mates.length && Math.random() < .5) {
-    const m = mates[Math.floor(Math.random() * mates.length)], n = m.name.trim() || 'a group player';
-    en += ` Do it together with ${n}.`; ta += ` ${n} kooda sernthu pannu.`;
-  }
   todPrompt = [en, ta, type || TOD_PACKS.find(p => p.id === cat).title];
   todState.showTanglish = false;
   updateTodCardPromptPreview();
@@ -6848,6 +7047,10 @@ $('tp-list').oninput = e => { todState.players[e.target.dataset.i].name = e.targ
 tp.onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, i = b.dataset.i === 'draft' ? 'draft' : Number(b.dataset.i), ps = todState.players;
+  if (a === 'go') sfxTodTapStart();
+  else if (a === 'add') sfxTodPop(720);
+  else if (a === 'del') sfxTodPop(340);
+  else sfxTodPop(560);
   if (a === 'back') return openTodScreen('tod-hub');
   if (a === 'av') return openTodAvatarPickerFor(i);
   if (a === 'go') { todState.setupCardIdx = 0; return openTodChoicePreview(); }
@@ -7064,24 +7267,7 @@ bold: {
 truth: L(`What do you find attractive about {n}?|{n} kitta unnai eerkkuradhu enna?;Would you go on a pretend date with {n}? Why?|{n} kooda summa oru date povia? Yen?;Which song suits you and {n}?|Unakkum {n}-kkum endha paattu set aagum?;What would {n} do to win someone over?|Oruthara impress panna {n} enna pannuvaanga?;Has {n} ever made you blush?|{n} unnai eppovaavadhu vetkapada vechirukkaangala?;Describe your chemistry with {n} in three words.|{n} kooda un chemistry-a moonu vaarthaila sollu.;What date plan would you make for {n}?|{n}-kku enna date plan poduva?;What is the boldest thing you would tell {n}?|{n} kitta sollakoodiya romba bold vishayam enna?`),
 dare: L(`Hold eye contact with {n} for 15 seconds without laughing.|Sirikkaama {n} kannai 15 second paaru.;Try your best pickup line on {n}.|{n} kitta un best pickup line sollu.;Do a slow filmy dance near {n} without touching.|Thodaama {n} pakkathula slow cinema dance aadu.;Propose to {n} like a movie hero.|Cinema hero maadhiri {n}-kku propose pannu.;Whisper a sweet compliment to {n}.|{n} kitta oru sweet compliment kisukisu.;Act out a first date with {n}.|{n} kooda first date-a nadi.;Let {n} rate your most charming look.|Un azhagaana paarvaikku {n} mark podattum.;Dedicate a love song line to {n}.|{n}-kku oru love song vari paadu.`)}};
 
-const solo = drawTodPrompt;
-drawTodPrompt = function () {
-  const player = todState.players[todState.activePlayerIdx], mode = todState.cardMode;
-  const id = TOD_PACKS[todState.packIndex].id;
-  const mates = todState.players.filter(p => p !== player && p.group);
-  if (!player.group || !mates.length || id === 'mine' || Math.random() < .5) return solo();
-  const tier = ['hot', 'hard', 'extreme'].includes(id) ? 'bold' : 'light';
-  const all = mates.flatMap(m => PAIR[tier][mode].map((q, i) => ({ key: `${m.id}:${tier}:${i}`, q, n: (m.name || '').trim() || 'your partner' })));
-  const seen = (((todState.seenPrompts[player.id] ||= {}).pair ||= {})[mode] ||= new Set());
-  const free = all.filter(x => !seen.has(x.key));
-  if (!free.length) return solo();
-  const x = free[Math.floor(Math.random() * free.length)];
-  seen.add(x.key);
-  todPrompt = [x.q[0].replaceAll('{n}', x.n), x.q[1].replaceAll('{n}', x.n), 'With ' + x.n];
-  todState.showTanglish = false;
-  updateTodCardPromptPreview();
-  startTodCooldown();
-};
+window.todPair = PAIR;
 })();
 </script>
 <script>
@@ -7358,8 +7544,62 @@ What would you cook for {n}?|{n}-kku enna samaippa?
 What surprised you about {n}?|{n} kitta unnai aacharyappaduthinadhu enna?
 Who would win an argument, you or {n}?|Sandaila yaar jeyippa, nee-ya {n}-a?`)};
 
+// Dedicated solo (do-it-alone) dares for Fun, Soft, Hot, and Hard
+const SOLO_DARES = {
+fun: L(`Do 10 squats while shouting your favourite movie title on every rep.|Ovvoru squat-kkum unakku pudicha padam peru sollitte 10 squats podu.
+Walk across the room like a supermodel, strike a pose, and freeze for 5 seconds.|Supermodel maadhiri nadandhu oru pose pottu 5 second freeze aagu.
+Do your best mass hero slow-motion entry across the floor.|Slow motion-la mass hero entry onnu nadichu kaattu.
+Balance on one foot with your eyes closed and count to 15.|Kanna moodi oru kaal-la ninnu 15 ennu.
+Speak like a TV news anchor reporting what you ate today for 20 seconds.|Innaikku nee saapitta saapaatta TV news anchor maadhiri 20 second report pannu.
+Do 15 seconds of your funniest freestyle dance with zero music.|Music illaama 15 second un funniest freestyle dance aadu.
+Act like an auto driver bargaining over a 50-rupee fare all by yourself.|50 roobaikku auto driver kooda bargain panra scene-a thaniya nadi.
+Sing the chorus of a Tamil hit song in a dramatic opera voice.|Oru hit Tamil paattoda chorus-a opera voice-la paadu.
+Pretend the nearest water bottle is worth 10 lakhs and sell it like a TV ad.|Pakkathula irukka water bottle-a 10 latcham-nu TV ad maadhiri vithu kaattu.
+Say a tough tongue twister three times as fast as you can without laughing.|Sirikkaama oru kashtamaana tongue twister-a moonu dhadava vegama sollu.
+Act out waking up late for college or office in 15 frantic seconds.|College illa office-kku late-aa ezhundha scene-a 15 second-la nadichu kaattu.
+Do three totally different movie villain laughs back to back.|Moonu vera vera cinema villain sirippu thodarnthu sirichu kaattu.
+Walk like a robot that is running out of battery until you collapse dramatically.|Battery mudiyara robot maadhiri nadandhu dramatic-aa vizhundhu kaattu.
+Hold a completely straight face for 20 seconds without blinking or smiling.|20 second sirikkaama, kanna simittaama serious face vechiru.`),
+soft: L(`Hum your favourite feel-good song until you finish a full verse.|Unakku pudicha feel-good paatta oru full verse hum pannu.
+Show your very best movie-poster smile and hold it for 10 seconds.|Un best movie-poster sirippa kaatti 10 second hold pannu.
+Act out your exact morning routine in 15 seconds without saying a word.|Vaai thirakkaama 15 second-la un morning routine-a nadichu kaattu.
+Invent a two-line poetic tribute to filter coffee or biryani on the spot.|Filter coffee illa biryani pathi udane rendu vari kavidhai sollu.
+Do a graceful slow-motion spin and bow like you just won a National Award.|National Award vaangina maadhiri slow-motion spin panni vanakkam sollu.
+Draw your dream vacation spot in the air with your finger and narrate it.|Un kanavu vacation idatha kaathula varanju vivari.
+Say five things you genuinely love about yourself out loud with full pride.|Unnai pathi unakku pudicha 5 vishayatha perumaiyaa saththama sollu.
+Mime cooking your favourite dish from chopping to tasting in 20 seconds.|Unakku pudicha saapaadu samaikkiradha 20 second-la mime pannu.
+Recite the days of the week backwards as fast as you can.|Vaarathoda naatkala reverse-la vegama sollu.
+Strike three different dramatic selfie poses in a row without a phone.|Phone illaama moonu vera vera dramatic selfie pose kudu.
+Give a 15-second motivational speech to an empty chair.|Kaali chair-kku 15 second motivational speech kudu.
+Do a gentle 10-second stretch and end with a dramatic yoga pose.|10 second stretch panni oru dramatic yoga pose-la mudi.`),
+hot: L(`Do your boldest 20-second slow-motion runway walk and give a sultry look back.|20 second slow-motion ramp walk panni thirumbi oru bold paarvai paaru.
+Deliver your smoothest pickup line straight into an imaginary camera with a wink.|Camera-va paathu kannadichutte un smoothest pickup line sollu.
+Act out a dramatic filmy rain-song dance step solo for 15 seconds.|Thaniya 15 second oru filmy mazhai paattu dance step podu.
+Practice your most charming mirror wink and flirty smile for 10 seconds.|10 second un romba charming kannadi-yum flirty sirippum kaattu.
+Read a made-up spicy midnight text aloud in your softest, most seductive voice.|Oru spicy midnight message-a menmaiyaana mayakkara kural-la padi.
+Lip-sync a romantic Tamil song line with full intense hero/heroine expressions.|Full romantic expression-oda oru Tamil love song vari lip-sync pannu.
+Do a slow, confident hair flip and say your crush type in three bold words.|Slow-a mudi kodhi un crush type-a moonu bold vaarthaila sollu.
+Act out the dramatic moment of spotting your crush across a crowded room.|Koottathula un crush-a paatha nodiya thaniya nadichu kaattu.
+Give a 15-second seductive perfume commercial using the nearest object.|Pakkathula irukka porula vechu 15 second seductive perfume ad nadi.
+Strike your most confident, flirty magazine-cover pose and hold it for 10 seconds.|Magazine cover maadhiri flirty pose pottu 10 second hold pannu.
+Whisper a bold confession to a pillow or chair like it is your secret crush.|Thalagaani illa chair-kitta un secret crush-nu nenachu bold confession kisukisu.
+Describe your dream romantic date in 20 seconds like a steamy movie trailer.|Un kanavu romantic date-a 20 second-la movie trailer maadhiri sollu.`),
+hard: L(`Stand up and do a bold 25-second slow solo dance like you are trying to hypnotize the camera.|Ezhundhu ninnu camera-va mayakkara maadhiri 25 second bold slow solo dance aadu.
+Deliver a passionate, breathless 15-second love confession monologue all by yourself.|Thaniya 15 second romba passionate-aa oru love confession monologue pesu.
+Record or speak a dramatic fake late-night voice note to an imaginary ex without laughing.|Sirikkaama oru karpanai ex-kku dramatic late-night voice note pesi kaattu.
+Show your most intense, smouldering eye-contact stare straight ahead for 15 full seconds.|15 second neradiyaa un romba intense mayakkara paarvai paathu nillu.
+Act out the tense ten seconds right before a movie first kiss all on your own.|Cinema first muththathukku munnaadi irukka 10 second tension-a thaniya nadi.
+Perform a bold 20-second sultry runway walk, turn slowly, and blow a dramatic kiss.|20 second bold ramp walk panni slow-aa thirumbi oru dramatic kiss kudu.
+Pitch yourself as the ultimate date in 20 seconds with zero shyness and maximum confidence.|Vetkam illaama full confidence-oda 20 second-la unnaiye ultimate date-nu pitch pannu.
+Recite your boldest romantic movie dialogue in your deepest, slowest voice.|Un romba gambeeramaana slow kural-la oru bold romantic cinema dialogue sollu.
+Strike three daring, confident poses in a row and hold the final one for 10 seconds.|Moonu daring pose thodarnthu pottu kadaisi pose-a 10 second hold pannu.
+Describe your exact idea of an unforgettable kiss in three vivid sentences without blushing.|Vetkappadaama marakka mudiyaadha muththam eppadi irukkanum-nu moonu vari-la sollu.
+Act out a dramatic jealous-lover phone call solo for 20 full seconds.|Poraamai kaadhalan/kaadhali phone call scene-a thaniya 20 second nadi.
+Read your last sent emoji out loud and turn it into a 15-second dramatic romance scene.|Nee kadaisiya anuppina emoji-a vechu 15 second dramatic romance scene nadi.`)
+};
+
 // Solo players never get prompts that involve other people
-const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|player|partner/i;
+const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|player|partner|with \{n\}|\{n\}/i;
 const inner = drawTodPrompt;
 
 function pickUnseen(store, key, list) {
@@ -7378,12 +7618,38 @@ function showTodPrompt(en, ta, label) {
   startTodCooldown();
 }
 
+function drawSoloDare(me, mySeen, cat) {
+  const packTitle = (TOD_PACKS.find(p => p.id === cat) || {}).title || 'Solo Dare';
+  const customSolo = SOLO_DARES[cat];
+  if (customSolo && Math.random() < 0.72) {
+    const q = pickUnseen((mySeen.soloDare ||= {}), cat, customSolo);
+    if (q) return showTodPrompt(q[0], q[1], packTitle + ' · Solo');
+  }
+  const bankList = (window.todBank && window.todBank[cat] && window.todBank[cat].dare) || [];
+  const soloBank = bankList.filter(q => !OTHERS.test(q[0]));
+  if (soloBank.length) {
+    const store = (mySeen.soloBank ||= {});
+    let q = pickUnseen(store, cat, soloBank);
+    if (!q) {
+      store[cat] = new Set();
+      q = pickUnseen(store, cat, soloBank);
+    }
+    if (q) return showTodPrompt(q[0], q[1], packTitle + ' · Solo');
+  }
+  let n = 0;
+  do inner(); while (OTHERS.test(todPrompt[0]) && ++n < 60);
+}
+
 drawTodPrompt = function () {
-  const me = todState.players[todState.activePlayerIdx], mode = todState.cardMode, id = TOD_PACKS[todState.packIndex].id;
+  const me = todState.players[todState.activePlayerIdx], mode = todState.cardMode;
+  const rawId = TOD_PACKS[todState.packIndex].id;
+  const id = rawId === 'spin' ? ['fun', 'soft', 'hot', 'hard', 'extreme'][Math.floor(Math.random() * 5)] : rawId;
   const mySeen = (todState.seenPrompts[me.id] ||= {});
 
-  // Truth mode: prioritize gossip questions (solo-safe for solo players)
-  if (mode === 'truth' && id !== 'mine') {
+  if (id === 'mine') return inner();
+
+  // Truth mode: prioritize gossip questions (balanced solo/general vs partner gossip; Extreme leans interactive)
+  if (mode === 'truth') {
     if (!me.group) {
       const soloGossip = GOSSIP_TRUTH.filter(q => !OTHERS.test(q[0]));
       if (Math.random() < 0.8) {
@@ -7399,12 +7665,12 @@ drawTodPrompt = function () {
     const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
     if (opposite.length) mates = opposite;
 
-    const pairChance = id === 'extreme' ? 0.55 : id === 'hard' ? 0.6 : 0.5;
+    const pairChance = id === 'extreme' ? 0.8 : id === 'hard' ? 0.45 : 0.35;
     if (mates.length && Math.random() < pairChance) {
       const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
       const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
       const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
-      const useLate = id === 'extreme' && Math.random() < 0.5;
+      const useLate = id === 'extreme' && Math.random() < 0.65;
       const store = (mySeen.gossipPair ||= {});
       const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
       const q = pickUnseen(store, (useLate ? 'ext:' : 'gos:') + m.id, list);
@@ -7418,27 +7684,44 @@ drawTodPrompt = function () {
     return inner();
   }
 
+  // Dare mode: Solo players always get alone dares
   if (!me.group) {
-    let n = 0;
-    do inner(); while (id !== 'mine' && OTHERS.test(todPrompt[0]) && ++n < 60);
-    return;
+    return drawSoloDare(me, mySeen, id);
   }
 
   let mates = todState.players.filter(p => p !== me && p.group);
   const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
   if (opposite.length) mates = opposite;
 
+  // Extreme is the interactive exception (~100% interactive with another player).
+  // Fun/Soft/Hot/Hard mix alone (solo) dares and interactive dares cleanly!
   const isExt = id === 'extreme';
   const isHard = id === 'hard';
-  const prob = isExt ? 0.85 : isHard ? 0.85 : 0.35;
-  if (!mates.length || id === 'mine' || Math.random() > prob) return inner();
+  const isHot = id === 'hot';
+  const interactiveProb = isExt ? 1.0 : isHard ? 0.50 : isHot ? 0.42 : 0.35;
+
+  if (!mates.length || Math.random() >= interactiveProb) {
+    return drawSoloDare(me, mySeen, id);
+  }
 
   const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
-  const list = isExt ? LATE.dare : isHard ? HARD_PAIR.dare : FUN.dare;
-  const tierKey = isExt ? 'ext' : isHard ? 'hard' : 'fun';
+  const lightPair = (window.todPair && window.todPair.light && window.todPair.light.dare) || [];
+  const boldPair = (window.todPair && window.todPair.bold && window.todPair.bold.dare) || [];
+  const list = isExt
+    ? LATE.dare
+    : isHard
+      ? HARD_PAIR.dare
+      : isHot
+        ? boldPair.concat(FUN.dare)
+        : FUN.dare.concat(lightPair);
+  const tierKey = isExt ? 'ext' : isHard ? 'hard' : isHot ? 'hot' : 'fun';
   const store = (mySeen.late ||= {});
-  const q = pickUnseen(store, tierKey + mode + m.id, list);
-  if (!q) return inner();
+  let q = pickUnseen(store, tierKey + mode + m.id, list);
+  if (!q && isExt) {
+    store[tierKey + mode + m.id] = new Set();
+    q = pickUnseen(store, tierKey + mode + m.id, list);
+  }
+  if (!q) return drawSoloDare(me, mySeen, id);
 
   const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
   const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
@@ -7447,6 +7730,7 @@ drawTodPrompt = function () {
 window.todLate = LATE;
 window.todHardPair = HARD_PAIR;
 window.todGossipTruth = GOSSIP_TRUTH;
+window.todSoloDares = SOLO_DARES;
 
 const label = g => g === 'm' ? '♂ Male' : g === 'f' ? '♀ Female' : '♂ / ♀';
 const next = g => g === 'm' ? 'f' : 'm';
