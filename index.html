@@ -2959,7 +2959,7 @@
       clearSplashTimers();
       if (!splashCtrl.active) return;
       splashCtrl.active = false;
-      const overlay = document.getElementById('splash-loader');
+      overlay = document.getElementById('splash-loader');
       if (!overlay) return;
       overlay.classList.add('splash-exit');
       splashCtrl.exitTimer = setTimeout(() => {
@@ -2974,7 +2974,7 @@
     /* =========================================================
        6. MAC-STYLE VERTICAL STACK FLOW ANIMATION (SILKY SMOOTH PHYSICS)
     ========================================================= */
-    const scroll3D = {
+    scroll3D = {
       current: 1,
       target: 1,
       dragTarget: 1,
@@ -2996,7 +2996,7 @@
     }
 
     function normalizeDeckIndex(val) {
-      const n = state.decks.length;
+      n = state.decks.length;
       if (n <= 0) return 0;
       return ((val % n) + n) % n;
     }
@@ -3011,8 +3011,8 @@
     }
 
     function renderCarousel() {
-      const stage = document.getElementById('carousel-stage');
-      const dotsEl = document.getElementById('carousel-dots');
+      stage = document.getElementById('carousel-stage');
+      dotsEl = document.getElementById('carousel-dots');
       if (!stage || !dotsEl) return;
 
       if (state.decks.length === 0) {
@@ -3036,10 +3036,10 @@
       }
 
       stage.innerHTML = state.decks.map((deck, idx) => {
-        const preview1 = deck.words[0] || 'Add names inside...';
-        const preview2 = deck.words[1] || 'Tap to play';
-        const botSvg = renderBotIcon(deck.botIcon || 'bot-party', 'w-11 h-8');
-        const theme = getFolderTheme(deck.name);
+        preview1 = deck.words[0] || 'Add names inside...';
+        preview2 = deck.words[1] || 'Tap to play';
+        botSvg = renderBotIcon(deck.botIcon || 'bot-party', 'w-11 h-8');
+        theme = getFolderTheme(deck.name);
         return `
           <div class="folder-item" data-index="${idx}" style="${folderThemeStyleAttr(theme)}" onclick="handleFolderTap(${idx})">
             <div class="folder-tab">
@@ -3099,10 +3099,10 @@
     }
 
     function updateCarouselDots() {
-      const dotsEl = document.getElementById('carousel-dots');
+      dotsEl = document.getElementById('carousel-dots');
       if (!dotsEl) return;
-      const activeDeck = state.decks[state.activeIndex];
-      const activeTheme = getFolderTheme(activeDeck ? activeDeck.name : '');
+      activeDeck = state.decks[state.activeIndex];
+      activeTheme = getFolderTheme(activeDeck ? activeDeck.name : '');
       dotsEl.innerHTML = state.decks.map((_, idx) => `
         <button onclick="selectFolderIndex(${idx})" class="h-2 rounded-full transition-all duration-300 ${
           idx === state.activeIndex ? 'w-6' : 'w-2 bg-slate-300 hover:bg-slate-400'
@@ -3111,31 +3111,31 @@
     }
 
     function apply3DTransforms() {
-      const stage = document.getElementById('carousel-stage');
-      const items = document.querySelectorAll('#carousel-stage .folder-item');
-      const n = state.decks.length;
+      stage = document.getElementById('carousel-stage');
+      items = document.querySelectorAll('#carousel-stage .folder-item');
+      n = state.decks.length;
       if (!stage || n === 0) return;
 
       // Measure live stage & folder heights so stacked folder tabs always have generous readable room
-      const stageH = stage.clientHeight || 380;
-      const folderH = items[0] ? (items[0].offsetHeight || 196) : 196;
-      const maxSafeFrontY = Math.max(18, Math.floor((stageH - folderH) * 0.44));
-      const baseFrontY = Math.min(92, maxSafeFrontY);
-      const frontTopY = (stageH / 2) + baseFrontY - (folderH / 2);
-      const availableTopSpace = Math.max(54, frontTopY - 10);
+      stageH = stage.clientHeight || 380;
+      folderH = items[0] ? (items[0].offsetHeight || 196) : 196;
+      maxSafeFrontY = Math.max(18, Math.floor((stageH - folderH) * 0.44));
+      baseFrontY = Math.min(92, maxSafeFrontY);
+      frontTopY = (stageH / 2) + baseFrontY - (folderH / 2);
+      availableTopSpace = Math.max(54, frontTopY - 10);
       // Geometric curve gives ~44–54px clear space for folder #1, ~36–43px for #2, ~30–35px for #3
-      const liftMax = Math.min(285, availableTopSpace / 0.59);
-      const exitDrop = Math.max(190, Math.round(stageH * 0.62));
+      liftMax = Math.min(285, availableTopSpace / 0.59);
+      exitDrop = Math.max(190, Math.round(stageH * 0.62));
 
-      const pos = scroll3D.current;
-      const cyclic = isCyclicStack();
+      pos = scroll3D.current;
+      cyclic = isCyclicStack();
 
       items.forEach((el) => {
-        const idx = Number(el.dataset.index);
+        idx = Number(el.dataset.index);
         let offset;
 
         if (cyclic) {
-          const raw = ((idx - pos) % n + n) % n;
+          raw = ((idx - pos) % n + n) % n;
           offset = raw > n - 1.15 ? raw - n : raw;
         } else {
           offset = idx - pos;
@@ -3146,8 +3146,8 @@
         if (offset >= 0) {
           // Mac-style exponential scale with exact scale-shrink compensation for readable stacked tabs
           scale = Math.pow(0.90, offset);
-          const desiredTopLift = liftMax * (1 - Math.pow(0.80, offset));
-          const scaleComp = (1 - scale) * (folderH * 0.5);
+          desiredTopLift = liftMax * (1 - Math.pow(0.80, offset));
+          scaleComp = (1 - scale) * (folderH * 0.5);
           ty = baseFrontY - desiredTopLift - scaleComp;
           tz = -offset * 58;
           rotateX = Math.min(8, offset * 1.8);
@@ -7212,7 +7212,7 @@ drawTodPrompt = function () {
   const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
   const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
   const ok = late && mode === 'dare';
-  todPrompt = [fill(list[i][0]) + (ok ? ` Only if ${name} says yes.` : ''), fill(list[i][1]) + (ok ? ` ${name} okay sonnaa mattum.` : ''), 'With ' + name];
+  todPrompt = [fill(list[i][0]), fill(list[i][1]), 'With ' + name];
   todState.showTanglish = false;
   updateTodCardPromptPreview();
   startTodCooldown();
