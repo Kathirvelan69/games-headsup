@@ -1159,10 +1159,14 @@
 #tod-reveal{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#2b1d4e,#0d0a1c 75%);cursor:pointer;transition:opacity .5s,visibility .5s}
 #tod-reveal.gone{opacity:0;visibility:hidden;pointer-events:none}
 #tod-reveal-pack{position:absolute;top:18%;font-weight:700;opacity:.75}
-#tod-reveal-reel{position:relative;width:100%;height:130px;overflow:hidden}
-#tod-reveal-reel div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;padding:0 16px;white-space:nowrap}
+#tod-reveal-reel{position:relative;width:100%;height:176px;overflow:hidden}
+#tod-reveal-reel>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:44px;font-weight:900;padding:0 16px;white-space:nowrap}
 #tod-reveal-reel .tap{font-size:88px;letter-spacing:.06em}
-#tod-reveal-reel .win{color:#ffd84d;font-size:56px}
+#tod-reveal-reel .win{color:#ffd84d;font-size:52px;line-height:1.08}
+#tod-reveal-reel .spin-mode-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 24px;border-radius:999px;font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:spinPillPop .35s cubic-bezier(.22,1,.36,1) both}
+#tod-reveal-reel .spin-mode-pill.is-dare{background:linear-gradient(135deg,#ff283c,#e11d48);border:2px solid rgba(255,255,255,.75)}
+#tod-reveal-reel .spin-mode-pill.is-truth{background:linear-gradient(135deg,#0098ff,#0284c7);border:2px solid rgba(255,255,255,.75)}
+@keyframes spinPillPop{0%{opacity:0;transform:scale(.65) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 #tod-winner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;display:flex;align-items:center;gap:12px;padding:10px 24px 10px 10px;border-radius:999px;background:rgba(0,0,0,.55);font-size:24px;white-space:nowrap}
 #tod-winner .av{width:56px;height:56px;border-radius:999px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .tod-split-dare span,#screen-tod-card.tod-bg-dare #tod-card-mode-title{font-family:'Creepster',Impact,fantasy!important;letter-spacing:.08em;text-shadow:0 4px 0 #4a0008,0 0 24px #000}
@@ -6741,13 +6745,16 @@ function spinTodPlayer() {
   if (todSpinning || !n) return;
   todSpinning = true;
   sfxTodTapStart();
+  const isSpinPack = TOD_PACKS[todState.packIndex]?.id === 'spin';
   const pool = todState.players.map((p, i) => i).filter(i => n < 2 || todState.players[i].id !== todLast);
   const winner = pool[Math.floor(Math.random() * pool.length)];
+  const autoMode = Math.random() < 0.5 ? 'truth' : 'dare';
   const token = ++todSpin, start = performance.now();
+  const spinMs = isSpinPack ? 2500 : 3000;
   let last = -1;
   (function tick() {
     if (token !== todSpin) return;
-    const t = (performance.now() - start) / 3000;
+    const t = (performance.now() - start) / spinMs;
     if (t < 1) {
       const gap = 90 + 320 * t * t;
       let i = Math.floor(Math.random() * n);
@@ -6758,6 +6765,18 @@ function spinTodPlayer() {
       return setTimeout(tick, gap);
     }
     sfxTodWinner();
+    if (isSpinPack) {
+      const modeLabel = autoMode === 'dare' ? '🔥 DARE' : '🤫 TRUTH';
+      todReel(`<span class="win">${escapeHtml(todName(winner))}</span><span class="spin-mode-pill is-${autoMode}">${modeLabel}</span>`, 350);
+      setTimeout(() => {
+        if (token !== todSpin) return;
+        todSpinning = false;
+        todPicked = todState.activePlayerIdx = winner;
+        todLast = todState.players[winner].id;
+        openTodCardPreview(autoMode);
+      }, 1150);
+      return;
+    }
     todReel(`<span class="win">${escapeHtml(todName(winner))}</span>`, 350);
     setTimeout(() => {
       if (token !== todSpin) return;
@@ -6857,9 +6876,15 @@ openTodScreen = function (name, anim) {
   if (name === 'tod-players') todPicked = null; // roster may change
   todOpenBase(name, anim);
   if (name === 'tod-choice') {
-    if (todPicked !== null) todState.activePlayerIdx = todPicked;
-    setTodPhase(from && todPicked !== null ? 'picked' : 'tap');
-    if (!from) todPicked = null;
+    const isSpinPack = TOD_PACKS[todState.packIndex]?.id === 'spin';
+    if (isSpinPack) {
+      todPicked = null;
+      setTodPhase('tap');
+    } else {
+      if (todPicked !== null) todState.activePlayerIdx = todPicked;
+      setTodPhase(from && todPicked !== null ? 'picked' : 'tap');
+      if (!from) todPicked = null;
+    }
   }
 };
 </script>
@@ -6873,7 +6898,7 @@ TOD_PACKS.splice(0, TOD_PACKS.length, ...[
 ['hot','Hot','18+','#ff2438','Bold dares and zero-shame fun'],
 ['hard','Hard','18+','#be123c','Tension, desire and intensity'],
 ['extreme','Extreme','18+','#4c0519','No taboos on fantasies and chemistry'],
-['spin','Let it Spin','Random','#9333ea','A random pick from the categories'],
+['spin','Let it Spin','Random','#9333ea','Spins a player name & gives a Truth or Dare directly'],
 ['mine','My Dares','Yours','#059669','Your own saved truths and dares'],
 ['truth','Truth Only','No dares','#0095ff','Chill, unhinged, never have I ever and more']
 ].map(([id,title,tag,accent,subtitle]) => ({id,title,tag,accent,subtitle})));
@@ -8316,6 +8341,236 @@ What is one lie you told {n} early on that you never corrected?|Aarambathula {n}
 What do you think {n} spends way too much money on secretly?|{n} ragasiyamaa edhukku romba adhigamaa kaasu selavu pannuraanga-nu nenaikkira?
 Who do you think {n} would call first in a 2 AM emergency?|Raathiri 2 mani emergency-na {n} mudhalla yaarukku call pannuvaanga?`));
 
+// Image-inspired Truth or Dare modes (Fun Party, Very HOT!, MADNESS! 18+, Kisses & Passion, New Year, Trick or Treat, Pijama Party, Birthday, Travel, Time to Survive, Psychology, Risk!, Masks)
+const IMAGE_PACK = {
+soft: {
+truth: L(`What is the single dream destination at the top of your travel bucket list?|Un travel bucket list-la mudhal idathula irukka kanavu idam edhu?
+What is the funniest or most chaotic travel mishap you have ever survived?|Trip pogum bodhu unakku nadandha romba comedy illa chaotic sambavam enna?
+Window seat or aisle seat on a long journey, and why?|Neenda payanathula window seat pudikkumaa illa aisle seat pudikkumaa, yen?
+Mountains with chilly fog or a sunny beach with waves for a weekend trip?|Weekend trip-na pani malai pudikkumaa illa beach alai pudikkumaa?
+What is the best street food you have ever tasted in another city?|Vera oorula nee saapitta romba super-aana street food edhu?
+If you could teleport anywhere in the world for just two hours tonight, where would you go?|Innaikku raathiri 2 mani neram ulagathula enga venaa poyittu varalaam-na enga povaa?
+Are you the over-planner or the last-minute packer on trips?|Trip-na munnaadiye plan panra aalaa illa kadaisi nerathula bag kattuvaayaa?
+What is one souvenir or travel photo you will never delete?|Nee eppovumey delete panna maattaadha trip photo illa ninaivu porul edhu?
+What is the best birthday memory you have ever had?|Un vaazhkaila marakka mudiyaadha romba best birthday nyaabagam edhu?
+Do you love surprise birthday parties or quiet dinners with close people?|Surprise birthday party pudikkumaa illa close aalunga kooda quiet dinner pudikkumaa?
+What is the funniest or weirdest birthday gift anyone has ever given you?|Birthday-kku yaaraavadhu unakku kudutha romba weird illa comedy gift edhu?
+What is one birthday wish you made that actually came true?|Birthday annikku nee nenaichu unmaiyaave nadandha oru aasai enna?
+Have you ever forgotten a really close friend's birthday and panicked?|Romba close friend-oda birthday marandhutu tension aagirukkiya?
+If you could throw a dream birthday party with zero budget limit, what would the theme be?|Budget limit illaama un kanavu birthday party vachaa enna theme vaippa?
+What is a small habit of yours that secretly reveals a lot about your personality?|Un character-a ragasiyamaa kaattura un chinna pazhakkam edhu?
+Do you recharge by spending time alone or by being surrounded by friends?|Thaniya irundhaa unakku energy varumaa illa friends kooda irundhaa energy varumaa?
+What kind of compliment stays in your head for months?|Maasangal aanaalum un manasula nikkira maadhiri compliment edhu?
+When you are stressed, do you prefer to talk it out or go completely silent?|Stress vandhaa ellathaiyum pesi theerppiya illa full silent aagiduviya?
+What is one personality trait you admire most in your closest friends?|Un close friends kitta nee romba madhikkira oru gunam enna?
+Do you trust your first gut instinct about people, or give everyone second chances?|Oruthara paatha udane vara gut feeling-a nambuviya illa second chance kuduppiya?
+What was your absolute favourite cartoon or game when you were eight years old?|8 vayasula unakku uyiraa irundha cartoon illa vilaiyaattu edhu?
+What did you want to become when you grew up as a little kid?|Chinna vayasula periyavanaa aana enna aaganum-nu aasaipatta?
+What childhood snack do you still secretly crave today?|Chinna vayasula saapitta endha mittai illa snack ippo kooda saapida aasai varum?
+What was the silliest rule your parents had when you were a kid?|Chinna vayasula un amma appa potta romba comedy-aana rule edhu?`),
+truthPair: L(`What is one personality strength you genuinely admire in {n}?|{n} kitta nee unmaiyaave admire panra oru nalla gunam enna?
+Where in the world would you love to take a dream vacation with {n}?|{n} kooda ulagathula endha idathukku dream trip poga aasaippaduva?
+What kind of birthday surprise do you think would make {n} the happiest?|Endha maadhiri birthday surprise kuduthaa {n} romba santhoshappaduvaanga?
+How do you think {n} handles a stressful day compared to you?|Unna vida {n} oru stress-aana naala eppadi handle pannuvaanga-nu nenaikkira?`),
+dareSolo: L(`Act like a tour guide giving an enthusiastic 20-second tour of this room.|Tour guide maadhiri indha room-a 20 second ulsaagamaa suththi kaattu.
+Mime packing an overflowing suitcase in 15 frantic seconds before missing a flight.|Flight miss aaga pora tension-la 15 second-la suitcase pack panra maadhiri nadi.
+Sing Happy Birthday to yourself in the most dramatic Bollywood or Kollywood style.|Unakke neeye cinema style-la dramatic-aa Happy Birthday paadu.
+Pretend you are blowing out 50 birthday candles in one giant breath.|Ore moochula 50 birthday mezhuguvarthi anaikkira maadhiri nadichu kaattu.
+Make up a 3-word travel slogan for your hometown right now.|Un sontha oorukku udane moonu vaarthai travel slogan sollu.
+Act out your favourite childhood cartoon character for 15 seconds until someone guesses.|Chinna vayasu cartoon character maadhiri 15 second nadi, yaaravadhu guess pannattum.
+Give a 20-second calming psychology pep talk to the whole room like a wise mentor.|Wise mentor maadhiri room-la irukka ellaarukkum 20 second calm pep talk kudu.
+Mime riding a bumpy local bus with zero empty seats for 15 seconds.|Seat illaadha kuluungura bus-la ninnu pora maadhiri 15 second mime pannu.`),
+darePair: L(`Plan a 10-second imaginary dream trip itinerary out loud for you and {n}.|Neeyum {n}-um pogura dream trip plan-a 10 second-la solli kaattu.
+Give {n} an unexpected mini birthday toast as if today is their special day.|Innaikku {n} birthday maadhiri nenachu oru cute mini birthday toast sollu.
+Guess {n}'s exact travel personality in three words and let them score you.|{n}-oda travel style-a 3 vaarthaila guess pannu, avanga mark podattum.`)
+},
+fun: {
+truth: L(`What is one New Year resolution you genuinely want to crush this coming year?|Varra pudhu varushathula kandippaa mudikkanum-nu nenaikkira resolution enna?
+What was the single funniest highlight of your entire year?|Indha muzhu varushathula unakku nadandha romba comedy-aana sambavam edhu?
+What habit from this year are you leaving behind forever at midnight on New Year's Eve?|Pudhu varusham 12 manikku indha varushathoda endha pazhakkatha vittu poga pora?
+Who made your year ten times better without even realizing it?|Avangalukke theriyama un indha varushatha romba super aakkina aal yaaru?
+What is the wildest New Year's Eve celebration you have ever attended?|Nee attend panna romba wild-aana New Year's Eve celebration edhu?
+What is the scariest horror movie that actually kept you awake at night?|Paathuttu raathiri thookkam varama bayandha romba bayangaramana pey padam edhu?
+Would you spend one night alone in a rumoured haunted house for ten lakhs?|10 latcham kuduthaa pey irukku-nu sollura veetla oru raathiri thaniya iruppiya?
+What is the weirdest unexplained spooky sound or shadow you ever noticed at night?|Raathiri nerathula nee paatha illa ketta romba bayangaramana vishayam enna?
+If you had to dress up for a costume party tonight using only things in this house, what would you be?|Indha veetla irukka porula vechu innaikku costume party-kku enna getup poduva?
+Who in this group would scream loudest first inside a haunted house?|Pey veettukulla pona indha group-la yaaru mudhalla saththama kathuvaanga?
+What is the latest you have ever stayed up talking at a sleepover or pajama party?|Sleepover illa nightout-la thoongaama pesittu irundha un latest time record enna?
+Do you snore, talk in your sleep, or steal blankets? Be totally honest.|Unmaiya sollu: nee kurattai viduviya, thookkathula pesuviya illa porvai izhuppiya?
+What is your weirdest late-night 2 AM thought that makes zero sense in the morning?|Raathiri 2 manikku thooni kaalaila yosicha comedy-aa irukka weird thought enna?
+What is the funniest secret you ever heard during a late-night hangout?|Late-night hangout-la nee ketta romba comedy-aana ragasiyam edhu?
+In a post-apocalyptic wasteland, what would be your exact role in the survivor camp?|Ulagam azhinju pona wasteland camp-la unakku enna role set aagum?
+If the world ended tomorrow and you could save only three items from your room, what are they?|Naalaikke ulagam mudiyudhu-na un room-la irundhu endha 3 porula eduthuttu oduva?
+Who in this room would accidentally become the villain leader in a wasteland survival movie?|Survival padathula indha room-la irukka yaaru thideernu villain leader aagiduvaanga?
+Would you rather fight one horse-sized chicken or fifty duck-sized zombies?|Kudhirai size kozhi kooda sandai poduviya illa 50 kutti zombies kooda poduviya?
+What completely useless survival skill do you think you have?|Survival-kku suthamaa use aagaadha, aana unkitta irukka skill enna?
+What is the funniest party game fail you have ever witnessed?|Party game vilaiyaadum bodhu nee paatha romba comedy-aana sodhappal edhu?
+Which friend here always turns a chill hangout into total chaos?|Amaidhiyaana outing-a kooda full chaos aakkura friend inga yaaru?`),
+truthPair: L(`In a wasteland apocalypse, would {n} save you first or trade you for snacks?|Apocalypse vandhaa {n} unna mudhalla kaappathuvaangala illa snacks-kkaaga vittuduvaangala?
+What New Year challenge should you and {n} bet on together this year?|Indha pudhu varusham neeyum {n}-um serndhu enna challenge bet podalaam?
+At a haunted house with {n}, who would push who in front of the ghost?|{n} kooda pey veettukku pona yaaru yaara pey munnaadi thalluvaanga?`),
+dareSolo: L(`Do a full 10-to-1 New Year's Eve countdown out loud and burst into a solo celebration dance.|10-la irundhu 1 varaikkum New Year countdown sollittu solo celebration dance aadu.
+Deliver a 20-second dramatic speech announcing your ridiculous New Year resolution.|Un comedy New Year resolution-a 20 second dramatic speech-aa announce pannu.
+Pop an imaginary champagne bottle and toast to everyone in slow motion.|Slow motion-la karpanai champagne open panni ellaarukkum toast sollu.
+Do your creepiest horror-movie ghost walk across the room for 15 seconds.|Pey padam ghost maadhiri 15 second room full-a nadandhu bayamuruththu.
+Tell a 20-second spooky story about a haunted charger or lost sock in a scary voice.|Bayangaramana voice-la pey pudicha charger illa socks pathi 20 second kadhai sollu.
+Do your most dramatic evil witch or monster laugh three times in a row.|Thodarnthu moonu dhadava evil monster illa pey sirippu sirichu kaattu.
+Act out trick-or-treating at an invisible door and reacting to getting a raw onion.|Karpanai kadhava thatti trick-or-treat kettu vengayam kedacha maadhiri react pannu.
+Act out trying to sneak to the kitchen at 3 AM without waking anyone up.|Raathiri 3 manikku yaarum ezhundhiraama kitchen-kku thiruttu thanamaa pora maadhiri nadi.
+Do a dramatic 15-second pillow commercial like you are selling the world's best pillow.|Ulagathoda best thalagaani vikkaradha maadhiri 15 second TV ad nadi.
+Act like a wasteland scout spotting a zombie herd and alerting the camp in 15 seconds.|Wasteland scout maadhiri zombie koottatha paathu camp-a alert panra scene nadi.
+Demonstrate your signature apocalypse self-defense move in slow motion.|Apocalypse vandhaa nee podura self-defense move-a slow motion-la kaattu.
+Give a 20-second dramatic survivor radio broadcast asking for backup and biryani.|Survivor radio-la udhaviyum biryani-yum kettu 20 second broadcast pesu.
+Be the party DJ for 20 seconds using only mouth beatboxing and hype chants.|20 second vaayaala beatbox panni party DJ maadhiri room-a hype pannu.
+Freeze like a mannequin in the weirdest party pose whenever someone claps for one round.|Oru round-kku yaaru kai thattinaalum weird mannequin pose-la freeze aagu.`),
+darePair: L(`Do a 5-second New Year countdown with {n} ending in the most dramatic high-five jump.|{n} kooda 5 second New Year countdown sollittu dramatic jump high-five podu.
+Act out a 20-second horror movie scene where you and {n} hear a creepy noise.|Neeyum {n}-um bayangaramana saththam kettu bayappadra pey padam scene nadi.
+Roleplay a 20-second wasteland barter where you try to trade a shoe to {n} for water.|Wasteland-la thannikkaaga un seruppa {n} kitta vikka 20 second bargain pannu.
+Start a midnight pajama-party whisper challenge with {n} trying to guess one secret phrase.|Pajama party style-la {n} kitta oru phrase-a lip-read panna solli guess panna vai.`)
+},
+hot: {
+truth: L(`What kind of kiss gives you instant goosebumps every single time?|Endha maadhiri muththam kuduthaa unakku udane goosebumps varum?
+What is the sweetest heart-to-heart late-night conversation you have ever had with a partner?|Partner kooda raathiri pesina romba azhagaana heart-to-heart pechu edhu?
+Where is the most romantic place you dream of sharing a long kiss?|Neenda muththam share panna nee kanavu kaanra romba romantic idam edhu?
+What small romantic gesture instantly melts all your stress away?|Endha chinna romantic vishayam un stress ellaathaiyum udane uruga vaikkum?
+Do you prefer soft forehead kisses, slow cheek kisses, or surprise neck kisses?|Soft netthi muththam, slow kanna muththam, illa surprise kazhuthu muththam — edhu pudikkum?
+What is one intimate detail about yourself you only open up about to someone you truly trust?|Unmaiyaa nambura partner kitta mattum nee open aagura oru vishayam enna?`),
+truthPair: L(`Look into {n}'s eyes and tell them the exact moment you first felt drawn to them.|{n} kanna neradiyaa paathu avanga mela mudhalla eppo eerppu vandhuchu-nu sollu.
+What little habit of {n}'s secretly makes your heart beat faster?|{n} panra endha chinna vishayam un idhayatha vegamaa thudikka vaikkum?
+Which feature of {n}'s face or smile do you love staring at the most?|{n} mugathula illa sirippula unakku romba paathutte irukka pudicha vishayam edhu?
+Tell {n} one romantic memory with them that still replays in your head.|{n} kooda nadandha endha romantic nyaabagam innum un manasula oditte irukku-nu sollu.
+What kind of kiss from {n} would make your whole week instantly better?|{n} kitta irundhu endha maadhiri muththam kedachaa un vaarame super aagum?
+Ask {n} one close heart-to-heart question you have always wanted to know the answer to.|{n} kitta romba naalaa kekkanum-nu nenacha oru heart-to-heart kelviya ippo kelu.
+Tell {n} what you think is the most irresistible thing about their personality.|{n} character-la thavirkka mudiyaadha romba irresistible vishayam enna-nu avangakitta sollu.
+If you and {n} had an entire uninterrupted evening alone tonight, how would you plan it?|Innaikku raathiri neeyum {n}-um thaniya irundhaa, eppadi plan pannuva-nu sollu.
+What outfit or colour looks so good on {n} that it distracts you?|{n} endha dress illa colour potta un gavaname sidharum-nu sollu.
+Tell {n} one thing they do when they are close to you that gives you butterflies.|{n} pakkathula irukkum bodhu avanga panra endha vishayam unakku butterflies tharum?
+What song reminds you of {n} whenever it plays?|Endha paattu kettaalum unakku udane {n} nyaabagam varum?
+Tell {n} honestly: when did you last think about kissing them?|Unmaiyaa {n} kitta sollu: kadaisiya eppo avangalukku muththam kudukka nenacha?
+What is one way {n} makes you feel truly understood without saying a word?|Vaarthai pesaamaye {n} unna purinjukitta oru neram edhu-nu avangakitta sollu.
+If you could freeze one quiet moment with {n} forever, which moment would it be?|{n} kooda irundha endha amaidhiyaana nodiya eppovumey freeze panna aasaippaduva?
+Tell {n} the very first compliment you wanted to give them when you met.|Mudhalla paatha bodhe {n}-kku sollanum-nu nenacha mudhal paaraattu enna?
+What is one romantic adventure you want to cross off your bucket list with {n}?|{n} kooda kandippaa pannanum-nu nenaikkira oru romantic adventure enna?`),
+dareSolo: L(`Close your eyes for 10 seconds and describe your ideal passionate kiss in three poetic words.|10 second kanna moodi un kanavu muththatha moonu azhagaana vaarthaila sollu.
+Blow three slow, cinematic kisses in different directions with full eye contact.|Full eye contact-oda moonu dhisaiyilum slow-aa cinema style flying kiss kudu.
+Speak your most romantic heart-to-heart confession to an imaginary partner for 15 seconds.|Karpanai partner-kitta 15 second manasula irundhu romantic confession pesu.
+Hum a slow romantic melody while swaying gently for 15 seconds.|15 second medhuvaa asainjutte oru slow romantic paattu hum pannu.`),
+darePair: L(`Hold both of {n}'s hands, lean in close, and share a slow 5-second forehead kiss.|{n} rendu kaiya pidichu pakkathula saanju 5 second slow netthi muththam kudu.
+Sit face-to-face with {n}, keep steady eye contact, and kiss both of their cheeks slowly.|{n} mugatha paathu ukkandhu rendu kannathulayum medhuvaa muththam kudu.
+Wrap your arms around {n}'s waist, pull them close, and whisper three things you adore about them.|{n} iduppa suthi kai pottu pakkathula izhuthu avanga kitta pudicha 3 vishayam kaadhula kisukisu.
+Gently tuck {n}'s hair behind their ear and place a soft kiss right near their temple.|{n} mudiya kaadhu pinnadi othukki vittu netthi oramaa oru soft muththam kudu.
+Rest your forehead against {n}'s forehead with eyes closed and breathe slowly together for 15 seconds.|Kanna moodi {n} netthiyoda netthi thottu 15 second onna medhuvaa moochu vidu.
+Kiss the palm of {n}'s hand softly, then close their fingers over it and hold it to your chest.|{n} ullangaila soft muththam kuduthu, kaiya moodi un nenjula vechu pidi.
+Give {n} a lingering hug from behind and kiss the side of their cheek gently.|Pinnadi irundhu {n}-a irukkama kattipudichu kannathula medhuvaa muththam kudu.
+Hold {n}'s chin lightly, count slowly to five while staring at their lips, then kiss their cheek.|{n} thaadaiya pidichu 5 ennura varaikkum udhada paathuttu kannathula muththam kudu.
+Slow-dance tightly with {n} for 25 seconds with your cheek resting gently against theirs.|{n} kannathoda kannam thottu 25 second pakkathula tight slow dance aadu.
+Trace a slow line with your fingertips from {n}'s wrist up to their shoulder while smiling.|Sirichutte {n} manikkattula irundhu thol varaikkum viralgalala medhuvaa thadavu.
+Whisper a heartfelt secret wish about you and {n} right next to their ear.|Neeyum {n}-um serndhu pannanum-nu nenaikkira ragasiya aasaiya avanga kaadhula kisukisu.
+Give {n} three soft kisses in a row: forehead, nose, and cheek.|{n}-kku thodarnthu moonu soft muththam kudu: netthi, mookku, kannam.
+Sit beside {n} with interlocked fingers and tell them one thing you promise to always do for them.|{n} viralgalai korthu ukkandhu avangalukkaaga eppovum seiven-nu oru promise sollu.
+Pull {n} onto your lap or right against your side and share a warm 15-second cuddle.|{n}-a un madila illa pakkathula otti izhuthu 15 second warm cuddle kudu.
+Give {n} a gentle kiss on the knuckles while looking straight up into their eyes.|{n} kanna paathutte avanga kai viral muttugal-la soft muththam kudu.
+Press your cheek softly against {n}'s shoulder and tell them why you love having them around.|{n} thol-la saanju avanga pakkathula irukkaradhu unakku yen romba pudikkum-nu sollu.`)
+},
+hard: {
+truth: L(`What is the boldest, riskiest decision you ever made that changed your life?|Un vaazhkaiye maaththina romba bold-aana risky mudivu edhu?
+What is one huge risk you want to take right now, even though it scares you?|Bayamaa irundhaalum ippo nee edukkanum-nu nenaikkira oru periya risk enna?
+Have you ever confessed your feelings knowing there was a huge risk of rejection?|Reject aaga periya risk irukku-nu therinjume un feelings-a confess pannirukkiya?
+What is the craziest dare or bet you have ever accepted just to prove you were fearless?|Bayam illai-nu kaatta nee othukitta romba wild-aana dare illa bet edhu?
+Would you rather risk losing a close friend by being brutally honest, or keep a comfortable lie?|Unmai solli friend-a izhakka risk eduppiya illa poi sollitte nadippiya?
+Have you ever snuck out or broken a strict rule for someone you liked?|Pudicha aalukkaaga strict rule break panni thiruttu thanamaa velila poyirukkiya?
+What 'mask' do you wear around most people that hides how you truly feel inside?|Unmai unarchiya maraikka mathavanga munnaadi nee podura 'mask' enna?
+Who is the only person around whom you drop every mask and act 100% real?|Yaar pakkathula mattum endha nadippum illaama 100% nijamaa iruppa?
+What emotion are you best at faking when you do not want anyone to worry?|Yaarum kavalappada koodaadhu-nu nee romba nalla nadikkira unarchi edhu?
+What is a side of the 'real you' that would genuinely shock people who only know your polite version?|Un amaithiyaana mugatha mattum paathavangala shock aakkura un nija pakkam enna?
+Have you ever worn a confident mask during a moment when you were secretly terrified?|Ulla romba bayandhukitte velila full confident-aa nadicha sambavam edhu?
+What mask do you put on at work, college, or family gatherings that drains your energy fastest?|Office, college illa family function-la un energy-a gaali panra nadippu edhu?
+What is a recurring pattern in your friendships or love life that you only noticed recently?|Un natpu illa love life-la thirumba thirumba nadakkura pattern nee recent-aa gavanichadhu enna?
+What part of your past made you stronger, even though you never want to repeat it?|Thirumba nadakka koodaadhu-nu nenachalum unna strong aakkina pazhaya anubavam edhu?
+Do you fear being misunderstood or being completely ignored more?|Thappaa purinjukkappadradhu unakku bayamaa illa full-aa ignore pannappadradhu bayamaa?
+What is one honest boundary you wish you had set much earlier in life?|Vaazhkaila munnaadiye vechirukkanum-nu nee nenaikkira oru mukkiya boundary enna?`),
+truthPair: L(`Tell {n} honestly: what mask do you think they wear when they are trying to hide their feelings?|Unmaiyaa {n} kitta sollu: avanga unarchiya maraikka enna mask poduvaanga-nu nenaikkira?
+What is one risky question you have always wanted to ask {n}?|{n} kitta kekka romba naalaa yosichittu irundha oru risky kelvi enna?
+Tell {n} one moment where you saw the completely real, unfiltered version of them.|{n}-oda 100% real unfiltered pakkatha nee paatha oru nodi edhu-nu avangakitta sollu.
+If you and {n} had to take one wild life risk together, what would you pick?|Neeyum {n}-um serndhu oru periya life risk edukkanum-na edha eduppa?
+What is one deep thing you think you and {n} secretly have in common?|Unakkum {n}-kkum naduvula ragasiyamaa othu pora oru aazhamaana vishayam enna?
+Tell {n} what you think their biggest hidden strength is that they underestimate.|{n} avangale kuraichu madhippidura avangaloda periya hidden strength enna-nu sollu.`),
+dareSolo: L(`Take a bold risk: text someone you have been hesitating to message for weeks.|Pala vaaramaa message panna thayangina aalukku ippo oru bold text anuppu.
+Confess one unfiltered truth about your current mood in 15 seconds with zero sugarcoating.|Endha nadippum illaama ippo un nija mood enna-nu 15 second-la sollu.
+Put your phone face-up on the table and read the very next notification that arrives out loud.|Phone-a mela vechu aduthu vara notification-a saththama padi.
+Speak your boldest unpopular opinion out loud and defend it for 30 seconds.|Yaarum othukkaadha un bold opinion-a saththama solli 30 second vaadhadu.
+Play a completely opposite version of your personality for the next two full rounds.|Adutha rendu round un character-kku full opposite-aana aal maadhiri nadichu kaattu.
+Act out switching between three different emotional masks—cold, dramatic, and sweet—in 15 seconds.|15 second-la cold, dramatic, sweet-nu moonu vera vera face mask maaththi nadi.
+Deliver a 20-second monologue playing the mysterious masked villain of a thriller movie.|Thriller padam masked villain maadhiri 20 second mysterious monologue pesu.
+Drop all politeness and act like an overly dramatic movie star demanding VIP treatment for 20 seconds.|20 second full attitude-oda VIP treatment kekkura cinema star maadhiri nadi.`),
+darePair: L(`Play a 20-second Masks roleplay where you imitate {n}'s boldest alter ego while {n} watches.|{n} paathutte irukka, avangaloda bold alter ego maadhiri 20 second nadichu kaattu.
+Take a risk: let {n} pick any word and you must deliver a 15-second intense confession using it.|{n} sollura vaarthaiya vechu 15 second intense confession pesi kaattu.
+Sit close to {n}, drop every joke, and give them 20 seconds of 100% serious honest appreciation.|Kindal illaama {n} pakkathula ukkandhu 20 second 100% serious-aa avangala paaraattu.
+Challenge {n} to a high-stakes rock-paper-scissors; the loser must answer one extra Risk truth.|{n} kooda stone-paper-scissors podu; thothavanga oru extra Risk kelvikku badhil sollanum.
+Switch roles with {n} for 30 seconds: act like {n} while {n} acts like you.|30 second role maaththikko: nee {n} maadhiri nadi, {n} unna maadhiri nadikkattum.
+Let {n} challenge you to maintain unbroken eye contact for 25 seconds without hiding behind a smile.|Sirichu maraikkaama 25 second {n} kanna neradiyaa paathu nillu.`)
+},
+extreme: {
+truth: L(`What is the wildest, craziest romantic night you have ever fantasized about with someone you love?|Nee kaadhalikkira aal kooda kanavu kaanra romba wild-aana passionate raathiri eppadi irukkum?
+What single kiss in your life left you completely breathless afterwards?|Un vaazhkaila moochu mutta vecha romba marakka mudiyaadha muththam edhu?
+What is one passionate bedroom rule you love breaking when the mood gets intense?|Mood intense aagum bodhu nee break panna aasaippadra oru bedroom rule enna?
+What drives you crazier: slow teasing kisses everywhere except the lips, or a sudden passionate grab?|Udhadu thavira ellaa idathulayum slow teasing kiss pudikkumaa illa sudden passionate grab pudikkumaa?
+If tonight were a passionate 18+ movie with zero limits, what would the opening scene be?|Innaikku raathiri limit illaadha 18+ romantic padam-na, opening scene eppadi irukkum?`),
+truthPair: L(`Tell {n} the exact spot on their body you want to kiss slowly tonight.|Innaikku raathiri {n} udambula endha idathula medhuvaa muththam kudukka aasai-nu sollu.
+Whisper to {n} one crazy, passionate fantasy starring the two of you that you have never confessed.|Neeyum {n}-um irukkura, idhuvaraikkum sollaadha oru wild passionate fantasy-a kaadhula kisukisu.
+Ask {n} what kind of touch instantly makes them lose all self-control, and tell them yours.|Endha thoduthal {n} control-a pogadikkum-nu avangakitta kettu, unnodadhaiyum sollu.
+Tell {n} honestly: what is the hottest thing they have ever worn or done around you?|Unmaiyaa {n} kitta sollu: avanga potta illa panna romba hot-aana vishayam edhu?
+If you and {n} were locked in a luxury hotel suite with zero rules for 24 hours, what happens first?|24 mani neram rule illaadha luxury hotel room-la neeyum {n}-um irundhaa, mudhalla enna nadakkum?
+Tell {n} how long you could last without kissing them if they were sitting right on your lap.|{n} un madila ukkandhirundhaa, muththam kudukkaama unnaala evlo neram control panna mudiyum?
+Confess to {n} the wildest thought that crossed your mind while looking at them tonight.|Innaikku {n}-a paakkum bodhu un manasula vandha romba wild-aana yosanai enna-nu sollu.
+Tell {n} whether you want to take total control tonight or surrender completely to their lead.|Innaikku raathiri nee full control edukka virumburiya illa {n} kaila full-aa surrender aaga poriya?
+Ask {n} to name their favourite kissing style, and tell them how you would upgrade it.|{n}-oda favourite kissing style kettu, nee adha innum eppadi passionate aakkuva-nu sollu.
+Tell {n} one secret move that instantly turns you on whenever they get close.|{n} pakkathula varum bodhu unna udane turn-on panra avangaloda secret move enna?
+Confess to {n} which taboo or adventurous location you would secretly love to sneak away to with them.|{n} kooda ragasiyamaa thappichu poga aasaippadra romba adventurous idam edhu-nu sollu.
+Tell {n} what you want them to whisper in your ear when the lights go out.|Light off aana apparam {n} un kaadhula enna kisukisukkanum-nu aasaippadura?`),
+dareSolo: L(`Close your eyes and act out a 15-second breathless passionate voice note as if it is midnight.|Nadu raathiri anuppura maadhiri kanna moodi 15 second passionate voice note pesi kaattu.
+Trace your own lips slowly while holding intense eye contact and name your wildest fantasy in three words.|Intense paarvai paathutte un romba wild fantasy-a moonu vaarthaila sollu.`),
+darePair: L(`Give {n} a slow trail of five soft kisses from their wrist all the way up to their neck.|{n} manikkattula irundhu kazhuthu varaikkum medhuvaa 5 soft muththam kuduthutte vaa.
+Sit on {n}'s lap facing them, hold their face in both hands, and share a passionate 5-second kiss.|{n} madila avangala paathu ukkandhu, mugatha rendu kaiyila pidichu 5 second passionate muththam kudu.
+Blindfold {n} and kiss three surprise spots on their face, jawline, and neck while they guess each spot.|{n} kanna katti mugam, thaadai, kazhuthu-la moonu surprise muththam kudu, avanga guess pannattum.
+Kiss {n}'s neck slowly right below the ear for 5 seconds while whispering their name.|{n} pera kaadhula kisukisuthutte kaadhukku keela kazhuthula 5 second slow muththam kudu.
+Hold {n}'s hands pinned gently above their head or behind their back and give a bold teasing kiss.|{n} kaiya medhuvaa pidichu oru bold teasing muththam kudu.
+Kiss the corner of {n}'s lips, pause for 3 breathless seconds, then go in for a real kiss.|{n} udhadu oramaa muththam kuduthu 3 second ninnu, appuram nija muththam kudu.
+Pull {n} close by their waist, press your bodies together, and dance passionately for 20 seconds.|{n} iduppa pidichu romba pakkathula izhuthu 20 second passionate slow dance aadu.
+Let {n} guide your lips to the exact spot on their neck, cheek, or lips they want kissed right now.|{n} ippo enga muththam venum-nu kaatturaangalo anga medhuvaa passionate muththam kudu.
+Give {n} a passionate 10-second make-out tease stopping just millimeters away, then kiss their jawline.|{n} udhadukku romba pakkathula 10 second tease pannittu thaadai oramaa muththam kudu.
+Nibble softly on {n}'s earlobe, then kiss slowly down the side of their neck.|{n} kaadhu madal-la medhuvaa leysaa kadichu kazhuthu oramaa muththam kudu.
+Let {n} trace their fingertips along your collarbone and neck while you kiss their wrist and hand.|{n} un kazhuthu, collarbone-la viral oda, nee avanga kaiyil muththam kudu.
+Share a passionate kiss with {n} where neither of you is allowed to use your hands for 10 seconds.|10 second kaiya use pannaama {n} kooda oru passionate muththam share pannu.
+Press {n} gently back against the sofa or wall and hold a fiery 5-second lip kiss.|Sofa illa sevaru pakkam {n}-a medhuvaa saachu 5 second fiery lip kiss kudu.
+Give {n} a slow ice-cold-to-warm kiss: touch an ice cube to your lips first, then kiss their neck.|Mudhalla ice cube-a un udhadula thottutu appuram {n} kazhuthula passionate muththam kudu.
+Kiss {n} softly on both eyelids, the tip of the nose, the cheek, and finish with a bold lip kiss.|{n} kann imai, mookku, kannam ellaathulayum muththam kuduthu bold lip kiss-la mudi.
+Let {n} sit between your knees while you wrap your arms around them and kiss their shoulder and neck.|{n} un munnaadi ukkara, avangala kattipudichu thol-layum kazhuthulayum muththam kudu.
+Whisper a 10-second passionate scenario into {n}'s ear so closely your lips brush their skin.|{n} kaadhula un udhadu leysaa thodura alavukku pakkathula poi 10 second passionate scenario kisukisu.
+Trade three alternating kisses with {n}: each kiss must get slower and bolder than the last.|{n} kooda maari maari 3 muththam kudu; ovvoru muththamum munnaadiyadha vida slow-aa bold-aa irukkanum.`)
+}
+};
+
+// Merge IMAGE_PACK into PDF_PACK (including interactive couple truthPair) and Gossip pools
+for (const k of ['soft', 'fun', 'hot', 'hard', 'extreme']) {
+  PDF_PACK[k].truth = IMAGE_PACK[k].truth.concat(PDF_PACK[k].truth);
+  PDF_PACK[k].truthPair = IMAGE_PACK[k].truthPair.slice();
+  PDF_PACK[k].dareSolo = IMAGE_PACK[k].dareSolo.concat(PDF_PACK[k].dareSolo);
+  PDF_PACK[k].darePair = IMAGE_PACK[k].darePair.concat(PDF_PACK[k].darePair);
+}
+GOSSIP_TRUTH.push(...L(`What late-night pajama-party secret did you swear to take to the grave?|Sleepover-la yaarkittayum solla maatten-nu saththiyam panna oru secret enna?
+Which friend in your circle wears the biggest fake smile when they are actually annoyed?|Ulla kaduppaa irundhaalum velila periya fake smile podura friend yaaru?
+What is one secret you told only one person here, hoping nobody else finds out?|Inga ore oru aal kitta mattum nee sonna ragasiyam enna?
+Who in this room is best at hiding their real emotions behind jokes?|Nija unarchiya comedy pinnadi maraikkiradhula inga yaaru pro?
+What secret New Year confession from last year have you never told this group?|Pona New Year-la nadandhu indha group-kku innum sollaadha ragasiyam enna?
+Who here would you trust to keep your darkest 2 AM sleepover confession safe?|Raathiri 2 mani secret confession-a kaappatha inga yaara romba nambuva?`));
+GOSSIP_PAIR_TRUTH.push(...L(`What pajama-party secret do you suspect {n} is still hiding from everyone?|{n} innum ellaarkittayum maraichittu irukka sleepover ragasiyam enna-nu sandhegam?
+Do you think {n} wears a tougher mask in public than who they really are inside?|Ulla romba soft-aa irundhaalum velila {n} romba tough mask poduraangala?
+What bold risk do you think {n} secretly wants to take this New Year?|Indha pudhu varusham {n} ragasiyamaa edukkanum-nu nenaikkira bold risk enna-nu nenaikkira?
+Which travel disaster or funny trip story about {n} do you still laugh about?|{n} kooda nadandha endha trip comedy sambavam nenacha innum sirippu varum?
+What do you think {n} secretly wishes for on their birthday every single year?|Ovvoru birthday-kkum {n} ragasiyamaa enna wish pannuvaanga-nu nenaikkira?
+If {n} had to play a secret villain in a movie, how good would they be at hiding it?|Padathula secret villain-aa nadicha {n} adha evlo nalla maraippaanga-nu nenaikkira?`));
+
 PDF_PACK.truth = {
   truth: [].concat(PDF_PACK.soft.truth, PDF_PACK.fun.truth, PDF_PACK.hot.truth, PDF_PACK.hard.truth, PDF_PACK.extreme.truth),
   dareSolo: [],
@@ -8518,11 +8773,16 @@ drawTodPrompt = function () {
     const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
     if (opposite.length) mates = opposite;
 
-    const pairChance = id === 'extreme' ? 0.55 : id === 'hard' ? 0.35 : 0.28;
+    const pairChance = id === 'extreme' ? 0.72 : id === 'hot' ? 0.62 : id === 'hard' ? 0.45 : 0.32;
     if (mates.length && Math.random() < pairChance) {
       const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
       const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
       const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
+      const catTruthPairs = (PDF_PACK[id] && PDF_PACK[id].truthPair) || [];
+      if (catTruthPairs.length && Math.random() < 0.65) {
+        const q = pickUnseen((mySeen.catTruthPair ||= {}), id + ':' + m.id, catTruthPairs);
+        if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
+      }
       const useLate = id === 'extreme' && Math.random() < 0.65;
       const store = (mySeen.gossipPair ||= {});
       const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
@@ -8605,6 +8865,7 @@ window.todSoloDares = SOLO_DARES;
 window.todPdfPack = PDF_PACK;
 window.todCuratedPack = PDF_PACK;
 window.todWebPack = WEB_PACK;
+window.todImagePack = IMAGE_PACK;
 
 const label = g => g === 'm' ? '♂ Male' : g === 'f' ? '♀ Female' : '♂ / ♀';
 const next = g => g === 'm' ? 'f' : 'm';
