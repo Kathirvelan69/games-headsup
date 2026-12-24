@@ -7545,6 +7545,796 @@ What would you cook for {n}?|{n}-kku enna samaippa?
 What surprised you about {n}?|{n} kitta unnai aacharyappaduthinadhu enna?
 Who would win an argument, you or {n}?|Sandaila yaar jeyippa, nee-ya {n}-a?`)};
 
+// Cleanly re-categorized prompts from Questions doc.pdf (Christmas -> Fun) & Questions ss.pdf (TOZ -> Soft/Fun/Hot/Hard/Extreme/Gossip)
+const PDF_PACK = {
+soft: {
+truth: L(`What's the worst thing you've eaten out of politeness?|Mariyadhaikkaaga nee saapitta romba mosamaana saapaadu edhu?
+Have you ever cried during a kids' movie?|Chinna pasanga padam paathu azhudhirukkiya?
+What's your biggest irrational fear?|Kaaraname illaama unakku irukka romba periya bayam enna?
+Have you ever had a paranormal experience?|Pey illa aavi maadhiri paranormal anubavam unakku eppovaavadhu nadandhirukka?
+Which celebrity do you think is overrated?|Endha celebrity romba over-hype pannappattaanga-nu nenaikkira?
+What's your guilty pleasure music?|Yaarkittayum sollaama nee ragasiyamaa kekkura guilty pleasure paattu edhu?
+What's the worst haircut you've ever had?|Unakku idhuvaraikkum panna romba mosamaana haircut edhu?
+If you were invisible for one hour, what would you do?|Oru mani neram nee yaar kannukkum theriyaama poyitta enna pannuva?
+Have you ever eaten something that fell on the floor after more than 5 seconds?|Tharaila vizhundhu 5 second mela aana saapaatta eduthu saapittirukkiya?
+What's the most ridiculous nickname someone's given you?|Yaaraavadhu unakku vecha romba comedy-aana pattappeyar enna?
+What's a smell you like that others hate?|Mathavangalukku pudikkaadha, aana unakku pudicha vaasanai edhu?
+Have you ever kept a secret when someone begged you to tell?|Yaaraavadhu kenji kettum nee sollaama kaappathina ragasiyam irukka?
+If you had to delete one social media platform forever, which would it be?|Oru social media app-a eppovumey delete pannanum-na edha delete pannuva?
+Have you ever been embarrassed by your parents in public?|Public-la un amma appa naala nee vetkapattirukkiya?
+If you could know the date of your death, would you want to know it?|Nee eppo irappaa-nu date therinjikka chance kedachaa, therinjikkuviya?`),
+dareSolo: L(`Drink a glass of water without using your hands.|Kaiya use pannaama oru glass thanni kudi.
+Walk around the room like a crab.|Room full-a nandu maadhiri nadandhu kaattu.
+Put your socks on your hands until your next turn.|Adutha turn varaikkum un socks-a kaila maattikittu iru.
+Balance on one leg with your eyes closed for 1 minute.|Kanna moodi oru kaal-la 1 nimisham balance panni nillu.
+Do a bridge and hold it for 30 seconds.|Tharaila bridge pose pottu 30 second hold pannu.
+Spin around 10 times and try to walk straight.|10 dhadava suththittu neraa nadakka try pannu.
+Wrap yourself up like a mummy with toilet paper.|Toilet paper vechu unnaiye mummy maadhiri suththikko.
+Go outside and hug a tree for 1 minute.|Velila poi oru maratha 1 nimisham kattipudi.
+Slow dance by yourself in the middle of the room with no music.|Music illaama room naduvula thaniya slow dance aadu.
+Speak with a British, Southern, or Boston accent until your next turn.|Adutha turn varaikkum British illa vera accent-la pesu.
+Cluck like a chicken every time someone says your name.|Yaaru un pera sonnaalum kozhi maadhiri saththam podu.
+Pretend you don't know a common word like "table" for 5 minutes.|5 nimisham "table" maadhiri saadharana vaarthai theriyaadha maadhiri nadi.
+Tell a terrible joke and force yourself to laugh for 30 seconds.|Oru mokka joke sollittu 30 second kattayamaa sirichu kaattu.
+Change your contact "Mom" to "The Boss Lady" and send a screenshot.|Un phone-la "Mom" contact-a "The Boss Lady"-nu maaththi screenshot anuppu.
+Reply "That's not wrong" to everything anyone says for 3 rounds.|Adutha 3 round yaaru enna sonnaalum "That's not wrong"-nu reply pannu.`),
+darePair: []
+},
+fun: {
+truth: L(`What is your favourite Christmas movie of all time?|Unakku ellaa kaalathulayum romba pudicha Christmas padam edhu?
+What is the best Christmas gift you have ever received?|Unakku idhuvaraikkum kedacha best Christmas gift edhu?
+Which Christmas song gets stuck in your head every single year?|Ovvoru varushamum un mandaila ottikkira Christmas paattu edhu?
+Do you open presents on Christmas Eve or Christmas morning?|Gifts-a Christmas Eve-la thirappiya illa Christmas kaalaila thirappiya?
+What is your favourite Christmas food or dessert?|Unakku romba pudicha Christmas saapaadu illa sweet edhu?
+How old were you when you found out the truth about Santa?|Santa pathi unmai therinja bodhu unakku enna vayasu?
+What was on your Christmas wish list when you were a kid?|Chinna vayasula un Christmas wish list-la enna irundhuchu?
+Real tree or fake tree, and why?|Nija Christmas tree-aa illa artificial tree-aa, yen?
+If you could spend Christmas anywhere in the world, where would it be?|Ulagathula enga venaa Christmas kondadalaam-na, enga povaa?
+What is your favourite Christmas memory from childhood?|Chinna vayasula unakku romba pudicha Christmas nyaabagam edhu?
+What is the most money you have ever spent on one Christmas gift?|Ore Christmas gift-kkaaga nee selavu panna adhigapatcha kaasu evlo?
+Do you prefer giving gifts or receiving them? Be honest.|Unmaiya sollu: gift kudukkaradhu pudikkumaa illa vaangaradhu pudikkumaa?
+If you could ask Santa for anything with no limits, what would it be?|Limit illaama Santa kitta edhaavathu kekkalaam-na enna keppa?
+What is the worst Christmas gift you have ever received?|Unakku idhuvaraikkum kedacha romba mosamaana Christmas gift edhu?
+What is one Christmas tradition your family has that others find weird?|Mathavangalukku weird-aa theriyura un family Christmas pazhakkam edhu?
+Have you ever re-gifted a present? What was it?|Unakku vandha gift-a vera orutharukku re-gift pannirukkiya? Adhu enna?
+What is the most embarrassing Christmas photo of you that exists?|Unnoda romba embarrassing-aana Christmas photo edhu?
+Have you ever peeked at your presents before Christmas?|Christmas-kku munnaadiye un gifts-a olichu paathirukkiya?
+Which Christmas character are you most like: Grinch, Elf, Santa or Rudolph?|Grinch, Elf, Santa, Rudolph — idhula nee yaar maadhiri?
+Have you ever pretended to love a gift you secretly hated?|Ulla pudikkaadha oru gift-a romba pudicha maadhiri nadichirukkiya?
+What is one Christmas food you secretly cannot stand?|Unakku ulla suthamaa pudikkaadha oru Christmas saapaadu edhu?
+Have you ever fallen asleep during a family Christmas gathering?|Family Christmas gathering naduvula thoongirukkiya?
+What is the funniest thing that has happened at your Christmas dinner table?|Un Christmas dinner table-la nadandha romba comedy vishayam edhu?
+Who in this room would make the best elf and why?|Inga yaaru best elf-aa iruppaanga, yen?
+Have you ever broken a Christmas ornament and hidden the evidence?|Christmas decoration edhaavathu odachittu maraichirukkiya?
+Who would you most like to be stuck under the mistletoe with?|Mistletoe keela yaar kooda maattikkanum-nu aasaippaduva?
+Have you ever kissed someone under the mistletoe?|Mistletoe keela yaarukkavadhu muththam kuduthirukkiya?
+What is the most romantic Christmas date you can imagine?|Nee karpanai panra romba romantic-aana Christmas date edhu?
+Who in this room would you buy the most thoughtful gift for?|Inga yaarukku romba yosichu thoughtful-aana gift vaanguva?
+Have you ever had a crush on someone at a Christmas party?|Christmas party-la yaar melaiyaavathu crush vandhirukka?
+What would you want to find in your stocking from your crush?|Un crush un Christmas stocking-la enna vechirukkanum-nu aasaippaduva?
+Would you rather cuddle by a fireplace or go ice skating on a Christmas date?|Christmas date-la fireplace pakkathula cuddle pannuviya illa ice skating poviya?
+Have you ever bought a Christmas gift for someone just to impress them?|Oruthara impress panna mattume Christmas gift vaangirukkiya?
+What is the cheesiest Christmas pickup line you know?|Unakku therinja romba cheesy-aana Christmas pickup line edhu?
+Who here would you pick as your Secret Santa if you could choose?|Select panna chance kedacha inga yaara un Secret Santa-vaa eduppa?
+Have you ever sent a flirty Christmas text you later regretted?|Flirty Christmas message anuppittu appuram varuthapattirukkiya?
+Which festive outfit makes you feel the most attractive?|Endha festival dress potta unna romba attractive-aa feel pannuva?
+Who in this room looks best in Christmas colours tonight?|Innaikku Christmas colours-la inga yaaru romba azhaga irukkaanga?
+What gift would instantly make you fall for someone?|Endha gift kuduthaa udane oruthar mela love vandhurum?
+Have you ever spent Christmas with a partner's family? How did it go?|Un partner family kooda Christmas kondadirukkiya? Eppadi pochu?
+Would you rather get a handwritten love note or an expensive gift for Christmas?|Christmas-kku kaiyaala ezhudhina love letter venuma illa costly gift venuma?
+What is your idea of a perfect Christmas Eve with someone special?|Special aal kooda un perfect Christmas Eve eppadi irukkanum?
+Who was your celebrity crush from a Christmas movie?|Christmas padathula un celebrity crush yaaru?
+Have you ever pretended to be single at a holiday party?|Holiday party-la single-nu poi nadichirukkiya?
+Who here gives off the most cosy winter boyfriend or girlfriend energy?|Inga yaaru romba cosy winter boyfriend illa girlfriend vibe tharaanga?
+What is the most awkward thing that has happened to you at a family Christmas?|Family Christmas-la unakku nadandha romba awkward vishayam enna?
+Have you ever lied about having plans to get out of a Christmas event?|Christmas event-a skip panna vera plan irukku-nu poi sollirukkiya?
+Which relative do you secretly dread seeing every Christmas?|Ovvoru Christmas-kkum paakka bayappadra illa kaduppaagura relative yaaru?
+What is the most you have ever drunk at a Christmas party?|Christmas party-la nee adhigamaa kudicha anubavam enna?
+Have you ever done something at an office Christmas party you regret?|Office Christmas party-la pannittu appuram varuthappatta vishayam edhaavathu irukka?
+What is the worst gift you have ever given someone on purpose?|Venumnu yaarukkavadhu kudutha romba mosamaana gift edhu?
+Have you ever forgotten to buy someone a gift and faked it last minute?|Gift vaanga marandhutu last minute-la samalichirukkiya?
+What Christmas secret have you kept from your family?|Un family kitta irundhu maraicha Christmas ragasiyam enna?
+Have you ever snooped through someone's presents and re-wrapped them?|Yaaroda gifts-aiyavadhu pirichu paathuttu thirumba wrap pannirukkiya?
+Who here would you least want as your Secret Santa, and why?|Inga yaaru un Secret Santa-vaa vara koodaadhu-nu nenaikkira, yen?
+What is the biggest Christmas argument your family has ever had?|Un family-la Christmas annikku nadandha romba periya sandai edhu?
+Have you ever cried over a Christmas gift? Happy or sad tears?|Christmas gift paathu azhudhirukkiya? Santhoshamaa illa sogamaa?
+What is the pettiest thing you have done during the holidays?|Holidays-la nee panna romba chinna-thanamaana vishayam enna?
+Have you ever regifted something to the person who originally gave it to you?|Yaar gift kuduthaangalo avangalukke theriyama thirumba adhaiye kuduthirukkiya?
+What New Year promise from last year did you completely fail by Christmas?|Pona varusham potta endha New Year promise Christmas-kulla full-aa fail aachu?
+Have you ever kissed someone at a Christmas party and avoided them afterwards?|Christmas party-la orutharukku muththam kuduthuttu appuram avangala avoid pannirukkiya?
+What is the most embarrassing thing in your phone's Christmas photos?|Un phone Christmas photos-la irukka romba embarrassing photo edhu?
+What gift would you be secretly disappointed to receive from someone here?|Inga irundhu endha gift vandhaa ulla nirasha aaguva?
+Have you ever pretended to be sick to skip a Christmas gathering?|Christmas gathering skip panna udambu sariyillai-nu nadichirukkiya?
+Which Christmas tradition do you think is overrated and secretly hate?|Over-hype panna, unakku ulla pudikkaadha Christmas tradition edhu?
+What is the most scandalous thing you have seen happen at a Christmas party?|Christmas party-la nee paatha romba scandalous vishayam enna?
+Who in this room would you most like to kiss under the mistletoe?|Mistletoe keela inga yaarukku muththam kudukka romba aasai?
+What is the naughtiest thing you have ever done during the holidays?|Holidays-la nee panna romba naughty-aana vishayam enna?
+Would you say you belong on Santa's naughty list this year? Why?|Indha varusham nee Santa-oda naughty list-la iruppiya? Yen?
+What is the biggest secret you have kept through an entire family Christmas?|Family Christmas full-aa maraichu vecha un periya ragasiyam enna?
+What is the most daring gift you have ever given or received?|Nee kudutha illa vaangina romba daring-aana gift edhu?
+Have you ever spent Christmas with someone you knew was wrong for you?|Unakku set aagaadha aal-nu therinjume avanga kooda Christmas kondadirukkiya?
+What do you secretly wish someone in this room would get you for Christmas?|Inga irukkaravanga unakku Christmas-kku edha vaangi tharanum-nu ragasiyama aasappadura?
+What is the most honest thing you could say to your family at Christmas dinner but never will?|Christmas dinner-la family kitta sollanum-nu nenaichu eppovum sollaadha unmai enna?
+Have you ever had feelings for someone you only see at Christmas?|Christmas-la mattum paakkura yaar melaiyaavathu feelings vandhirukka?
+Who here would you choose to spend a snowed-in Christmas weekend with?|Paniyila maattikitta oru Christmas weekend inga yaar kooda irukka select pannuva?
+What is something you did this year that you hope Santa did not see?|Indha varusham Santa paathirukka koodaadhu-nu nee nenaikkira vishayam enna?
+What part of Christmas makes you feel lonely, even around people?|Kootathula irundhaalum Christmas-la edhu unna thanimaiyaa feel panna vaikkum?
+Have you ever lied to get out of going to a party? Tell the truth.|Party-kku pogaama thappikka poi sollirukkiya? Unmaiya sollu.
+What's the longest you've gone without showering?|Kulikkaama nee irundha romba adhiga naal record enna?
+What's the last lie you told your parents?|Amma appa kitta nee kadaisiya sonna poi enna?
+Who here has the worst fashion sense in your opinion?|Un karuthupadi inga yaaroda fashion sense romba mosam?
+Have you peed yourself after age 10?|10 vayasukku apparam dress-laye ucha poyirukkiya?
+What's the weirdest thing you do when you're alone?|Thaniya irukkum bodhu nee panra romba weird-aana vishayam enna?
+If you could switch lives with someone here, who would it be and why?|Inga irukka orutharoda life-a maaththikalaam-na, yaaroda maaththikkuva, yen?
+What's the worst photo of you that exists on the internet?|Internet-la irukka un romba mosamaana photo edhu?
+Who's the most boring person you know?|Unakku therinja romba boring-aana aal yaaru?
+What's the crappiest gift you've received and pretended to love?|Unakku vandha romba mokka gift-a romba pudicha maadhiri nadichadhu edhu?
+Have you ever peed in a public pool?|Public swimming pool-la ucha poyirukkiya? Unmaiya othukko.
+Have you ever thrown up on someone?|Yaar melaiyaavathu vaandhi edutthirukkiya?
+Have you ever farted in public and blamed someone else?|Public-la fart pannittu vera oruthar mela pazhi pottirukkiya?
+What's the most expensive thing you've broken and hidden?|Nee odachittu maraichu vecha romba costly-aana porul edhu?
+What's the worst habit of the person to your right?|Un right-la irukkaravangaloda romba mosamaana pazhakkam enna?
+Have you ever faked being sick to skip work or class?|Office illa class-kku cut adikka udambu sariyillai-nu nadichirukkiya?
+What's the most disgusting thing you've found in your food?|Un saapaattula nee paatha romba asingamaana porul edhu?`),
+dareSolo: L(`Wear a piece of tinsel or ribbon as a necklace for the next three rounds.|Adutha moonu round-kku tinsel illa ribbon-a necklace maadhiri pottukko.
+Describe your perfect Christmas morning in exactly ten words.|Un perfect Christmas kaalaiya sariyaa patthu vaarthaila vivari.
+Hum a Christmas song and let the group guess which one.|Oru Christmas paatta hum pannu, group adha kandupidikkattum.
+Give a dramatic weather report about snow falling on Christmas Eve.|Christmas Eve pani pozhiyuradha pathi dramatic weather report kudu.
+Name ten Christmas movies in 30 seconds.|30 second-la patthu Christmas padam peru sollu.
+Balance something on your head like a tree topper for 30 seconds.|Tree topper maadhiri edhaavathu oru porula 30 second thalaila balance pannu.
+Do a slow-motion reenactment of opening your best present ever.|Un best gift-a thirakkira scene-a slow motion-la nadichu kaattu.
+Narrate the next minute of the game like a cosy Christmas audiobook.|Adutha oru nimisham game-a cosy Christmas audiobook maadhiri narrate pannu.
+Say Merry Christmas in as many languages as you can.|Unnaala mudinja alavukku pala mozhigal-la Merry Christmas sollu.
+Sing the chorus of a Christmas song in your best opera voice.|Oru Christmas paattoda chorus-a un best opera voice-la paadu.
+Do your best Santa laugh three times as loud as you can.|Mudinja alavukku saththama moonu dhadava Santa maadhiri siri.
+Act out your favourite Christmas movie scene without words and let the group guess it.|Vaai thirakkaama unakku pudicha Christmas padam scene-a nadi, group guess pannattum.
+Walk like a reindeer around the room.|Room full-a reindeer maadhiri nadandhu kaattu.
+Do an impression of the Grinch stealing Christmas.|Grinch Christmas-a thirudura maadhiri nadichu kaattu.
+Make a snow angel on the floor right now.|Ippove tharaila paduthu snow angel panni kaattu.
+Speak like an elf for the next two rounds.|Adutha rendu round-kku elf maadhiri pesu.
+Pretend to unwrap a gift you absolutely hate and react politely.|Suthamaa pudikkaadha gift-a pirichuttu mariyadhaiyaa react panra maadhiri nadi.
+Do your best jingle bell dance for 20 seconds.|20 second un best jingle bell dance aadu.
+Act like a gingerbread man coming to life for the first time.|Mudhal muraiyaa uyir vandha gingerbread man maadhiri nadi.
+Tell the group what you want for Christmas in a baby voice.|Christmas-kku enna venum-nu kozhandhai voice-la group-kitta sollu.
+Spell out MERRY CHRISTMAS with your body, letter by letter.|Un udambala ovvoru ezhuththaa MERRY CHRISTMAS-nu spell panni kaattu.
+Pose like a Christmas card model for 15 seconds.|15 second Christmas card model maadhiri pose kudu.
+Describe your dream Christmas date in your most romantic voice.|Un kanavu Christmas date-a romba romantic kural-la vivari.
+Do a flirty reindeer impression.|Flirty-aana reindeer maadhiri nadichu kaattu.
+Act out a slow-motion mistletoe moment with an invisible partner.|Karpanai partner kooda slow motion-la mistletoe moment nadi.
+Send a Merry Christmas text with a heart to the third contact in your phone.|Un phone-la moonavadhu contact-kku heart emoji-oda Merry Christmas anuppu.
+Give a fake toast to the cutest couple in the room, real or imagined.|Inga irukka cutest couple-kku (nijam illa karpanai) oru fake toast sollu.
+Show the group the last person you texted Merry Christmas to.|Kadaisiya yaarukku Merry Christmas text panna-nu group-kku kaattu.
+Read out the last Christmas-related message you sent.|Nee kadaisiya anuppina Christmas message-a saththama padi.
+Let the group pick a Christmas song for you to sing loudly from the start.|Group select panra Christmas paatta mudhalla irundhu saththama paadu.
+Call or voice note someone and wish them Merry Christmas in a Santa voice.|Yaarukkavadhu call illa voice note pottu Santa voice-la Merry Christmas sollu.
+Post a festive selfie on your story with a caption the group chooses.|Group sollura caption-oda un story-la oru festive selfie podu.
+Show the group the oldest Christmas photo on your phone.|Un phone-la irukka romba pazhaya Christmas photo-va group-kku kaattu.
+Do your best impression of a relative at Christmas dinner.|Christmas dinner-la oru relative maadhiri imitate panni kaattu.
+Wear something festive and ridiculous until your next turn.|Adutha turn varaikkum oru funny festive item pottukko.
+Do a one-minute stand-up comedy set about Christmas shopping.|Christmas shopping pathi oru nimisham stand-up comedy pannu.
+Eat a spoonful of a condiment the group chooses, Christmas-dinner style.|Group select panra sauce illa oorugaa oru spoon saapidu.
+Give a dramatic speech accepting the award for Worst Gift Giver.|Worst Gift Giver award vaangura maadhiri oru dramatic speech kudu.
+Rate everyone's festive outfits out of ten, honestly.|Unmaiyaa ellaaroda festive dress-kkum patthukku mark podu.
+Do 10 jumping jacks while singing Jingle Bells.|Jingle Bells paaditte 10 jumping jacks podu.
+Text a friend: I just found out I am on the naughty list. No context.|Oru friend-kku "I just found out I am on the naughty list" nu endha context-um illaama text pannu.
+Act out the most awkward family Christmas moment you can think of.|Romba awkward-aana family Christmas moment-a nadichu kaattu.
+Speak only in Christmas song lyrics until your next turn.|Adutha turn varaikkum Christmas paattu varigal-la mattum pesu.
+Do your best Mariah Carey high note.|Un best Mariah Carey high note paadi kaattu.
+Let the group go through your camera roll from last December for one minute.|Pona December camera roll-a oru nimisham group paakka vidu.
+Let the group write a festive caption and post it on your story for one hour.|Group ezhudhara festive caption-a oru mani neram un story-la podu.
+Text your crush or partner a Christmas message the group writes.|Group ezhudhara Christmas message-a un crush illa partner-kku anuppu.
+Do your most seductive Santa impression.|Un romba seductive-aana Santa impression panni kaattu.
+Reveal who you would put at the top of your personal naughty list.|Un personal naughty list-la mudhal idathula yaara vaippa-nu sollu.
+Act out the most dramatic Christmas breakup scene you can imagine.|Romba dramatic-aana Christmas breakup scene onnu nadichu kaattu.
+Show the group the last photo you took in December.|December-la nee kadaisiya edutha photo-va group-kku kaattu.
+Confess your most naughty-list-worthy moment of the year.|Indha varushathula nee panna romba naughty-list moment-a confess pannu.
+Hold a plank for 2 minutes without stopping.|Niruthaama 2 nimisham plank hold pannu.
+Twerk to sad music.|Sogamaana paattukku twerk panni dance aadu.
+Pretend to be a dog and bark at people out the window.|Naai maadhiri nadichu jannal vazhiyaa velila paathu kora.
+Eat a slice of lemon without making a face.|Mugatha sulikkaama oru lemon piece saapidu.
+Do 50 squats in under 2 minutes.|2 nimishathukulla 50 squats podu.
+Make a love declaration to an inanimate object in the room.|Room-la irukka uyir illaadha porul-kitta love propose pannu.
+Put your underwear on over your pants.|Un pants mela underwear pottukittu kaattu.
+Crawl on all fours to the kitchen and come back with a glass of water.|Naalu kaal-la thavazhndhu kitchen poi oru glass thanni eduthuttu vaa.
+Do a handstand against the wall, or try your best.|Sevaru pakkathula handstand panna try pannu.
+Sing an entire song with your mouth full of water.|Vaai neraiya thanni vechukittu oru muzhu paattu paadu.
+Go ring your neighbor's doorbell and ask if they have a banana.|Pakkathu veettu calling bell adichu vaazhaipazham irukkaa-nu kelu.
+Change your Facebook or Instagram profile pic to a llama photo.|Un Facebook illa Instagram profile photo-va llama photo-vaa maaththu.
+DM a celebrity asking them for money.|Oru celebrity-kku kaasu kettu DM anuppu.
+Go live on Instagram and sing a Disney song.|Instagram Live vandhu oru Disney paattu paadu.
+Call the last number in your call log and sing "Happy Birthday."|Un call log-la irukka kadaisi number-kku call panni "Happy Birthday" paadu.
+Call a pizza place and insist on ordering a burger.|Pizza shop-kku call panni burger thaan venum-nu adampidi.
+Call a friend at random and try to sell them your vacuum cleaner.|Random-aa oru friend-kku call panni un vacuum cleaner-a vikka try pannu.
+Post a story saying you think the Earth is flat.|Bhoomi thattai-nu nambura maadhiri un story-la post podu.
+Send a weird gif to your dad.|Un appa-kku oru weird-aana GIF anuppu.`),
+darePair: L(`Make up a new Christmas carol about {n}.|{n} pathi pudhusaa oru Christmas carol paattu katti paadu.
+Give {n} a compliment in the style of a Christmas card.|Christmas card style-la {n}-kku oru azhagaana compliment kudu.
+Pretend to be a shopping mall Santa and ask {n} what they want.|Shopping mall Santa maadhiri nadichu {n}-kitta enna venum-nu kelu.
+Wrap {n}'s arm in paper or a scarf like a present in under 30 seconds.|30 second-kulla paper illa scarf vechu {n} kaiya gift maadhiri wrap pannu.
+Hold an imaginary sprig of mistletoe over {n}'s head and say something sweet.|{n} thalai mela karpanai mistletoe pidichu oru inimaiyaana vishayam sollu.
+Give {n} a cheesy Christmas pickup line.|{n}-kitta oru cheesy Christmas pickup line sollu.
+Serenade {n} with one line of All I Want for Christmas Is You.|{n}-kkaaga All I Want for Christmas Is You paattula oru vari paadu.
+Write a two-line Christmas love poem for {n} and read it out.|{n}-kkaaga rendu vari Christmas love kavidhai solli kaattu.
+Do your most charming Santa voice and ask {n} if they have been naughty or nice.|Charming Santa voice-la {n}-kitta naughty-aa nice-aa-nu kelu.
+Wink at {n} like they have the best festive outfit in the room.|Best festive dress pottirukka maadhiri {n}-ai paathu kannadi.
+Pick {n} as your pretend date for a Christmas photo and pose together.|Christmas photo-kku {n}-ai un pretend date-aa vechu onna pose kudu.
+Tell {n} what gift you would get them and why.|{n}-kku enna gift vaanguva, yen-nu avangakitta sollu.
+Whisper Merry Christmas to {n} in the most dramatic way possible.|Romba dramatic-aa {n} kaadhula Merry Christmas kisukisu.
+Give {n} a heartfelt festive compliment.|{n}-kku manasaara oru azhagaana Christmas compliment kudu.
+Recreate a famous romantic Christmas movie scene with {n}.|{n} kooda oru famous romantic Christmas movie scene-a recreate pannu.
+Sing Baby, It's Cold Outside with {n}, one line each.|{n} kooda aalukku oru vari-aa Baby, It's Cold Outside paadu.
+Give {n} a Christmas nickname and use it for the rest of the game.|{n}-kku oru Christmas nickname vechu game mudiyara varaikkum adhaiye koopidu.
+Let {n} draw a Christmas tree on your hand or cheek.|Un kaila illa kannathula {n} oru Christmas tree varaiya vidu.
+Recreate your family's Christmas photo pose with {n}.|{n} kooda serndhu un family Christmas photo pose-a recreate pannu.
+Let {n} write a Christmas status for your social media.|Un social media-kku {n} oru Christmas status ezhudha vidu.
+Kiss {n} on the cheek under real or imaginary mistletoe.|Nija illa karpanai mistletoe keela {n} kannathula muththam kudu.
+Give {n} a 30-second Christmas-themed lap of applause and a hug.|{n}-kku 30 second Christmas style-la kai thatti oru warm hug kudu.
+Do a festive slow dance with {n}.|{n} kooda oru festive slow dance aadu.
+Let {n} pick your profile picture for the rest of Christmas.|Christmas mudiyara varaikkum un profile picture-a {n} select panna vidu.
+Whisper a secret Christmas wish to {n}.|{n} kaadhula un ragasiya Christmas aasaiya kisukisu.
+Let {n} style your hair however they want and keep it for 1 hour.|{n} ishtappadi un mudiya style panna vittu 1 mani neram appadiye vechiru.
+Let {n} draw something on your face with a washable marker.|Washable marker vechu {n} un mugathula edhaavathu varaiya vidu.
+Let {n} tickle you for 30 seconds without laughing.|30 second {n} koocham kaatta sirikkaama thaangikittu iru.
+Let {n} write a word on your forehead.|Un netthila {n} oru vaarthai ezhudha vidu.
+Propose to {n} with a makeshift ring.|Kaila kedacha porula ring maadhiri vechu {n}-kku propose pannu.`)
+},
+hot: {
+truth: L(`Have you ever hooked up with someone at a holiday party?|Holiday party-la yaar koodaiyaavathu hook up pannirukkiya?
+Have you ever been someone's secret holiday fling?|Yaarukkavadhu secret holiday fling-aa irundhirukkiya?
+What's the worst rejection you've ever gotten?|Unakku kedacha romba mosamaana rejection edhu?
+Have you ever snooped through your boyfriend or girlfriend's phone?|Un lover phone-a ragasiyamaa check pannirukkiya?
+Have you ever had a crush on a friend's partner?|Un friend-oda partner mela crush vandhirukka?
+What's the stupidest thing you've done for love?|Kaadhalukkaaga nee panna romba muttaalthanamaana vishayam enna?
+Have you ever kissed someone just to make another person jealous?|Innoruthara poraamai pada vaikka yaarukkavadhu muththam kuduthirukkiya?
+Have you ever had feelings for a teacher?|Un teacher mela eppovaavadhu feelings vandhirukka?
+Have you ever stalked an ex on social media with a fake account?|Fake account vechu un ex-a social media-la stalk pannirukkiya?
+If you had to marry someone here tomorrow, who would it be?|Naalaikke inga irukka oruthara kalyanam pannanum-na yaara pannuva?
+Have you ever kissed someone of the same sex?|Same gender aalukku eppovaavadhu muththam kuduthirukkiya?
+What's the hottest text you've ever sent?|Nee anuppina romba hot-aana text message edhu?
+Have you ever wanted to kiss your sibling's boyfriend or girlfriend?|Un brother illa sister-oda lover-kku muththam kudukka aasaipattirukkiya?
+Have you ever been in love with two people at the same time?|Ore nerathula rendu pera love pannirukkiya?
+If you had to get someone's name tattooed from this room, whose would it be?|Inga irukkaravanga pera tattoo podanum-na yaar pera poduva?
+Who's the sexiest person at this party?|Indha party-la romba attractive-aana sexiest aal yaaru?`),
+dareSolo: L(`Put an ice cube in your pants until it melts.|Ice cube karaiyura varaikkum un pants kulla podu.
+Call your ex and just say "I miss you," then hang up.|Un ex-kku call panni "I miss you"-nu mattum sollittu cut pannu.
+Like the first 10 photos on your ex's Instagram.|Un ex Instagram-la mudhal 10 photo-kkum like podu.
+Send "I love you" to the first person in your contacts under "A."|Un contacts-la "A"-la start aagura mudhal aalukku "I love you" anuppu.
+Let the group choose an emoji to send to your crush.|Group select panra emoji-a un crush-kku anuppu.
+Text your ex: "I still have your underwear."|Un ex-kku "I still have your underwear"-nu message anuppu.
+Go like a 2018 photo on someone's profile you barely know.|Sariyaa theriyaadha oruthar profile-la 2018 photo-kku like podu.`),
+darePair: L(`Swap one piece of clothing with {n}.|{n} kooda oru dress item maaththikittu podu.
+Give a foot massage to {n}.|{n}-kku oru foot massage panni vidu.
+Bite {n}'s ear gently.|{n} kaadha medhuvaa leysaa kadi.`)
+},
+hard: {
+truth: L(`What's the most illegal thing you've done without getting caught?|Maattikkaama nee panna romba periya illegal vishayam enna?
+What's the darkest thought you've had today?|Innaikku un manasula vandha romba dark-aana yosanai enna?
+Who's the person you like the least in this room?|Inga irukkaravangalla unakku romba kuraivaa pudicha aal yaaru?
+If you could erase one experience from your life, what would it be?|Un life-la irundhu oru anubavatha azhikkalaam-na edha azhippa?
+Have you ever stolen something, even something small like a lighter?|Lighter maadhiri chinna porul-aavadhu thirudirukkiya?
+What's the meanest thing you've said about someone here?|Inga irukka oruthara pathi nee sonna romba mosamaana vaarthai enna?
+What's your best-kept secret that no one here knows?|Inga yaarukkume theriyaadha un romba periya ragasiyam enna?
+Have you ever cheated on someone, even emotionally?|Emotionally-aavadhu yaaraiyavadhu cheat pannirukkiya?
+Have you ever used Tinder while you were in a relationship?|Relationship-la irukkum bodhe Tinder use pannirukkiya?
+Have you ever wished harm on a family member?|Family member yaarukkavadhu kettadhu nadakkanum-nu nenachirukkiya?
+If you won the lottery, who's the first person here you'd cut out of your life?|Lottery adicha inga yaara mudhalla un life-la irundhu cut pannuva?
+What's the worst thing you've done to a friend?|Oru friend-kku nee panna romba mosamaana vishayam enna?
+Who here is least likely to succeed in life in your opinion?|Un karuthupadi inga yaaru life-la succeed aaga chance romba kammi?
+What would you physically change about your best friend?|Un best friend udambula illa look-la edhaavathu maaththanum-na enna maaththuva?
+What's the most money you've ever lost?|Nee izhandha romba adhiga kaasu evlo?
+Have you ever been arrested by the police? For what?|Police unna eppovaavadhu arrest pannirukkaangala? Edhukku?
+Have you ever spied on your neighbors?|Pakkathu veettukaarangala olichu paathirukkiya?
+If you could legalize one crime, which would you choose?|Oru kutratha legal aakkalaam-na endha kutratha select pannuva?`),
+dareSolo: L(`Read your last three sent messages out loud.|Nee kadaisiya anuppina moonu message-a saththama padi.
+Eat a tablespoon of pure mustard or hot sauce.|Oru spoon full-aa mustard illa kaaramaana hot sauce saapidu.
+Eat a piece of raw garlic.|Oru pachai poondu pallai appadiye saapidu.
+Let the group do your makeup while blindfolded.|Kanna kattikittu group unakku makeup poda vidu.
+Drink a mixture of three available drinks chosen by the group.|Group select panra moonu drinks-a mix panni kudi.
+Crack an egg on your head.|Un thalaila oru muttaiya odachu podu.
+Take a cold shower fully clothed.|Dress-oda appadiye jillu thannila kulichu kaattu.
+Down a shot of vinegar.|Oru shot vinegar-a ore madakku-la kudi.
+Drink a glass of milk mixed with salt.|Uppu kalandha oru glass paal kudi.
+Post the 5th photo from your camera roll to your Instagram story with no context.|Un gallery-la irukka 5-vadhu photo-va endha caption-um illaama Instagram story podu.
+Yell "I have diarrhea!" out the window or balcony.|Jannal illa balcony pakkam poi "I have diarrhea!"-nu saththama kaththu.
+Send an ugly selfie to your boss or a teacher.|Un boss illa teacher-kku oru asingamaana selfie anuppu.
+Ask Siri "How to hide a body" out loud.|Saththama Siri kitta "How to hide a body"-nu kelu.
+Send a voice message to your best friend of you crying.|Azhara maadhiri nadichu un best friend-kku voice note anuppu.
+Ask a stranger on the street if they think you smell bad.|Velila theriyaadha orutharkitta un mela bad smell adikkudhaa-nu kelu.
+Show your recent Instagram DMs to the group.|Un recent Instagram DMs-a group-kku kaattu.
+Send a photo of your feet to a random contact.|Random contact-kku un kaal photo anuppu.
+Give a 2-minute speech on the benefits of urine.|Urine-oda nanmaigal pathi 2 nimisham speech kudu.`),
+darePair: L(`Let {n} go through your recent DMs for 30 seconds.|30 second {n} un recent DMs-a paakka vidu.
+Tell {n} something you have never told them.|{n} kitta idhuvaraikkum sollaadha oru unmaiya sollu.
+Do 20 pushups while {n} sits on your back.|{n} un mudhugula ukkandhirukka 20 pushups podu.
+Let {n} wax a strip of hair on your leg or arm.|Un kaal illa kaila {n} oru wax strip eduththu izhukka vidu.
+Smell {n}'s armpit.|{n} akkul-a mugarndhu paaru.
+Give your unlocked phone to {n} so they can explore for 1 minute.|Un phone-a unlock panni 1 nimisham {n} kaila kudu, avanga check pannattum.
+Let {n} write an embarrassing Facebook status on your account.|Un account-la {n} oru embarrassing status podattum.
+Let {n} send a snap to all your contacts.|Un ellaa contacts-kkum {n} oru snap anuppa vidu.`)
+},
+extreme: {
+truth: L(`If you had to sleep with one person in this room besides your current partner, who would it be?|Un current partner-a thavira inga irukka oruthar kooda thoonganum-na yaara select pannuva?
+What's your absolute biggest turn-off that you don't dare admit?|Veliya solla thayangura un romba periya turn-off enna?
+Tell us about your most embarrassing moment in bed.|Bed-la unakku nadandha romba embarrassing moment-a sollu.
+What's your most shameful browser history?|Un browser history-la irukka romba vetkappada vendiya vishayam enna?
+If you had to kill someone here to survive, who would you choose?|Uyir pizhaikka inga oruthara pottu thallanum-na yaara select pannuva?
+Have you ever faked an orgasm?|Orgasm vandha maadhiri eppovaavadhu fake pannirukkiya?
+Have you ever regretted a hookup right after?|Hookup mudinja udane varuthappattirukkiya?
+Have you ever ghosted someone after sleeping with them?|Oruthar kooda thoonginadhukku apparam avangala ghost pannirukkiya?
+What's the most racist or sexist joke that made you laugh?|Unna sirikka vecha romba thappaa irundha racist illa sexist joke edhu?
+What's the weirdest sexual dream you've had?|Unakku vandha romba weird-aana sexual kanavu edhu?
+Have you ever lied about your age to hook up with someone?|Hook up panna un vayasa pathi poi sollirukkiya?
+Have you ever had an STD?|Unakku eppovaavadhu STD vandhirukka?
+What's the last type of porn you watched?|Kadaisiya nee paatha porn category enna?
+Have you ever taken a pregnancy test, or been with someone who did, that was positive?|Unakko illa un partner-kko pregnancy test positive vandhirukka?
+Have you ever sent nudes?|Yaarukkavadhu nudes anuppirukkiya?`),
+dareSolo: L(`Eat a bite of dog or cat food.|Naai illa poonai saapaadu oru vaai saapidu.
+Brush your teeth with soap.|Soap vechu un pallu thechittu kaattu.
+Send a text saying "I'm pregnant" or "I'm gonna be a dad" to your parents.|Amma appa-kku "I'm pregnant" illa "I'm gonna be a dad"-nu message anuppu.
+Send a sext to the 3rd person in your recent contacts.|Recent contacts-la 3-vadhu aalukku oru bold sext anuppu.
+Make your mom think over the phone that you got arrested.|Phone panni police unna arrest pannittaanga-nu un amma-va namba vai.
+Call your parents and tell them you joined a cult.|Amma appa-kku call panni nee oru cult-la serndhutta-nu sollu.
+Send a text "I hid the body" to a random number.|Random number-kku "I hid the body"-nu message anuppu.`),
+darePair: L(`Lick {n}'s foot.|{n} paadhatha naakkala nakku.
+Imitate {n} having an orgasm.|{n} orgasm aagura maadhiri imitate panni kaattu.
+Let {n} give you a hickey on your neck or arm.|Un kazhuthu illa kaila {n} oru hickey kudukka vidu.`)
+}
+};
+
+// Append pure-gossip truths from TOZ directly into GOSSIP_TRUTH
+GOSSIP_TRUTH.push(...L(`Have you ever accidentally sent a screenshot of a conversation to the person it was about?|Yaar pathi pesuniyo avangalukke thappaa chat screenshot anuppirukkiya?
+What's the most untrue rumor someone's spread about you?|Unna pathi yaaraavadhu parappina romba poiyaana rumor edhu?`));
+
+// 400+ Web-sourced Truth or Dare questions & dares
+const WEB_PACK = {
+soft: {
+truth: L(`What is the most ridiculous thing you have ever cried about?|Nee azhudha romba comedy-aana vishayam enna?
+What song do you secretly know every single word to?|Oru vaarthai vidaama unakku manappaadamaa therinja secret paattu edhu?
+What is the longest you have worn the exact same outfit?|Ore dress-a thodarnthu nee pottirundha adhiga neram evlo?
+What did you believe embarrassingly late into childhood?|Periyavanaa aana apparam kooda nee nambittu irundha chinna vayasu vishayam enna?
+What is saved under the strangest name in your phone contacts?|Un phone contacts-la romba vinodhamaana perula save pannirukkaradhu yaaru?
+What is the most trouble you ever got into at school?|School-la nee maattikitta romba periya prachinai enna?
+What do you secretly practice saying in front of the mirror?|Kannaadi munnaadi ninnu nee ragasiyamaa pesi pazhaguradhu enna?
+What is your biggest misconception people have about you?|Unna pathi mathavanga thappaa purinjukitta romba periya vishayam enna?
+What is one thing you wish people knew about you without asking?|Yaarum kekkaamaye unna pathi therinjikkanum-nu nee nenaikkira oru vishayam enna?
+What is the biggest waste of money you have ever purchased?|Nee kaasu pottu vaangi full waste aana romba periya porul edhu?
+If you could be any celebrity for just one day, who would you pick?|Oru naal mattum oru celebrity-aa maaralaam-na yaaraa maaruva?
+If you could do any job in the world for a week, what would it be?|Oru vaaram ulagathula endha velai venaa seiyalaam-na edha seiya aasaippaduva?
+What do you value most right now: money, fame, friends, or peace?|Ippo unakku edhu romba mukkiyam: kaasu, pugazh, friends, illa nimmathi?
+What is your love language when you care about someone?|Oruthar mela paasam kaatta un love language enna?
+What is the worst meal you have ever cooked yourself?|Nee samaicha romba mosamaana saapaadu edhu?
+What is your biggest fashion regret from the past?|Pazhaya kaalathula nee potta romba mosamaana fashion trend edhu?
+If you suddenly won one crore today, what is the very first thing you would buy?|Innaikku thideernu oru kodi kedachaa, mudhalla enna vaanguva?
+Have you ever had an imaginary friend as a kid?|Chinna vayasula unakku karpanai friend yaaraavadhu irundhaangala?
+Do you genuinely believe aliens exist somewhere out there?|Ulagathukku velila aliens irukkaanga-nu unmaiyaave namburiya?
+When was the last time you helped a total stranger?|Kadaisiya nee theriyaadha orutharukku udhavi pannadhu eppo?
+What is your favourite weird food combination that others judge?|Mathavanga kindal pannalum unakku romba pudicha weird food combo edhu?
+What was your very first celebrity crush?|Un mudhal celebrity crush yaaru?
+What is the weirdest thing you are currently obsessed with online?|Ippo online-la nee romba paithiyamaa paakkura weird vishayam edhu?
+What is the most surprising item inside your bag or pocket right now?|Ippo un bag illa pocket-kulla irukka romba surprising-aana porul edhu?
+What is the most childish habit you still refuse to give up?|Innum nee vida maattengura romba kozhandhai-thanamaana pazhakkam edhu?
+What is a movie everyone loves that you secretly find boring?|Ellaarukkum romba pudicha, aana unakku ulla bore adikkira padam edhu?
+What is the last thing you did purely because you were bored?|Verum bore adichadhu-naala kadaisiya nee panna vishayam enna?
+What is a completely useless talent you are weirdly proud of?|Endha use-um illaadhathu, aana unakku perumaiyaa irukka talent edhu?
+What is the dumbest accidental injury you ever gave yourself?|Unnaalaye unakku vandha romba muttaalthanamaana kaayam edhu?
+What is your most-used emoji on your keyboard right now?|Un keyboard-la nee adikkadi use panra mudhal emoji edhu?
+Who is pinned at the very top of your messaging app?|Un chat app-la mela pin panni vechirukkaradhu yaaru?
+What is your phone wallpaper right now and why did you pick it?|Ippo un phone wallpaper enna, yen adha vechirukka?
+What is your most-played song this month?|Indha maasam nee romba dhadava ketta paattu edhu?
+What food would you refuse to eat even if someone paid you?|Kaasu kuduthaalum suthamaa saapida maattaadha saapaadu edhu?
+What is a song you would laugh if it played at your wedding?|Un kalyanathula potta nee sirichuruva-nu nenaikkira paattu edhu?
+Have you ever pretended to recognize someone you completely forgot?|Yaarnu marandhutu therinja aal maadhiri nadichirukkiya?
+What is something you pretend to understand in conversations but totally do not?|Pechula purinja maadhiri thalaiyaattittu suthamaa puriyaadha vishayam enna?
+What is a compliment you secretly fished for and did not get?|Paaraattu venum-nu hint kuduthum kedaikkaama pona neram edhu?
+What would your teenage self roast you about today?|Innaikku unna paatha un teenage self enna solli kalaippaanga?
+How often do you actually wash your bedsheets? Be honest.|Unmaiya sollu: evlo naalaikku oru dhadava un bedsheet thuvaippa?
+What is a small daily routine that secretly puts you in a great mood?|Unna udane nalla mood-kku kondu vara chinna daily pazhakkam edhu?
+If you could master any musical instrument overnight, which one?|Ore raathirila oru isai karuvi kathukkalaam-na edha select pannuva?
+What is the funniest autocorrect fail you have ever sent?|Nee anuppina romba comedy-aana autocorrect thappu edhu?
+What is your go-to comfort snack at midnight?|Nadu raathiri pasicha un go-to comfort snack edhu?
+Which fictional world from a movie or book would you move into?|Endha padam illa book ulagathukku nee permanent-aa poga aasaippaduva?`),
+dareSolo: L(`Pretend to be a GPS giving turn-by-turn directions to the kitchen.|GPS maadhiri kitchen-kku pogura vazhiya turn-by-turn sollu.
+Compliment the nearest piece of furniture like you deeply mean it.|Pakkathula irukka furniture-a manasaara romba aazhamaa pugazhu.
+Argue passionately for 30 seconds that cereal is actually a soup.|Cereal-um oru soup thaan-nu 30 second romba aavesamaa vaadhadu.
+Sing the entire chorus of a hit song using only the word beep.|Oru hit paattu chorus full-aa 'beep' vaarthaiya mattum vechu paadu.
+Sit like a royal portrait painting without moving until your next turn.|Adutha turn varaikkum raja painting maadhiri asaiyaama ukkaaru.
+Name ten fruits in ten seconds out loud.|10 second-la patthu pazhangal peru saththama sollu.
+Talk without using the letter S until your next turn.|Adutha turn varaikkum 'S' ezhuthu varadha maadhiri pesu.
+Describe your day so far like an excited sports commentator.|Innaikku nadandhadha sports commentator maadhiri aavesamaa sollu.
+Make up a catchy 4-line ad tune about the last thing you ate.|Nee kadaisiya saapitta saapaatta pathi 4 vari ad paattu kattu.
+Give a 30-second passionate TED talk on your favourite snack.|Unakku pudicha snack pathi 30 second TED talk kudu.
+Speak like a very polite museum guide describing items in the room.|Museum guide maadhiri room-la irukka porulgala perumaiyaa vivari.
+Wrap yourself in a blanket or jacket like a burrito until your next turn.|Adutha turn varaikkum blanket illa jacket-la burrito maadhiri suththikko.
+Make up a 30-second bedtime story about the nearest object.|Pakkathula irukka porula vechu 30 second thoongura kadhai sollu.
+Balance a book on your head and take five confident steps.|Thalaila oru book vechu balance panni 5 step nadandhu kaattu.
+Say the phrase 'toy boat' ten times fast without messing up.|'Toy boat' vaarthaiya thappu illaama 10 dhadava vegamaa sollu.
+Draw a circle in the air with your nose while spelling your name.|Mookkaala kaathula vattam pottutte un pera spell pannu.
+Pat your head and rub your stomach, then switch hands on command.|Thalaila thatti vayitha thadavi, udane kaiya maaththi pannu.
+Count backwards from fifty by threes out loud without pausing.|50-la irundhu moonu moonaa koraichu niruthaama reverse-la sollu.
+Balance a coin or pen cap on the back of your hand and walk across the room.|Kai pinnadi coin illa pen cap balance panni room thaandi nada.
+Recite the twelve months of the year backwards as fast as you can.|Varushathoda 12 maasangalaiyum reverse-la vegamaa sollu.
+Give a 30-second acceptance speech for an award the group invents.|Group kudukkura karpanai award-kku 30 second speech kudu.
+Fold a quick paper plane, name it, and launch it across the room.|Oru paper rocket senju peru vechu room-la parakka vidu.
+Send a surprise sweet compliment text to a family member right now.|Un family member orutharukku ippo oru sweet compliment text anuppu.
+Do a 20-second slow-motion spacewalk like you are floating in zero gravity.|Zero gravity-la midhakkira astronaut maadhiri 20 second slow motion-la nada.
+Strike a serious magazine-cover pose for a cooking magazine and hold it.|Cooking magazine cover star maadhiri serious pose pottu hold pannu.
+Whistle a tune cleanly until someone recognizes the song.|Yaaraavadhu kandupidikkara varaikkum oru paatta whistle adichu kaattu.
+Say your full name in the most epic movie-trailer voice you can.|Movie trailer voice-la un muzhu pera romba mass-aa sollu.
+Hold a completely still statue pose for 45 seconds without blinking much.|45 second silai maadhiri konjam kooda asaiyaama nillu.
+Give a dramatic weather forecast for the mood inside this room.|Indha room-oda vibes pathi dramatic weather forecast sollu.
+Act out eating your favourite snack in extreme slow motion.|Unakku pudicha snack saapiduradha extreme slow motion-la nadi.`),
+darePair: L(`Hold a straight face while {n} tries to make you laugh for 20 seconds.|20 second {n} unna sirikka vaikka try pannuvaanga, nee sirikkaama iru.
+Let {n} invent a funny catchphrase for you to end every sentence with for two rounds.|{n} sollura catchphrase-a adutha rendu round ovvoru vaarthai mudivilum sollu.
+Start a whisper chain with {n} using the weirdest sentence you can think of.|Oru weird sentence-a {n} kaadhula kisukisuthu whisper game start pannu.
+Give a 30-second wedding speech marrying {n} to their favourite snack.|{n}-kkum avanga pudicha snack-kkum kalyanam panra maadhiri 30 second speech kudu.
+Narrate {n} drinking water or sitting down like it is the World Cup final.|{n} panra chinna vishayatha World Cup final commentary maadhiri sollu.`)
+},
+fun: {
+truth: L(`What is the most embarrassing thing you have ever Googled?|Nee Google-la search panna romba embarrassing-aana vishayam enna?
+What is the most inappropriate moment you ever laughed out loud?|Sirikka koodaadha nerathula saththama siricha romba embarrassing moment edhu?
+What is the silliest reason you ever left a party or hangout early?|Oru party illa outing-a seekiramaa vittu vanthadhukku romba silly kaaranam enna?
+What is the most embarrassing thing you have ever done in an auto or cab?|Auto illa cab-la nee panna romba embarrassing vishayam enna?
+What is the most embarrassing reason you ever had to visit a doctor?|Doctor kitta poga vendi vandha romba embarrassing prachinai enna?
+What is the weirdest lie you told just to sound cool?|Mass-aa kaattikka nee sonna romba weird-aana poi enna?
+What is the worst thing you ever accidentally did in front of a crush?|Un crush munnaadi thappaa nadandhu pona romba embarrassing sambavam edhu?
+What is the most you have ever spent on a single night out with friends?|Friends kooda ore night outing-la nee selavu panna adhiga kaasu evlo?
+Who in your phone contacts would you least like to accidentally call right now?|Ippo thappaa call poyitta romba maattikkuva-nu bayappadra contact yaaru?
+Who in this group would you definitely pick as your partner in a zombie apocalypse?|Zombie apocalypse vandhaa indha group-la yaara un partner-aa select pannuva?
+Which friend here would survive the shortest time without Wi-Fi?|Wi-Fi illaama indha group-la yaaru romba seekiram thothu povaanga?
+What is a movie scene you have acted out alone in your room?|Room-la thaniya irukkum bodhu nee nadichu paatha cinema scene edhu?
+Have you ever waved back at someone who was actually waving at the person behind you?|Un pinnadi irukkaravangalukku kai kaattinadha unakku-nu nenachu thirumbi kai kaattirukkiya?
+What is the worst excuse you ever gave for being late?|Late-aa vandhadhukku nee sonna romba mokka-yaana excuse edhu?
+Have you ever pushed a door clearly marked Pull for way too long?|'Pull'-nu ezhudhirukka kadhava romba neramaa 'Push' panni thallirukkiya?
+What is the funniest thing you ever bought online while half asleep?|Arai thookkathula online-la order potta romba comedy porul edhu?
+Which friend's cooking would you politely avoid eating a second time?|Endha friend samaichaa mariyadhaikkaaga rendu dhadava saapida maatta?
+What is the most dramatic overreaction you ever had to a tiny bug or lizard?|Chinna poochi illa palli paathu nee kudutha romba dramatic reaction enna?
+Have you ever talked to yourself out loud and realized someone heard you?|Thaniya saththama pesittu mathavanga kettaanga-nu therinju maattirukkiya?
+What is the longest streak of hitting snooze on your alarm?|Alarm-a thodarnthu snooze pottu nee thoongina record enna?
+What is the funniest typo you ever sent in a serious message?|Serious message-la nee anuppina romba comedy spelling mistake edhu?
+Have you ever blamed a bad smell or broken item on a pet or younger sibling?|Nee panna thappa pet illa thambi/thangachi mela pottirukkiya?
+What is the weirdest dream you actually remember in detail?|Unakku innum thelivaa nyaabagam irukka romba weird-aana kanavu edhu?
+What is the most pointless argument you ever passionately tried to win?|Endha payanum illaadhathukku nee aavesamaa sandai potta topic edhu?
+Which app on your phone would confuse everyone if they saw your screen time?|Un screen time paathaa ellaarum shock aagura app edhu?`),
+dareSolo: L(`Give a 1-minute serious TED talk on why socks are a complete scam.|Socks ellaam oru periya scam-nu 1 nimisham serious TED talk kudu.
+Try to lick your own elbow with full commitment for 20 seconds.|20 second full muyarchiyoda un muzhangaiya naakkala thoda try pannu.
+Have a heated argument with a pillow or houseplant and lose the argument.|Oru thalagaani illa chedi kooda sandai pottu kadaisila thothu po.
+Act out the last thing you ate as an interpretive dance until someone guesses.|Kadaisiya saapitta saapaatta dance-la nadichu kaattu, yaaravadhu guess pannattum.
+Do an energetic TV infomercial for the most boring object within reach.|Pakkathula irukka romba boring porula TV infomercial maadhiri vithu kaattu.
+Sing a dramatic breakup ballad straight to a water bottle or fruit.|Water bottle illa pazhatha paathu sogamaana breakup paattu paadu.
+Explain the plot of a famous movie as badly as possible until someone guesses it.|Oru famous padam kadhaiya romba mosamaa solli group-a guess panna vai.
+Act like a mime trapped inside an invisible box that keeps getting smaller.|Chinna aagitte pora invisible box kulla maattina mime maadhiri nadi.
+Give a heartfelt funeral eulogy for the last thing you accidentally broke.|Nee kadaisiya odacha porulukku sogamaa irangal speech kudu.
+Pretend to be a stubborn toddler refusing bedtime for 45 seconds.|45 second thoonga maatten-nu adam pidikkira chinna kozhandhai maadhiri nadi.
+Act out how you would escape this room if the floor suddenly turned to lava.|Tharai lava aayitta indha room-la irundhu eppadi thappippa-nu nadichu kaattu.
+Do an exaggerated impression of your own laugh, then react like a stranger.|Un sontha sirippa imitate pannitu, theriyaadha aal maadhiri adha paathu react pannu.
+Wear a cushion or notebook as a royal hat until someone in the room laughs.|Room-la yaaraavadhu sirikkira varaikkum cushion illa book-a thoppi maadhiri vai.
+Pretend to be a dramatic chicken that just received terrible news.|Ketta seidhi ketta oru dramatic kozhi maadhiri nadichu kaattu.
+Do the silliest walk you can invent from one side of the room to the other.|Room oru pakkathula irundhu marupakkam varaikkum romba comedy-aa nadandhu kaattu.
+Pretend you are a superhero and dramatically announce your most useless superpower.|Superhero maadhiri ninnu un romba use illaadha superpower-a announce pannu.
+Speak in an intense whisper-shout for the next two turns.|Adutha rendu turn-kku intense whisper-shout style-la mattum pesu.
+Moonwalk across the room with full Michael Jackson confidence.|Full confidence-oda room full-a moonwalk panni kaattu.
+Pull the funniest grimace face you can and hold it for 10 seconds.|Mudinja alavukku comedy mugam pottu 10 second hold pannu.
+Act like a malfunctioning robot repeating 'error system detected' in jerky motions.|Kettu pona robot maadhiri jerky-aa aadi 'error system detected'-nu sollu.
+Order an imaginary filter coffee from a wall while keeping intense eye contact.|Sevarai paathu intense-aa kanna paathutte filter coffee order pannu.
+Act out a dramatic slow-motion replay of the last time you tripped in public.|Public-la nee thadukki vizhundha scene-a slow motion-la nadichu kaattu.
+Pretend your video call has frozen in an awkward pose for 20 seconds.|Video call freeze aana maadhiri 20 second awkward pose-la nillu.
+Do a 30-second real-estate agent tour of the messiest corner in this room.|Indha room-la irukka messiest corner-a real estate agent maadhiri tour kaattu.
+Text a friend nothing but a single brinjal or potato emoji with zero explanation.|Oru friend-kku kaaraname sollaama ore oru kaaykari emoji mattum anuppu.
+Wear your shirt, hoodie, or jacket backwards for the next two rounds.|Adutha rendu round un jacket illa shirt-a thiruppi pottukko.
+Narrate everything you do in a calm wildlife-documentary voice for one round.|Oru round full-aa nee panradha Discovery Channel voice-la narrate pannu.
+Balance a spoon on your nose or chin for 10 seconds while everyone counts.|Ellaarum enna, 10 second mookku illa thaadaila spoon balance pannu.
+Do a dramatic celebrity impression until the group guesses who it is.|Group kandupidikkara varaikkum oru celebrity-a imitate panni kaattu.
+Tell what happened in the last 10 minutes using a cartoon character voice.|Kadaisi 10 nimisham nadandhadha cartoon character voice-la sollu.
+Ask the room a wild question and immediately answer it yourself in a different voice.|Room-kku oru kelvi kettutu vera voice-la neeye badhil sollu.
+Do a solo conga line out the nearest doorway and straight back in.|Thaniya conga dance aaditte vaasal varaikkum poi thirumbi vaa.
+Take an imaginary emotional phone call from nobody for 30 seconds.|Phone illaamaye 30 second romba emotional phone call pesura maadhiri nadi.
+Make the loudest funny sound effect you can without opening your mouth.|Vaai thirakkaama unnaala mudinja loudest funny sound podu.
+Hold a wall-sit or plank while answering three rapid-fire questions about yourself.|Wall-sit illa plank hold pannitte unna pathi 3 kelvikku badhil sollu.`),
+darePair: L(`Do a catwalk wearing one item borrowed from {n}.|{n} kitta irundhu oru porul vaangi pottukittu ramp walk pannu.
+Swap accents with {n} and hold a 30-second conversation.|{n} kooda vera vera accent maaththi 30 second pesi kaattu.
+Imitate {n}'s exact walk and sitting style until the group approves.|Group othukkara varaikkum {n} nadakkira, ukkaarura style-a appadiye nadi.
+Have a 20-second silent mime argument with {n} without making any sound.|Saththame illaama {n} kooda 20 second mime sandai podu.
+Let {n} pick a random dance style and dance to it for 25 seconds.|{n} sollura dance style-la 25 second dance aadi kaattu.
+Give {n} a 30-second overly dramatic award introduction like they won an Oscar.|Oscar vaangura maadhiri {n}-a 30 second dramatic-aa introduce pannu.
+Play a 20-second game of 'don't say I or No' while {n} grills you with questions.|{n} kelvi kekka, 20 second 'Naan' illa 'Illa' sollaama badhil sollu.
+Act out a chaotic movie trailer starring you and {n} as rival detectives.|Neeyum {n}-um rival detectives maadhiri oru movie trailer nadi.
+Let {n} choose a funny ringtone chant for you to perform every time someone laughs.|{n} sollura funny sound-a yaaru sirichalum nee panni kaattu.
+Do a synchronized slow-motion high-five and victory celebration with {n}.|{n} kooda slow motion-la high-five pottu vetri celebration pannu.`)
+},
+hot: {
+truth: L(`What is your biggest ick that instantly kills attraction for you?|Oruthar mela irukka eerppa udane gaali panra un biggest ick enna?
+Who was the very last person you kissed?|Kadaisiya nee muththam kudutha aal yaaru?
+If you could marry any celebrity in the world, who would it be and why?|Ulagathula endha celebrity-a venaa kalyanam pannalaam-na yaara pannuva, yen?
+Tell us the honest story of your very first kiss.|Un mudhal muththam nadandha unmai kadhaiya sollu.
+What is the absolute best date you have ever been on?|Nee pona romba best-aana romantic date edhu?
+What is the worst, most awkward date you have ever survived?|Nee maattikitta romba mosamaana awkward date edhu?
+Have you ever lied to escape a bad date early?|Mosamaana date-la irundhu thappikka poi sollirukkiya?
+Have you ever smoothly slid into someone's DMs? Did it work?|Yaaroda DM-layavadhu smooth-aa slide pannirukkiya? Work aachaa?
+What is your go-to flirting move when you really like someone?|Oruthara unmaiyaa pudichaa nee use panra go-to flirting move enna?
+Do you prefer making the first move or waiting for the other person?|Nee first move pannuviya illa avanga pannattum-nu wait pannuviya?
+What is something completely ordinary that unexpectedly turns you on?|Saadharana vishayamaa irundhaalum unna unexpected-aa eerkkura vishayam enna?
+What body feature or trait do you get complimented on the most?|Unkitta mathavanga adikkadi paaraattura azhagu illa gunam edhu?
+What is the sexiest outfit or colour you feel most confident wearing?|Endha dress illa colour potta unakku romba confident-aa attractive-aa feel aagum?
+Lights on or dimmed candlelight for a romantic night?|Romantic raathirikku full light venuma illa dim candlelight venuma?
+Slow and sensual or spontaneous and passionate?|Medhuvaa romantic-aa irukkaradhu pudikkumaa illa sudden passion pudikkumaa?
+Would you rather have a wild spontaneous trip or a luxury hotel stay with a crush?|Crush kooda sudden road trip poviya illa luxury hotel stay poviya?
+What kind of voice or accent instantly gets your attention?|Endha maadhiri kural illa accent kettaa udane un gavanam pogum?
+Have you ever had a crush on a co-worker or classmate you saw every day?|Daily paakkura co-worker illa classmate mela crush vandhirukka?
+Have you ever had a crush on a friend's sibling?|Un friend-oda brother illa sister mela crush vandhirukka?
+What is the cheesiest romantic thing you secretly wish someone would do for you?|Cheesy-aa irundhaalum yaaraavadhu unakkaaga pannanum-nu aasaippadra romantic vishayam enna?
+How do you actually like to be kissed: soft, slow, or bold?|Unakku endha maadhiri muththam pudikkum: soft-aa, slow-aa, illa bold-aa?
+What is the most romantic text you almost sent but deleted at the last second?|Anuppa poi kadaisi nodila delete panna romantic message enna?
+What instantly makes someone stand out in a crowded room to you?|Koottathula oruthara udane thaniyaa kaattura vishayam unakku enna?
+Have you ever dressed up extra nice just hoping one specific person would notice?|Oru kurippitta aal gavanikkanum-nu mattume extra dress-up pannirukkiya?
+What is a movie romance scene you secretly want to recreate in real life?|Real life-la recreate pannanum-nu aasaippadra cinema romance scene edhu?
+Would you ever date someone who is your complete opposite?|Unakku full opposite character irukkaravangala date pannuviya?
+What is the boldest compliment someone has ever given you?|Yaaraavadhu unakku kudutha romba bold-aana compliment enna?
+Have you ever had butterflies just from someone holding eye contact with you?|Verum kannodu kann paathadhukke unakku butterflies vandhirukka?
+What is one romantic green flag that melts you immediately?|Paathadhume unna uruga vaikkira romantic green flag edhu?
+Do you think you are genuinely good at flirting or secretly terrible?|Unmaiya sollu: nee flirting-la pro-vaa illa mokka-vaa?
+What song instantly puts you in a romantic or flirty mood?|Endha paattu kettaa udane romantic illa flirty mood vandhurum?
+Have you ever posted a cute selfie hoping one exact person would view your story?|Oru kurippitta aal paakkanum-nu mattume cute selfie story pottirukkiya?
+What is the quickest you have ever developed a crush on someone?|Oruthara paatha evlo seekiram unakku crush vandhirukku?
+Would you rather receive a late-night voice note or a surprise coffee date?|Late-night voice note pudikkumaa illa surprise coffee date pudikkumaa?
+What is one thing someone does while talking that you find ridiculously attractive?|Pesum bodhu oruthar panra endha chinna vishayam unna romba eerkkum?`),
+dareSolo: L(`Reply to a random social media story with a fire or heart-eyes emoji right now.|Ippo oru social media story-kku fire illa heart-eyes emoji reply podu.
+Do a 20-second sultry broom or imaginary-mic dance across the floor.|20 second karpanai mic illa broom vechu sultry dance aadu.
+Spell out your ideal romantic night using only five hand gestures or emojis.|Un kanavu romantic night-a 5 emojis illa gestures-la kaattu.
+Send a flirty voice note saying 'thinking of you' in your smoothest movie voice to the group.|Smooth movie voice-la 'thinking of you'-nu romantic-aa pesi kaattu.
+Strike your most confident magazine-cover pose and blow a slow kiss to the camera.|Magazine cover pose pottu camera-kku slow-aa flying kiss kudu.
+Do a 15-second seductive runway walk and pause with a confident wink.|15 second bold ramp walk panni ninnu oru confident kannadi.
+Read the last normal text you received in your most dramatic romantic voice.|Unakku vandha kadaisi normal message-a romantic voice-la padi.
+Give a 20-second fake late-night radio love-dedication to your secret crush.|Radio RJ maadhiri un secret crush-kku 20 second love dedication sollu.
+Show your best 'caught staring at my crush' facial expression.|Crush-a paathuttu maattikitta face reaction-a nadichu kaattu.
+Recite a famous love song chorus slowly like it is an intense confession.|Oru love song chorus-a intense confession maadhiri medhuvaa sollu.
+Demonstrate your signature flirty smile and eyebrow raise for 10 seconds.|10 second un signature flirty sirippum puruvam uyarthura look-um kaattu.
+Describe your ideal partner in five spicy adjectives without hesitating.|Thayangaama un ideal partner-a 5 bold vaarthaila vivari.
+Act out receiving a surprise bouquet of roses from your dream crush.|Dream crush kitta irundhu surprise rose bouquet vaangura maadhiri nadi.
+Walk across the room like you are the main character entering a slow-motion romance scene.|Slow-motion romance hero/heroine entry maadhiri room-la nadandhu vaa.
+Practice your smoothest 'can I get your number?' line on an imaginary stranger.|Karpanai aal kitta un smoothest 'can I get your number?' line pesi kaattu.
+Hum a steamy romantic melody while keeping your best charming gaze.|Charming paarvai paathutte oru romantic tune hum pannu.
+Send a cheeky 'guess what I am thinking' text to a close friend.|Oru close friend-kku 'guess what I am thinking'-nu cheeky text anuppu.
+Do a 15-second confident belly-wave or salsa hip-sway solo.|Thaniya 15 second confident salsa illa slow hip-sway dance aadu.
+Read an invented spicy movie synopsis starring yourself in 20 seconds.|Nee hero/heroine-aa nadikkira romantic padam kadhaiya 20 second-la sollu.
+Show the group the last song you listened to and do a 10-second romantic lip-sync to it.|Kadaisiya ketta paattukku 10 second romantic-aa lip-sync pannu.`),
+darePair: L(`Tell {n} three genuine things you find attractive about them while looking in their eyes.|{n} kanna paathutte avanga kitta unakku pudicha 3 attractive vishayam sollu.
+Give {n} a relaxing 30-second shoulder rub with zero talking.|Pesaama {n}-kku 30 second relaxing shoulder massage kudu.
+Feed {n} a snack or imaginary dessert while their eyes are closed.|{n} kanna moodirukka, avangalukku oru snack illa karpanai sweet ootti vidu.
+Hug {n} and do not be the first one to let go.|{n}-a kattipudi, nee mudhalla kai vida koodaadhu.
+Hold hands with {n} for one full minute while keeping a straight face.|Sirikkaama {n} kaiya oru muzhu nimisham pidichittu iru.
+Whisper something flirty to {n} that you have never said out loud.|Idhuvaraikkum vaai vittu sollaadha oru flirty line-a {n} kaadhula kisukisu.
+Do a playful 15-second pillow fight or mock slow-motion duel with {n}.|{n} kooda 15 second playful slow-motion fight illa pillow fight pannu.
+Let {n} pick your most charming angle and strike a couple photo pose together.|{n} kooda serndhu romantic couple photo pose pottu freeze aagu.
+Look into {n}'s eyes and deliver a dramatic 10-second movie proposal.|{n} kanna paathu 10 second dramatic cinema proposal pannu.
+Compliment {n}'s smile, eyes, and style in one smooth breath.|Ore moochula {n}-oda sirippu, kannu, style moonaaiyum pugazhu.
+Act out bumping into {n} in a rainstorm like a classic Tamil romance scene.|Mazhaila {n}-a thideernu sandhikkira Tamil cinema scene-a nadi.
+Slow-dance with {n} for 20 seconds while humming a romantic tune.|Romantic paattu hum pannitte {n} kooda 20 second slow dance aadu.
+Let {n} pick a flirty nickname for you to answer to for the next two rounds.|Adutha rendu round {n} vaikkira flirty nickname-kku nee badhil sollu.
+Trace the first letter of your name gently on {n}'s palm while holding eye contact.|Kannodu kann paathutte {n} ullangaila un peroda mudhal ezhutha varai.
+Dedicate a dramatic two-line love poem to {n} on the spot.|Udane {n}-kkaaga rendu vari romantic love kavidhai sollu.
+Sit shoulder-to-shoulder with {n} and share your best pickup line in a whisper.|{n} pakkathula thol otti ukkandhu kaadhula un best pickup line sollu.
+Hold {n}'s hands and tell them what your dream date with them would look like.|{n} kaiya pidichu avanga kooda dream date eppadi irukkum-nu sollu.
+Play a 10-second staring contest with {n}; whoever blinks first owes a compliment.|{n} kooda 10 second staring contest; mudhalla kan simitturavanga compliment kudukkanum.
+Give {n} your most dramatic movie-hero slow-motion wink from across the room.|Thoorathula irundhu {n}-kku cinema style slow-motion wink kudu.
+Let {n} restyle one small thing about your look (hair, collar, or sleeves) up close.|Pakkathula vandhu {n} un mudi illa collar-a style panna vidu.`)
+},
+hard: {
+truth: L(`What is the biggest lie you have ever told on a resume or interview?|Resume illa interview-la nee sonna romba periya poi enna?
+What is the longest grudge you have ever held, and why?|Nee romba kaalamaa manasula vechirundha pazhi unarchiyum kaaranamum enna?
+What lie do you catch yourself telling most often in daily life?|Daily life-la nee adikkadi sollura poi edhu?
+Whose approval or validation do you secretly crave the most?|Yaaroda paaraattu illa approval unakku ragasiyamaa romba venum?
+What have you rehearsed saying to someone in your head and never actually said?|Oruthar kitta sollanum-nu manasula pala dhadava pesi paathu innum sollaadhadhu enna?
+If you had to never speak to one person in this room again, who would it be?|Inga irukka oruthar kooda ini pesave koodaadhu-na yaara select pannuva?
+Have you ever stayed friends with someone mainly because it benefitted you?|Verum laabathukkaaga mattume yaar koodaiyaavadhu friend-aa irundhirukkiya?
+What is the absolute worst thing you have ever said to someone in anger?|Kovathula nee oruthar kitta sonna romba mosamaana vaarthai enna?
+Have you ever been caught red-handed doing something you could not explain?|Vilakkam solla mudiyaadha vishayam pannum bodhu kaiyum kalavumaa maattirukkiya?
+What is your biggest personal regret from the past three years?|Kadaisi moonu varushathula unakku irukka romba periya varutham enna?
+Have you ever lied to a partner about where you really were?|Un partner kitta nee enga irukka-nu poi sollirukkiya?
+Have you ever blamed someone else for a mistake that was 100% your fault?|100% un thappai vera oruthar mela pottu thappichirukkiya?
+What is the pettiest revenge you have ever secretly taken on someone?|Oruthar mela nee ragasiyamaa edutha romba chinna-thanamaana pazhi enna?
+What is something you own that you would be mortified for everyone here to find?|Inga irukkaravanga kaila kedachaa romba vetkamaa aagura un porul edhu?
+Have you ever broken a major rule just to see if you could get away with it?|Maattikkaama thappikka mudiyumaa-nu paakka periya rule break pannirukkiya?
+What is a compliment you gave someone that you did not mean at all?|Manasula illaamaye nee kudutha poli paaraattu edhu?
+Do you have a least favourite family member, and what did they do?|Unakku romba kuraivaa pudicha family member yaaru, yen?
+What is the worst thing you ever said out loud to a stranger?|Theriyaadha oruthar kitta nee saththama sonna romba mosamaana vaarthai enna?
+What is one hard truth about yourself that took you years to accept?|Unna pathi othukka unakku pala varusham aana kadinamaana unmai enna?
+Have you ever forgiven someone in silence without ever telling them?|Avanga kitta sollaamaye manasukkulla mannichu vitta aal yaaru?
+When did you last cry for real, and what actually triggered it?|Kadaisiya nee unmaiyaave azhudhadhu eppo, enna kaaranam?
+What is a fear about your future that you rarely say out loud?|Un edhirkaalam pathi veliya sollaadha un periya bayam enna?
+What do people constantly misunderstand about your personality?|Un character pathi mathavanga adikkadi thappaa nenaikkiradhu enna?
+Have you ever sabotaged a good friendship or relationship out of fear?|Bayathunaala oru nalla natpu illa relationship-a neeye keduthirukkiya?
+What is the biggest secret you kept from your best friend?|Un best friend kitta irundhu nee maraicha romba periya ragasiyam enna?
+Have you ever felt genuinely jealous of your best friend's success?|Un best friend vetriya paathu unmaiyaave poraamai pattirukkiya?
+What is one promise you made to someone that you quietly broke?|Orutharukku kuduthu amaidhiyaa meerina saththiyam edhu?
+If everyone in this room could read your mind for 10 seconds, what would you panic about?|Inga ellaarum 10 second un manasa padicha, edha nenachu romba padharuva?
+What is the boldest risk you took that completely backfired?|Periya risk eduthu full-aa sodhappi pona sambavam edhu?
+Have you ever ghosted a good friend instead of having an honest talk?|Neraa pesaama oru nalla friend-a ghost pannirukkiya?
+What is something you judged someone else for, then secretly did yourself?|Mathavangala kurai sollitu apparam neeye ragasiyamaa panna vishayam enna?
+What is the most selfish decision you have ever made?|Nee edutha romba suyanalam-aana mudivu edhu?
+Have you ever lied to get yourself out of trouble at work or college?|Office illa college prachinaila irundhu thappikka periya poi sollirukkiya?
+What is one text from this week that you wish you could unsend forever?|Indha week anuppina endha message-a eppovumey unsend pannanum-nu nenaikkira?
+What is the oldest unread message you are intentionally ignoring right now?|Venumnu nee paakkaama ignore panra romba pazhaya unread message yaarodadhu?`),
+dareSolo: L(`Read your most recent search history entry out loud in a serious courtroom voice.|Un kadaisi search history-a court judge voice-la saththama padi.
+Show the group your phone's top 3 most-used apps and screen time right now.|Ippo un phone screen time-la top 3 apps-a group-kku kaattu.
+Send a text saying 'guess what' to a friend and refuse to explain for 5 minutes.|Oru friend-kku 'guess what'-nu text pannittu 5 nimisham reply pannaama iru.
+Scroll blindly through your gallery for 3 seconds and show whatever photo your finger lands on.|Gallery-la kanna moodi scroll panni viral patta photo-va kaattu.
+Read the last note you typed in your phone's Notes app out loud.|Un phone Notes app-la kadaisiya ezhudhina note-a saththama padi.
+Open your music app and play the first 15 seconds of your most embarrassing song.|Un playlist-la irukka romba embarrassing paatta 15 second play pannu.
+Text your best friend 'I need to tell you something huge' and leave it hanging for 3 minutes.|Best friend-kku 'unakku periya vishayam sollanum'-nu text pottu 3 nimisham wait pannu.
+Show the group the last five emojis in your frequently used list and explain them.|Un keyboard recent 5 emojis-a kaatti adhu edhukku use panna-nu sollu.
+Call a friend and stay completely serious while asking for advice on a totally fake problem.|Oru friend-kku call panni karpanai prachinaikku romba serious-aa advice kelu.
+Read out the 3rd most recent DM in your Instagram or WhatsApp inbox.|Un inbox-la irukka 3-vadhu recent message-a saththama padi.
+Let the group pick one contact and you have to send them a dramatic voice note.|Group select panra contact-kku oru dramatic voice note anuppu.
+Open your fridge or bag and show the group the saddest or weirdest thing inside.|Un bag illa fridge-la irukka romba weird-aana porula group-kku kaattu.
+Post a bold one-word mystery status on WhatsApp or Instagram for 30 minutes.|30 nimishathukku oru bold mystery vaarthaiya un status-la vai.
+Record a 10-second impression of someone in this room and play it back out loud.|Inga irukka oruthara 10 second imitate panni record panni play pannu.
+Hand over your social feed to the group to view for 30 seconds without scrolling away.|30 second un social feed-a group paakka vidu.
+Confess one secret habit you do every week without skipping a beat.|Oru vaaram kooda vidaama nee panra ragasiya pazhakkatha udane confess pannu.
+Say out loud who you think would win and who would lose first in a survival game here.|Survival game-la inga yaaru mudhalla jeyippa, yaaru mudhalla thoppaa-nu neraa sollu.
+Delete one blurry or unused photo the group picks from your gallery right now.|Group select panra oru useless photo-va ippo delete pannu.
+Give brutally honest one-line roasts of three movies everyone else loves.|Ellaarukkum pudicha 3 padatha brutal honest-aa 1 line-la roast pannu.
+Stand up and hold a serious straight-faced apology speech for something petty you did.|Nee panna oru chinna thappukku ezhundhu ninnu serious mannippu speech kudu.`),
+darePair: L(`Hand your unlocked phone to {n} to check your recently played songs and last 3 searches.|{n} kaila phone kuduthu un recent songs-um last 3 searches-um paakka vidu.
+Let {n} send a single emoji of their choice to anyone in your recent chats.|Un recent chats-la orutharukku {n} select panra oru emoji anuppa vidu.
+Look {n} straight in the eye and confess one honest thing you were shy to tell them.|{n} kanna neradiyaa paathu solla thayangina oru unmaiya sollu.
+Let {n} type a bold 5-word bio update for your social media for one hour.|1 mani nerathukku {n} ezhudhara 5 vaarthai bio-va un profile-la vai.
+Have {n} ask you one unfiltered yes-or-no question that you must answer honestly.|{n} kekkura oru unfiltered yes/no kelvikku unmaiyaa badhil sollu.
+Trade phones with {n} for 30 seconds and only look at each other's wallpapers and home screens.|30 second {n} kooda phone maaththi home screen & wallpaper mattum paaru.
+Let {n} choose one person from your call log for you to text 'Thinking about that day.'|{n} select panra contact-kku 'Thinking about that day'-nu text anuppu.
+Arm-wrestle {n} right now; the loser has to obey one funny 20-second dare.|{n} kooda arm-wrestle podu; thothavanga 20 second funny dare pannanum.
+Let {n} rate your last five camera-roll selfies honestly out of ten.|Un gallery-la irukka kadaisi 5 selfies-kku {n} unmaiyaa mark podattum.
+Stand face-to-face with {n} and deliver a brutal 15-second friendly roast without smiling.|Sirikkaama {n} munnaadi ninnu 15 second friendly roast pannu.
+Let {n} compose a dramatic voice note script for you to record in your deepest voice.|{n} sollura dramatic lines-a un deepest voice-la record panni kaattu.
+Sit knee-to-knee with {n} and answer three rapid-fire uncomfortable questions.|{n} kooda mutti-kku mutti ukkandhu 3 rapid-fire kashtamaana kelvikku badhil sollu.
+Let {n} pick a contact name to temporarily rename themselves in your phone.|Un phone-la {n} avangalukku oru pudhu contact name maathikka vidu.
+Give {n} a 20-second intense movie-villain confrontation scene right up close.|Pakkathula ninnu {n} kooda 20 second intense villain confrontation scene nadi.
+Let {n} choose one song that you must sing loudly for 20 seconds with zero shyness.|{n} select panra paatta vetkam illaama 20 second saththama paadu.`)
+},
+extreme: {
+truth: L(`Have you ever had a one-night stand? How did it happen?|Oru raathiri mattum one-night stand anubavam irukka? Eppadi nadandhuchu?
+What is your absolute wildest sexual fantasy?|Unnoda romba wild-aana sexual fantasy enna?
+Have you ever thought about or had a threesome?|Threesome pathi eppovaavadhu yosichirukkiya illa nadandhirukka?
+Have you ever had sex in a public or risky place?|Public illa risk-aana idathula eppovaavadhu sex pannirukkiya?
+What is the most adventurous place you have ever hooked up?|Nee hook up panna romba adventurous-aana idam edhu?
+Do you enjoy dirty talk during intimate moments?|Nerukkamaana nerathula dirty talk unakku pudikkumaa?
+Have you ever filmed yourself or taken intimate videos?|Intimate videos illa private clip eppovaavadhu edutthirukkiya?
+Have you ever used adult toys or been curious to try them?|Adult toys use pannirukkiya illa try panna aasai irukka?
+What is your absolute favourite position?|Unakku romba pudicha favourite position edhu?
+Do you prefer being dominant or submissive in bed?|Bed-la dominant-aa irukka pudikkumaa illa submissive-aa irukka pudikkumaa?
+Have you ever been intimate with someone much older or younger than you?|Unna vida romba vayasu adhigam illa kammi aal kooda intimate-aa irundhirukkiya?
+What is the longest dry spell you have gone without intimacy?|Nerukkam illaama nee irundha romba neenda kaalam evlo?
+Have you ever been walked in on or nearly caught in the act?|Nerukkamaana nerathula yaaraavadhu vandhu kittathatta maattirukkiya?
+What is your opinion on bedroom role-playing? Which role tempts you?|Role-play pathi un karuthu enna? Endha role unna romba eerkkum?
+Have you ever hooked up in a pool, shower, or hot tub?|Pool, shower illa hot tub-la eppovaavadhu intimate-aa irundhirukkiya?
+Have you ever been tied up or handcuffed, or wanted to try it?|Kai kattappattu vilaiyaadradhu try pannirukkiya illa aasai irukka?
+What is your favourite kind of foreplay that drives you wild?|Unna romba excite panra un favourite foreplay edhu?
+Have you ever given or received a proper lap dance?|Lap dance kuduthirukkiya illa vaangirukkiya?
+What is the dirtiest thought you have ever had about a total stranger?|Theriyaadha oruthara paathu un manasula vandha romba dirty yosanai enna?
+Do you prefer casual hookups or intense committed intimacy?|Casual hookups pudikkumaa illa intense committed intimacy pudikkumaa?
+What is the dirtiest text you have ever sent or received?|Nee anuppina illa unakku vandha romba dirty message edhu?
+What is the most sexually daring thing you have ever done?|Nee panna romba sexually daring-aana vishayam enna?
+What is your honest opinion on open relationships?|Open relationship pathi un unmaiyaana karuthu enna?
+What is the weirdest, most unexpected kink or fetish you have?|Unakku irukka romba weird-aana illa unexpected kink enna?
+Have you ever been caught pleasuring yourself?|Thaniya irukkum bodhu self-pleasure pannum bodhu maattirukkiya?
+What is the most unusual place you have ever gotten turned on?|Romba unusual-aana endha idathula unakku sudden-aa mood vandhirukku?
+Have you ever used food like chocolate or whipped cream during foreplay?|Foreplay-la chocolate illa cream maadhiri food use pannirukkiya?
+Have you ever hooked up in the backseat of a car?|Car backseat-la eppovaavadhu hook up pannirukkiya?
+What is the most rounds you have ever gone in a single night?|Ore raathirila nee pona adhigapatcha rounds evlo?
+Have you ever watched adult videos together with a partner?|Partner kooda serndhu adult video paathirukkiya?
+What type of lingerie or sleepwear instantly drives you crazy?|Endha maadhiri lingerie illa nightwear paathaa unakku udane mood aagum?
+Do you prefer loud and vocal or quiet and intense?|Saththamaa express panradhu pudikkumaa illa amaidhiyaa intense-aa irukkaradhu pudikkumaa?
+What is on your adult bucket list that you still have not ticked off?|Innum try pannaadha un adult bucket list aasai enna?
+Morning intimacy or late-night after-midnight intimacy?|Kaalai neram intimacy pudikkumaa illa nadu raathiri pudikkumaa?
+Would you rather only sext for a month or only phone-talk?|Oru maasam sexting mattum venuma illa bold phone calls mattum venuma?
+How do you feel about light spanking or hair-pulling?|Light spanking illa hair-pulling unakku pudikkumaa?
+Have you ever kissed someone before even knowing their full name?|Muzhu peru theriyaadhavangalukke muththam kuduthirukkiya?
+Have you ever hooked up with someone while tipsy and laughed about it later?|Konjam high-aa irukkum bodhu hook up pannittu appuram sirichirukkiya?
+What is the one spot on your body that makes you melt instantly when kissed?|Un udambula muththam kuduthaa udane unna uruga vaikkira oru spot edhu?
+On a scale of 1 to 10, how high is your drive right now—and why?|1-la irundhu 10-kulla ippo un drive evlo, yen?`),
+dareSolo: L(`Put an ice cube on your collarbone or neck and let it melt slowly while holding eye contact.|Kannodu kann paathutte un collarbone illa kazhuthula ice cube vechu uruga vidu.
+Pretend you work at a late-night seductive hotline and deliver a 20-second intro.|Late-night seductive hotline operator maadhiri 20 second pesi kaattu.
+Twerk or do your boldest 20-second dance to the sexiest song in your head.|Manasula oru sexy song nenachu 20 second bold dance aadu.
+Send a bold teasing emoji combo to your partner or crush right now.|Un partner illa crush-kku ippo oru bold teasing emoji combo anuppu.
+Demonstrate your boldest slow-motion bedroom eyes for 15 full seconds.|15 second un romba bold bedroom eyes look kaattu.
+Balance an ice cube on your lower lip or hand for 20 seconds without flinching.|20 second ice cube-a un udhadu oram illa kaila asaraama hold pannu.
+Recreate the boldest cinematic kiss-prep monologue in a velvet whisper.|Velvet whisper voice-la oru bold romantic cinema monologue pesu.
+Act out a 20-second seductive slow-motion striptease tease—taking off only a jacket, watch, or shoe.|Jacket, watch illa shoe mattum kazhatti 20 second seductive tease walk pannu.
+Confess your top three turn-ons out loud with zero blushing.|Vetkappadaama un top 3 turn-ons-a saththama sollu.
+Mime your boldest romantic movie climax scene solo for 20 seconds.|Thaniya 20 second oru bold romantic cinema climax scene mime pannu.`),
+darePair: L(`Blindfold {n} and guide their hand gently across your face and shoulders for 15 seconds.|{n} kanna katti 15 second un mugam, thol-la medhuvaa thoda vidu.
+Give {n} a slow, passionate 15-second neck and shoulder massage from behind.|Pinnadi irundhu {n}-kku 15 second slow-aa intense neck & shoulder massage kudu.
+Pass a candy, grape, or chocolate to {n} using only your lips.|Udhadai mattum use panni oru candy illa chocolate-a {n}-kku pass pannu.
+Kiss {n} somewhere on their face, neck, or hand where you have never kissed them before.|Idhuvaraikkum muththam kudukkaadha oru idathula {n}-kku muththam kudu.
+Give {n} a bold 15-second lap dance while keeping intense eye contact.|Kannodu kann paathutte {n}-kku 15 second bold lap dance kudu.
+Trace an ice cube gently along {n}'s wrist or neck for 10 seconds, then kiss it warm.|10 second {n} manikkattu illa kazhuthula ice cube thadavi, appuram muththam kuduthu soodaakku.
+Lick chocolate sauce, cream, or honey off {n}'s finger slowly.|{n} viral-la irukka chocolate illa then-a medhuvaa nakki saapidu.
+Try to make {n} blush or lose focus in 20 seconds without touching them at all.|Thodaamaye 20 second-la {n}-a vetkapada illa mayanga vaikka try pannu.
+Kiss {n} passionately like the climax of a romantic movie for 5 full seconds.|Romantic padam climax maadhiri {n}-kku 5 second passionate muththam kudu.
+Eat a piece of fruit or chocolate held between {n}'s fingers while staring at their lips.|{n} viral-la pidichirukka chocolate illa pazhatha avanga udhada paathutte saapidu.
+Pull {n} close by their waist and whisper your boldest fantasy into their ear.|{n} iduppa pidichu pakkathula izhuthu kaadhula un bold fantasy-a kisukisu.
+Let {n} sit on your lap facing you while you kiss their cheek, jawline, and forehead.|{n} un madila unna paathu ukkara, avanga kannam, thaadai, netthila muththam kudu.
+Hold {n}'s chin gently, tilt their face up, and pause one inch from their lips for 10 seconds.|{n} thaadaiya medhuvaa pidichu udhadukku 1 inch pakkathula 10 second nillu.
+Give {n} a slow kiss starting from their hand up to their shoulder.|{n} kaiyila irundhu medhuvaa thol varaikkum muththam kuduthutte vaa.
+Let {n} blindfold you and kiss you anywhere on your face or neck they choose.|{n} un kanna katti un mugam illa kazhuthula avanga ishtappatta idathula muththam kudukka vidu.
+Roleplay a steamy 20-second 'strangers meeting at a midnight hotel' scene with {n}.|Nadu raathiri hotel-la sandhikkira strangers maadhiri {n} kooda 20 second scene nadi.
+Sit on {n}'s lap facing them, wrap your arms around their neck, and hold eye contact for 20 seconds.|{n} madila avangala paathu ukkandhu, kazhutha suthi kai pottu 20 second kanna paaru.
+Take a playful candy bite off {n}'s collarbone or shoulder.|{n} thol illa collarbone mela vecha candy-a vaayaala eduththu saapidu.
+Let {n} run their fingers through your hair while you kiss their neck softly.|{n} un mudila viral oda, nee avanga kazhuthula medhuvaa muththam kudu.
+Share a slow 10-second nose-to-nose touch with {n} ending in a bold kiss.|{n} kooda 10 second mookku thottu ninnu oru bold muththathula mudi.
+Whisper exactly what you find sexiest about {n} right against their earlobe.|{n} kitta unna romba eerkkura sexiest vishayatha avanga kaadhu oramaa kisukisu.
+Hold {n} against the wall or chair gently in a dramatic movie pin and give them a slow kiss.|Cinema style-la {n}-a sevaru pakkam pakkathula pidichu oru slow muththam kudu.
+Let {n} guide your hands to their waist and dance as close as possible for 25 seconds.|{n} iduppula kai vechu 25 second romba pakkathula slow dance aadu.
+Plant three soft kisses on {n}: one on the hand, one on the cheek, and one wherever {n} points.|{n}-kku 3 soft muththam kudu: kaila onnu, kannathula onnu, {n} kaattura idathula onnu.
+Spell out a secret three-letter word with your lips softly against {n}'s neck or cheek.|{n} kazhuthu illa kannathula udhadala oru 3-ezhuthu vaarthai medhuvaa varai.`)
+}
+};
+
+// Merge WEB_PACK into PDF_PACK and Gossip pools so all 1,000+ curated prompts are live in every mode
+for (const k of ['soft', 'fun', 'hot', 'hard', 'extreme']) {
+  PDF_PACK[k].truth = PDF_PACK[k].truth.concat(WEB_PACK[k].truth);
+  PDF_PACK[k].dareSolo = PDF_PACK[k].dareSolo.concat(WEB_PACK[k].dareSolo);
+  PDF_PACK[k].darePair = PDF_PACK[k].darePair.concat(WEB_PACK[k].darePair);
+}
+GOSSIP_TRUTH.push(...L(`What is the strangest rumour you have ever heard about yourself?|Unna pathi nee ketta romba vinodhamaana rumor edhu?
+Do you currently have a secret fake or spam social media account?|Ippo unakku yaarukkum theriyaadha fake illa spam account irukka?
+Have you ever told a small lie about your best friend just to make yourself look better?|Unna nallavanaa kaattikka un best friend pathi chinna poi sollirukkiya?
+What group chat are you currently in that the rest of this group does not know about?|Indha group-kku theriyaama nee irukkira secret group chat edhu?
+What is the last thing you lied to this friend group about?|Indha friend group kitta nee kadaisiya sonna poi enna?
+Who in this room would you trust least with your unlocked phone?|Un phone-a unlock panni kudukka inga yaara romba kuraivaa nambuva?
+Who here would you trust MOST with your unlocked phone?|Un phone-a unlock panni kudukka inga yaara romba adhigamaa nambuva?
+What is the most embarrassing thing in your search history from this week?|Indha week un search history-la irukka romba embarrassing vishayam enna?
+Who was the very last person you looked up or stalked online?|Kadaisiya nee online-la thedi stalk panna aal yaaru?
+What is the pettiest reason you ever secretly disliked someone?|Oruthara ragasiyamaa pudikkaama ponadhukku romba chinna kaaranam enna?
+Have you ever pretended to like a friend's partner while secretly hating them?|Friend-oda partner-a ulla pudikkaamaye pudicha maadhiri nadichirukkiya?
+Have you ever said something behind someone's back in this room that you regret?|Inga irukka oruthara pathi pinnadi pesittu appuram varuthappattirukkiya?
+Who here is the biggest secret stalker on Instagram?|Inga yaaru Instagram-la romba periya ragasiya stalker?
+Who in this room takes the longest to reply because they are ignoring chats?|Inga yaaru message paathuttum venumnu romba late-aa reply pannuvaanga?
+Have you ever muted a friend's stories because they posted way too much?|Romba story poduraanga-nu oru friend-a mute panni vechirukkiya?
+What is the juiciest workplace or college tea you heard this month?|Indha maasam college illa office-la nee ketta romba juicy gossip enna?
+Who in this circle would accidentally leak a surprise party first?|Surprise party plan panna inga yaaru mudhalla thappaa olaruvaanga?
+Have you ever pretended your phone died just to leave a boring group hangout?|Bore adicha outing-la irundhu thappikka battery dead-nu poi sollirukkiya?
+What is a secret crush someone told you about that you still remember?|Yaaraavadhu unkitta sonna secret crush kadhai innum unakku nyaabagam irukka?
+Who in this room definitely has the wildest hidden photo album?|Inga yaar phone-la confirm-aa romba wild hidden photo folder irukkum?
+Have you ever checked someone's last-seen or online status ten times in an hour?|Ore mani nerathula 10 dhadava orutharoda last-seen check pannirukkiya?
+Who here is most likely to text their ex at 2 AM?|Raathiri 2 manikku ex-kku text panna inga yaarukku vaaippu adhigam?
+What is the most dramatic rumour from your school or college days that was actually true?|School illa college-la vandha endha periya rumor kadaisila unmaiyaachu?
+Have you ever read a friend's messages over their shoulder without them knowing?|Friend-kku theriyama avanga thol mela paathu chat padichirukkiya?
+Who in this room is secretly the biggest drama magnet?|Inga yaaru ragasiyamaa ellaa drama-vukkum naduvula iruppaanga?`));
+GOSSIP_PAIR_TRUTH.push(...L(`What was your brutally honest first impression of {n}?|{n}-a mudhalla paatha bodhu un unmaiyaana first impression enna?
+What habit of {n}'s have you quietly picked up without realizing?|{n}-oda endha pazhakkam unakke theriyama unakkum vandhiruchu?
+What do you actually think of {n}'s taste in music or movies?|{n}-oda music illa movie taste pathi un unmaiyaana karuthu enna?
+Have you ever Googled or deep-stalked {n}'s old social media posts?|{n}-oda pazhaya social media posts-a aazhamaa stalk pannirukkiya?
+What is one thing {n} does that everyone notices but nobody tells them?|Ellaarum gavanichum yaarum {n} kitta sollaadha oru vishayam enna?
+What is a secret compliment about {n} that you have told other people?|Mathavanga kitta nee {n}-a pathi sonna ragasiya paaraattu enna?
+What argument with {n} do you still secretly believe you won?|{n} kooda potta endha sandaila nee thaan jeyicha-nu innum nambura?
+What is something {n} pretends to like just to fit in?|Mathavangalukkaaga {n} pudicha maadhiri nadikkira vishayam enna?
+What nickname do you call {n} in your head when they annoy you?|{n} kaduppu aakkum bodhu un manasukkulla avangala enna per solli koopiduva?
+What did you almost text {n} recently and then delete?|Recent-aa {n}-kku type panni anuppaama delete panna message enna?
+Who in this circle do you think {n} texts the most secretly?|Indha circle-la {n} yaar kooda ragasiyamaa romba chat pannuvaanga-nu nenaikkira?
+If {n} suddenly became famous overnight, what old embarrassing story would leak?|{n} thideernu famous aayitta, avangaloda endha pazhaya comedy kadhai veliya varum?
+What is one lie you told {n} early on that you never corrected?|Aarambathula {n} kitta sollitu innum thiruthaadha oru chinna poi enna?
+What do you think {n} spends way too much money on secretly?|{n} ragasiyamaa edhukku romba adhigamaa kaasu selavu pannuraanga-nu nenaikkira?
+Who do you think {n} would call first in a 2 AM emergency?|Raathiri 2 mani emergency-na {n} mudhalla yaarukku call pannuvaanga?`));
+
+PDF_PACK.truth = {
+  truth: [].concat(PDF_PACK.soft.truth, PDF_PACK.fun.truth, PDF_PACK.hot.truth, PDF_PACK.hard.truth, PDF_PACK.extreme.truth),
+  dareSolo: [],
+  darePair: []
+};
+
+// Also merge PDF prompts into todBank as deep fallback
+if (window.todBank) {
+  for (const k of ['soft', 'fun', 'hot', 'hard', 'extreme']) {
+    if (window.todBank[k]) {
+      window.todBank[k].truth = PDF_PACK[k].truth.concat(window.todBank[k].truth);
+      window.todBank[k].dare = PDF_PACK[k].dareSolo.concat(window.todBank[k].dare);
+    }
+  }
+  if (window.todBank.truth) {
+    window.todBank.truth.truth = PDF_PACK.truth.truth.concat(window.todBank.truth.truth);
+  }
+}
+
 // Dedicated solo (do-it-alone) dares for Fun, Soft, Hot, and Hard
 const SOLO_DARES = {
 fun: L(`Do 10 squats while shouting your favourite movie title on every rep.|Ovvoru squat-kkum unakku pudicha padam peru sollitte 10 squats podu.
@@ -7600,7 +8390,7 @@ Read your last sent emoji out loud and turn it into a 15-second dramatic romance
 };
 
 // Solo players never get prompts that involve other people
-const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|player|partner|with \{n\}|\{n\}/i;
+const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|who here|everyone|player|partner|with \{n\}|\{n\}/i;
 const inner = drawTodPrompt;
 
 function pickUnseen(store, key, list) {
@@ -7650,6 +8440,15 @@ function showTodPrompt(en, ta, catLabel, partnerName = '') {
 function drawSoloDare(me, mySeen, cat) {
   const packTitle = getCategoryTitle(cat);
   todState.currentCategoryLabel = packTitle;
+
+  // Prioritize PDF solo dares for the selected category (solo-safe when player is Solo)
+  const pdfList = (PDF_PACK[cat] && PDF_PACK[cat].dareSolo) || [];
+  const pdfPool = me.group ? pdfList : pdfList.filter(q => !OTHERS.test(q[0]));
+  if (pdfPool.length && Math.random() < 0.72) {
+    const q = pickUnseen((mySeen.pdfDareSolo ||= {}), cat + (me.group ? 'g' : 's'), pdfPool);
+    if (q) return showTodPrompt(q[0], q[1], packTitle, '');
+  }
+
   const customSolo = SOLO_DARES[cat];
   if (customSolo && Math.random() < 0.72) {
     const q = pickUnseen((mySeen.soloDare ||= {}), cat, customSolo);
@@ -7691,9 +8490,16 @@ drawTodPrompt = function () {
     return;
   }
 
-  // Truth mode: prioritize gossip questions (balanced solo/general vs partner gossip; Extreme leans interactive)
+  // Truth mode: blend category-matched PDF Truths with Gossip & partner truths
   if (mode === 'truth') {
+    const pdfTruths = (PDF_PACK[id] && PDF_PACK[id].truth) || [];
+
     if (!me.group) {
+      const soloPdf = pdfTruths.filter(q => !OTHERS.test(q[0]));
+      if (soloPdf.length && Math.random() < 0.60) {
+        const q = pickUnseen((mySeen.pdfTruthSolo ||= {}), id, soloPdf);
+        if (q) return showTodPrompt(q[0], q[1], catTitle, '');
+      }
       const soloGossip = GOSSIP_TRUTH.filter(q => !OTHERS.test(q[0]));
       if (Math.random() < 0.8) {
         const q = pickUnseen(mySeen, 'gossipSolo', soloGossip);
@@ -7712,7 +8518,7 @@ drawTodPrompt = function () {
     const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
     if (opposite.length) mates = opposite;
 
-    const pairChance = id === 'extreme' ? 0.8 : id === 'hard' ? 0.45 : 0.35;
+    const pairChance = id === 'extreme' ? 0.55 : id === 'hard' ? 0.35 : 0.28;
     if (mates.length && Math.random() < pairChance) {
       const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
       const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
@@ -7722,6 +8528,11 @@ drawTodPrompt = function () {
       const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
       const q = pickUnseen(store, (useLate ? 'ext:' : 'gos:') + m.id, list);
       if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
+    }
+
+    if (pdfTruths.length && Math.random() < 0.72) {
+      const q = pickUnseen((mySeen.pdfTruth ||= {}), id, pdfTruths);
+      if (q) return showTodPrompt(q[0], q[1], catTitle, '');
     }
 
     if (Math.random() < 0.82) {
@@ -7745,18 +8556,28 @@ drawTodPrompt = function () {
   const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
   if (opposite.length) mates = opposite;
 
-  // Extreme is the interactive exception (~100% interactive with another player).
+  // Extreme is the interactive exception (~95% interactive adult chemistry & kissing dares; Christmas is in Fun).
   // Fun/Soft/Hot/Hard mix alone (solo) dares and interactive dares cleanly!
   const isExt = id === 'extreme';
   const isHard = id === 'hard';
   const isHot = id === 'hot';
-  const interactiveProb = isExt ? 1.0 : isHard ? 0.50 : isHot ? 0.42 : 0.35;
+  const interactiveProb = isExt ? 0.95 : isHard ? 0.50 : isHot ? 0.48 : 0.35;
 
   if (!mates.length || Math.random() >= interactiveProb) {
     return drawSoloDare(me, mySeen, id);
   }
 
   const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
+  const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
+  const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
+
+  // Give category-matched PDF interactive dares strong priority when available
+  const pdfPairs = (PDF_PACK[id] && PDF_PACK[id].darePair) || [];
+  if (pdfPairs.length && Math.random() < 0.65) {
+    const q = pickUnseen((mySeen.pdfDarePair ||= {}), id + ':' + m.id, pdfPairs);
+    if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
+  }
+
   const lightPair = (window.todPair && window.todPair.light && window.todPair.light.dare) || [];
   const boldPair = (window.todPair && window.todPair.bold && window.todPair.bold.dare) || [];
   const list = isExt
@@ -7775,14 +8596,15 @@ drawTodPrompt = function () {
   }
   if (!q) return drawSoloDare(me, mySeen, id);
 
-  const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
-  const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
   showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
 };
 window.todLate = LATE;
 window.todHardPair = HARD_PAIR;
 window.todGossipTruth = GOSSIP_TRUTH;
 window.todSoloDares = SOLO_DARES;
+window.todPdfPack = PDF_PACK;
+window.todCuratedPack = PDF_PACK;
+window.todWebPack = WEB_PACK;
 
 const label = g => g === 'm' ? '♂ Male' : g === 'f' ? '♀ Female' : '♂ / ♀';
 const next = g => g === 'm' ? 'f' : 'm';
