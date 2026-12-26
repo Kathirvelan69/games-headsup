@@ -6895,9 +6895,7 @@ const L = s => s.split(';').map(x => x.split('|'));
 TOD_PACKS.splice(0, TOD_PACKS.length, ...[
 ['fun','Fun','Ice breaker','#f59e0b','Break the ice and kick off the night'],
 ['soft','Soft','Warm up','#10b981','Light challenges to warm things up'],
-['hot','Hot','18+','#ff2438','Bold dares and zero-shame fun'],
-['hard','Hard','18+','#be123c','Tension, desire and intensity'],
-['extreme','Extreme','18+','#4c0519','No taboos on fantasies and chemistry'],
+['hard','Hard','18+ · Hot & Extreme','#be123c','All Hot, Hard & Extreme truths, kisses, fantasies & bold dares'],
 ['spin','Let it Spin','Random','#9333ea','Spins a player name & gives a Truth or Dare directly'],
 ['mine','My Dares','Yours','#059669','Your own saved truths and dares'],
 ['truth','Truth Only','No dares','#0095ff','Chill, unhinged, never have I ever and more']
@@ -6937,7 +6935,7 @@ const packId = () => TOD_PACKS[todState.packIndex].id;
 drawTodPrompt = function () {
   const player = todState.players[todState.activePlayerIdx], mode = todState.cardMode;
   let cat = packId();
-  if (cat === 'spin') cat = Object.keys(TOPICS)[Math.floor(Math.random() * 5)];
+  if (cat === 'spin') cat = ['fun', 'soft', 'hard'][Math.floor(Math.random() * 3)];
   const list = cat === 'mine' ? mine[mode].map(x => [x, x]) : bank[cat][mode];
   const seen = (((todState.seenPrompts[player.id] ||= {})[cat] ||= {})[mode] ||= new Set());
   let free = list.map((x, i) => i).filter(i => !seen.has(i));
@@ -6945,7 +6943,7 @@ drawTodPrompt = function () {
   const i = free[Math.floor(Math.random() * free.length)];
   seen.add(i);
   let [en, ta, type] = list[i];
-  todPrompt = [en, ta, type || TOD_PACKS.find(p => p.id === cat).title];
+  todPrompt = [en, ta, type || (TOD_PACKS.find(p => p.id === cat)?.title || 'Hard')];
   todState.showTanglish = false;
   updateTodCardPromptPreview();
   startTodCooldown();
@@ -6993,7 +6991,7 @@ openTodCardPreview = function (mode) {
 let ok18 = false;
 const basePlay = openTodChoicePreview;
 openTodChoicePreview = function () {
-  if (['hot','extreme'].includes(packId()) && !ok18) { ok18 = true; return showToast('18+ and everyone comfortable? Tap play again'); }
+  // 18+ Hot & Extreme confirmation is handled cleanly in Hard/Spin check below
   $('screen-tod-choice').classList.toggle('only-truth', packId() === 'truth');
   basePlay();
 };
@@ -7018,7 +7016,7 @@ window.todBank = bank;
 <script>
 /* 20+ Hard, distinct Extreme, new player lobby */
 (() => {
-TOD_PACKS.forEach(p => { if (p.id === 'hard') p.tag = '20+'; if (p.id === 'extreme') p.tag = 'Think before you play'; });
+TOD_PACKS.forEach(p => { if (p.id === 'hard') p.tag = '18+ · Hot & Extreme'; });
 const L = s => s.split(';').map(x => x.split('|'));
 const build = (frames, items, settings) => frames.flatMap(f => items.flatMap(t => settings.map(s =>
   [`${s[0]}, ${f[0].replace('#', t[0])}`, `${s[1]}, ${f[1].replace('#', t[1])}`])));
@@ -7042,7 +7040,7 @@ L(`Eyes closed first|Mudhalla kanna moodi;Own the floor|Medai unnodadhu;No giggl
 const play = openTodChoicePreview; let ok20 = false;
 openTodChoicePreview = function () {
   const id = TOD_PACKS[todState.packIndex].id;
-  if ((id === 'hard' || id === 'spin') && !ok20) { ok20 = true; return showToast('This includes 20+ content. Tap play again to confirm'); }
+  if ((id === 'hard' || id === 'spin') && !ok20) { ok20 = true; return showToast('Includes 18+ Hot & Extreme content. Tap Start again to confirm'); }
   try { localStorage.setItem('todCrew', JSON.stringify(todState.players)); } catch (e) {}
   play();
 };
@@ -7345,6 +7343,8 @@ Let the group ask one bold question and answer it honestly.|Group oru bold kelvi
 Read an invented love letter full of passion.|Passion niraindha oru karpanai love letter padi.
 Perform a slow dramatic dance to a song the group picks.|Group select pannra paattukku slow-a dramatic dance aadu.
 Describe your ideal seduction like a recipe.|Unakku pudicha mayakkum muraiya samayal kurippu maadhiri sollu.`) } };
+Q.hard.truth = Q.hard.truth.concat(Q.extreme.truth);
+Q.hard.dare = Q.hard.dare.concat(Q.extreme.dare);
 const rest = drawTodPrompt;
 drawTodPrompt = function () {
   const id = TOD_PACKS[todState.packIndex].id, mode = todState.cardMode;
@@ -8571,15 +8571,113 @@ Which travel disaster or funny trip story about {n} do you still laugh about?|{n
 What do you think {n} secretly wishes for on their birthday every single year?|Ovvoru birthday-kkum {n} ragasiyamaa enna wish pannuvaanga-nu nenaikkira?
 If {n} had to play a secret villain in a movie, how good would they be at hiding it?|Padathula secret villain-aa nadicha {n} adha evlo nalla maraippaanga-nu nenaikkira?`));
 
+// Brand-new Hot + Extreme Fusion prompts created specifically for the unified Hard category
+const HARD_FUSION_PACK = {
+truth: L(`What flirty compliment instantly crosses the line into turning you on completely?|Endha flirty paaraattu kettaa unakku udane full turn-on aagidum?
+Have you ever turned a harmless late-night flirt into an unforgettable 18+ night?|Saadharana late-night flirting-a marakka mudiyaadha 18+ raathiriyaa maaththirukkiya?
+What is the hottest crush moment you ever had that spiraled into a wild fantasy later?|Unakku vandha endha hot crush moment apparam wild fantasy-aa maarichu?
+If a romantic date went way past your usual limits tonight, how far would you actually go?|Innaikku romantic date un limit-a thaandi pona, nee unmaiyaave evlo dhooram povaa?
+What is the boldest pickup line you ever fell for—and what happened right after?|Nee vizhundha romba bold pickup line edhu, adhukku apparam enna nadandhuchu?
+Have you ever kissed someone softly at first just to test if they wanted something wilder?|Avangalukku innum wild-aa venumaa-nu test panna mudhalla soft-aa muththam kuduthirukkiya?
+What teasing habit of a crush or partner drives you from blushing straight to losing control?|Un crush illa partner panra endha seendal unna vetkathula irundhu control izhakka vaikkum?
+Have you ever sent a flirty selfie that escalated into full late-night sexting?|Cute flirty selfie anuppi adhu full late-night sexting-aa maarirukka?
+What is the sexiest secret date idea you have that combines romance and total madness?|Romance-um full madness-um kalandha un romba sexy secret date idea enna?
+Which movie couple has the exact mix of flirty tension and extreme passion you crave?|Unakku venum-nu nenaikkira flirty tension + extreme passion irukka cinema jodi yaaru?
+Have you ever had a crush on someone purely because of the intense bedroom energy they gave off?|Verum intense chemistry vibes-naala mattume yaar melaiyaavadhu crush vandhirukka?
+What is one playful romantic dare that secretly turned you on way more than you expected?|Vilaiyaattaa panna endha romantic dare unna ethirpaathadha vida romba turn-on pannichu?
+Do you prefer teasing someone slowly all evening until midnight, or skipping straight to the fireworks?|Saayangalam full-aa slow tease pannittu nadu raathiri aarambikka pudikkumaa illa direct-aa fireworks pudikkumaa?
+What is the most shameless thing you ever whispered to someone at a party or date?|Party illa date-la nee yaar kaadhulayavadhu kisukisutha romba shameless line enna?
+Have you ever imagined breaking every single rule on a weekend getaway with a secret crush?|Secret crush kooda weekend trip poi ellaa rules-aiyum break panra maadhiri karpanai pannirukkiya?
+What kind of kiss starts cute and sweet for you, then turns completely breathless?|Cute-aa sweet-aa aarambichu appuram moochu mutta vaikkira muththam unakku eppadi irukkanum?
+What is the riskiest flirty move you ever made in public where people could almost see?|Mathavanga paakkara alavukku public-la nee panna romba risky flirty move enna?
+What scent, outfit, or whisper combo is your instant weakness on a wild date night?|Wild date night-la unna udane gaali panra scent + dress + whisper combo edhu?
+Have you ever regretted NOT crossing the line with someone when the chemistry was electric?|Chemistry bayangaramaa irundhum line cross pannaama vittutome-nu varuthappattirukkiya?
+What is your ultimate guilty fantasy that starts like a rom-com and ends strictly 18+?|Rom-com maadhiri start aagi 18+ climax-la mudiyura un ultimate fantasy enna?`),
+truthPair: L(`Look straight at {n}: if a flirty date with them turned into a no-limits night, what happens first?|{n}-a neradiyaa paathu sollu: avanga kooda flirty date limit illaadha raathiriyaa maarina mudhalla enna nadakkum?
+Tell {n} what starts as a cute crush thing about them and ends up being seriously hot.|{n} kitta cute-aa aarambichu romba hot-aa maarura vishayam enna-nu avangakitta sollu.
+Ask {n} where they love being teased most before a kiss, and confess your spot back.|Muththathukku munnaadi enga tease pannaa pudikkum-nu {n} kitta kettu, un spot-aiyum sollu.
+Tell {n} honestly: if you kissed them right now, would it stay sweet or turn intense fast?|Unmaiyaa {n} kitta sollu: ippo muththam kuduthaa adhu sweet-aa nikkumaa illa udane intense aagumaa?
+Confess to {n} one daring 18+ scenario you have pictured when they get super close to you.|{n} romba pakkathula varum bodhu un manasula odura oru bold 18+ scenario-va confess pannu.
+Between you and {n}, who would break first during a slow teasing game with no touching?|Thodaama slow-aa tease panra vilaiyaattula unakkum {n}-kkum yaaru mudhalla control izhappaanga?
+Tell {n} the exact flirty line they could whisper in your ear to make you forget everyone else here.|Inga irukkaravangala ellaam marakka vaikka {n} un kaadhula enna flirty line kisukisukkanum?
+Rate the chemistry between you and {n} from 1 to 10—and explain what would push it to 11.|Unakkum {n}-kkum irukka chemistry-kku 10-kku mark pottu, adha 11 aakka enna venum-nu sollu.
+Tell {n} which part of them you want to kiss first: lips, neck, jawline, or collarbone.|{n} udambula mudhalla enga muththam kudukka aasai: udhadu, kazhuthu, thaadai, illa collarbone?
+If you and {n} had to invent one wild couple dare for tonight only, what would you pitch?|Innaikku raathiri mattum neeyum {n}-um oru wild couple dare podanum-na enna solluva?
+Confess to {n}: have you ever checked them out and immediately tried to hide your smile?|Unmaiyaa {n} kitta sollu: avangala rasichu paathuttu udane sirippa maraichirukkiya?
+Ask {n} whether they like slow romantic build-up or sudden wild passion, and share your side.|Slow romantic build-up pudikkumaa illa sudden wild passion pudikkumaa-nu {n} kitta kettu unnodadhaiyum sollu.
+Tell {n} one bold thing you would whisper to them if the lights went off for 60 seconds.|60 second light off aana, {n} kaadhula nee kisukisukka pora oru bold vishayam enna?
+Tell {n} the hottest compliment you have held back because this room has too many ears.|Inga pala per irukkaanga-nu {n} kitta sollaama maraichu vecha romba hot compliment enna?
+If {n} dared you to spend an entire night obeying their romantic rules, would you accept?|Oru muzhu raathiri {n} sollura romantic rules-a follow panna dare kuduthaa othukkuviya?
+Tell {n} what outfit on them would make it impossible for you to keep your hands to yourself.|{n} endha outfit potta un kaiya control panna mudiyaama pogum-nu sollu.
+Confess to {n}: what single look or gesture from them instantly switches your mood from chill to wild?|{n}-oda endha oru paarvai illa saigai un mood-a chill-la irundhu wild-aa maaththum?
+If you and {n} snuck away from a party for ten secret minutes, how would you spend them?|Party-la irundhu 10 nimisham neeyum {n}-um ragasiyamaa velila pona, enna pannuveenga?
+Ask {n} to name the boldest thing they would let you do to them in a truth-or-dare round.|Indha game-la unna enna bold vishayam panna viduvaanga-nu {n} kitta neradiyaa kelu.
+Tell {n} honestly: what is one fantasy you would actually trust them to try with you?|Unmaiyaa {n} kitta sollu: avanga kooda nambi try panna virumbura oru fantasy enna?`),
+dareSolo: L(`Start with your sweetest flirty wink, then drop into a 15-second breathless midnight confession.|Sweet-aa oru kannadichittu, appadiye 15 second breathless midnight confession pesi kaattu.
+Trace your own collarbone and neck slowly while whispering your boldest romantic wish.|Un kazhuthu, collarbone-a medhuvaa thadavitte un romba bold romantic aasaiya kisukisu.
+Do a 20-second slow sensual dance that starts playful and ends with your wildest pose.|Playful-aa start panni wild pose-la mudiyura maadhiri 20 second slow sensual dance aadu.
+Send a cheeky 'I dare you to guess what I am wearing' or fiery emoji text to your crush or partner.|Un crush illa partner-kku oru fiery teasing text illa emoji combo ippo anuppu.
+Hold intense bedroom eye contact with the camera or room for 15 seconds and bite your lip slowly.|15 second intense bedroom eye contact vechu medhuvaa un udhada kadichu kaattu.
+Act out sliding into a crush's DMs at midnight and escalating it in 20 dramatic seconds.|Nadu raathiri crush DM-la flirt panni bold-aa escalate panra scene-a 20 second nadi.
+Take a sip of water slowly while holding your most seductive gaze, then deliver a spicy one-liner.|Mayakkara paarvai paathutte medhuvaa thanni kudichittu oru spicy one-liner sollu.
+Rub an ice cube along your wrist and neck while describing your ultimate passionate kiss.|Manikkattu, kazhuthula ice cube thadavitte un ultimate passionate muththatha vivari.
+Deliver a 20-second whispered voice-note audition for an 18+ romantic thriller trailer.|18+ romantic thriller trailer-kku 20 second kisukisu voice-note audition kudu.
+Slowly remove one accessory—watch, jacket, ring, or scarf—like it is a dramatic movie tease scene.|Watch, jacket, ring illa scarf-a dramatic cinema tease scene maadhiri medhuvaa kazhattu.
+Rate your own flirting skills and kissing confidence out of ten in your deepest sultry voice.|Mayakkara kural-la un flirting skill-kkum kissing confidence-kkum patthukku mark sollu.
+Show the room your exact 'come closer right now' hand gesture and stare for 10 full seconds.|10 second 'ippove pakkathula vaa'-nu koopidura un signature gesture-um paarvaiyum kaattu.
+Invent a bold three-sentence steamy romance plot starring yourself and narrate it without laughing.|Sirikkaama unna hero/heroine-aa vechu moonu vari steamy romance kadhai sollu.
+Press your palms together, close your eyes, and whisper three things that instantly drive you wild.|Kanna moodi unna udane wild aakkura moonu vishayatha medhuvaa kisukisu.
+Do a 15-second confident mirror-style tease pose, finishing with a slow flying kiss.|15 second bold tease pose pottu kadaisila oru slow flying kiss kudu.`),
+darePair: L(`Start with a 10-second flirty stare at {n}, pull them in by the waist, and kiss their jawline slowly.|10 second {n}-a flirty-aa paathu, iduppa pidichu izhuthu avanga thaadai oramaa slow muththam kudu.
+Whisper a cheeky pickup line right against {n}'s ear, then plant a soft kiss right below their earlobe.|{n} kaadhula oru cheeky pickup line kisukisuthu, kaadhu madal-kku keela soft muththam kudu.
+Sit on {n}'s lap facing them, trace their lips lightly with your fingertip, and share a bold 5-second kiss.|{n} madila avangala paathu ukkandhu, viralala udhada thottu 5 second bold muththam kudu.
+Blindfold {n}, tease them with a whispered compliment, and kiss two surprise spots on their face or neck.|{n} kanna katti kaadhula compliment kisukisuthu mugam illa kazhuthula 2 surprise muththam kudu.
+Hold {n}'s hands interlocked behind their back and give them a slow, breathless kiss on the cheek and neck.|{n} kaiya pinnadi korthu pidichu avanga kannathulayum kazhuthulayum slow muththam kudu.
+Do a 20-second close hip-to-hip slow dance with {n}, ending with a dramatic dip and passionate kiss.|{n} kooda 20 second romba pakkathula slow dance aadi, dramatic dip panni passionate muththam kudu.
+Touch an ice cube to your lips for 3 seconds, then give {n} a slow neck-to-jawline kiss.|3 second ice cube-a un udhadula vechu appuram {n} kazhuthula irundhu thaadai varaikkum muththam kudu.
+Let {n} sit on your lap while you hold them tight and kiss their shoulder, neck, and cheek in order.|{n} un madila ukkara, irukkama pidichu avanga thol, kazhuthu, kannathula varisaiyaa muththam kudu.
+Hold {n}'s chin up gently, hover one inch from their lips for 8 tense seconds, then kiss them boldly.|{n} thaadaiya pidichu 8 second udhadukku 1 inch pakkathula ninnu, appuram bold muththam kudu.
+Give {n} a slow 15-second neck massage from behind while whispering what you love most about them.|Pinnadi irundhu {n}-kku 15 second slow neck massage pannitte avanga kitta pudichadha kisukisu.
+Pass a piece of chocolate or candy to {n} lip-to-lip without letting it drop.|Keezha vizhaama udhadoda udhadu {n}-kku oru chocolate illa candy pass pannu.
+Kiss {n}'s wrist slowly, trail soft kisses up to their shoulder, and finish with a tight hug.|{n} manikkattula aarambichu thol varaikkum soft muththam kuduthutte poi irukkama kattipudi.
+Let {n} guide your hands around their waist and pick whether they want a sweet cheek kiss or fiery lip kiss.|{n} iduppula kai vechu avangalukku sweet cheek kiss venuma illa fiery lip kiss venuma-nu kettu kudu.
+Give {n} a playful 15-second lap dance tease, stopping right in front of them for a bold kiss.|{n}-kku 15 second bold lap dance tease panni avanga munnaadi ninnu oru bold muththam kudu.
+Pin {n} playfully against the chair or wall with both hands beside them and hold a 5-second intense kiss.|Chair illa sevaru pakkam {n}-a playfully-aa pin panni 5 second intense muththam kudu.
+Kiss both corners of {n}'s mouth softly, wait for their reaction, then kiss them right in the center.|{n} udhadoda rendu orathulayum soft muththam kuduthu, appuram naduvula bold muththam kudu.
+Trace a heart on {n}'s neck or collarbone with your finger, then kiss right in the middle of it.|{n} kazhuthu illa collarbone-la viralala heart varainju adhu naduvula muththam kudu.
+Let {n} run their fingers through your hair and pull you in for a slow 5-second movie kiss.|{n} un mudila kai pottu pakkathula izhukka, 5 second slow cinema muththam share pannu.
+Put a drop of chocolate, honey, or sweet on {n}'s finger or wrist and lick it off while holding eye contact.|Kannodu kann paathutte {n} viral illa manikkattula irukka sweet illa chocolate-a medhuvaa nakki saapidu.
+Sit knee-to-knee with {n}, whisper a daring fantasy in their ear, and kiss their cheek before pulling back.|{n} kooda mutti-kku mutti ukkandhu kaadhula bold fantasy kisukisuthu kannathula muththam kudu.
+Give {n} a butterfly kiss against their cheek, slide down to their jawline, and plant a lingering kiss.|{n} kannathula butterfly kiss kuduthu, thaadai oramaa keela vandhu lingering muththam kudu.
+Let {n} blindfold you and guide your lips to the exact spot they want a 5-second passionate kiss.|{n} un kanna katti avanga enga 5 second passionate muththam venum-nu guide panna vidu.
+Hold {n} close from behind, sway slowly for 10 seconds, and gently nibble their earlobe.|Pinnadi irundhu {n}-a pakkathula pidichu 10 second aadi, avanga kaadhu madal-la leysaa kadi.
+Share three escalating kisses with {n}: first on the hand, second on the neck, third on the lips.|{n}-kku moonu muththam kudu: mudhal kaila, rendavadhu kazhuthula, moonavadhu udhadula.
+Keep your forehead pressed to {n}'s for 10 silent seconds, then end the tension with a passionate kiss.|10 second pesama {n} netthiyoda netthi thottu ninnu, passionate muththathula mudi.`)
+};
+
+// Consolidate ALL Hot, Hard, Extreme & Fusion prompts into the unified Hard category (zero prompts lost!)
+PDF_PACK.hard.truth = HARD_FUSION_PACK.truth.concat(PDF_PACK.hard.truth, PDF_PACK.hot.truth, PDF_PACK.extreme.truth);
+PDF_PACK.hard.truthPair = HARD_FUSION_PACK.truthPair.concat(PDF_PACK.hard.truthPair, PDF_PACK.hot.truthPair, PDF_PACK.extreme.truthPair);
+PDF_PACK.hard.dareSolo = HARD_FUSION_PACK.dareSolo.concat(PDF_PACK.hard.dareSolo, PDF_PACK.hot.dareSolo, PDF_PACK.extreme.dareSolo);
+PDF_PACK.hard.darePair = HARD_FUSION_PACK.darePair.concat(PDF_PACK.hard.darePair, PDF_PACK.hot.darePair, PDF_PACK.extreme.darePair);
+
 PDF_PACK.truth = {
-  truth: [].concat(PDF_PACK.soft.truth, PDF_PACK.fun.truth, PDF_PACK.hot.truth, PDF_PACK.hard.truth, PDF_PACK.extreme.truth),
+  truth: [].concat(PDF_PACK.soft.truth, PDF_PACK.fun.truth, PDF_PACK.hard.truth),
   dareSolo: [],
   darePair: []
 };
 
-// Also merge PDF prompts into todBank as deep fallback
+// Also merge Hot + Extreme + Hard prompts into todBank.hard as deep fallback
 if (window.todBank) {
-  for (const k of ['soft', 'fun', 'hot', 'hard', 'extreme']) {
+  if (window.todBank.hard) {
+    const hotT = (window.todBank.hot && window.todBank.hot.truth) || [];
+    const extT = (window.todBank.extreme && window.todBank.extreme.truth) || [];
+    const hotD = (window.todBank.hot && window.todBank.hot.dare) || [];
+    const extD = (window.todBank.extreme && window.todBank.extreme.dare) || [];
+    window.todBank.hard.truth = window.todBank.hard.truth.concat(hotT, extT);
+    window.todBank.hard.dare = window.todBank.hard.dare.concat(hotD, extD);
+  }
+  for (const k of ['soft', 'fun', 'hard']) {
     if (window.todBank[k]) {
       window.todBank[k].truth = PDF_PACK[k].truth.concat(window.todBank[k].truth);
       window.todBank[k].dare = PDF_PACK[k].dareSolo.concat(window.todBank[k].dare);
@@ -8643,6 +8741,8 @@ Describe your exact idea of an unforgettable kiss in three vivid sentences witho
 Act out a dramatic jealous-lover phone call solo for 20 full seconds.|Poraamai kaadhalan/kaadhali phone call scene-a thaniya 20 second nadi.
 Read your last sent emoji out loud and turn it into a 15-second dramatic romance scene.|Nee kadaisiya anuppina emoji-a vechu 15 second dramatic romance scene nadi.`)
 };
+
+SOLO_DARES.hard = SOLO_DARES.hard.concat(SOLO_DARES.hot || []);
 
 // Solo players never get prompts that involve other people
 const OTHERS = /chosen player|someone here|the group|a friend|to the room|this room|who here|everyone|player|partner|with \{n\}|\{n\}/i;
@@ -8731,7 +8831,7 @@ function drawSoloDare(me, mySeen, cat) {
 drawTodPrompt = function () {
   const me = todState.players[todState.activePlayerIdx], mode = todState.cardMode;
   const rawId = TOD_PACKS[todState.packIndex].id;
-  const id = rawId === 'spin' ? ['fun', 'soft', 'hot', 'hard', 'extreme'][Math.floor(Math.random() * 5)] : rawId;
+  const id = rawId === 'spin' ? ['fun', 'soft', 'hard'][Math.floor(Math.random() * 3)] : rawId;
   const catTitle = getCategoryTitle(id);
   todState.currentCategoryLabel = catTitle;
   const mySeen = (todState.seenPrompts[me.id] ||= {});
@@ -8773,20 +8873,20 @@ drawTodPrompt = function () {
     const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
     if (opposite.length) mates = opposite;
 
-    const pairChance = id === 'extreme' ? 0.72 : id === 'hot' ? 0.62 : id === 'hard' ? 0.45 : 0.32;
+    const pairChance = id === 'hard' ? 0.65 : 0.32;
     if (mates.length && Math.random() < pairChance) {
       const m = mates[Math.floor(Math.random() * mates.length)], name = (m.name || '').trim() || 'your partner';
       const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
       const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
       const catTruthPairs = (PDF_PACK[id] && PDF_PACK[id].truthPair) || [];
-      if (catTruthPairs.length && Math.random() < 0.65) {
+      if (catTruthPairs.length && Math.random() < 0.68) {
         const q = pickUnseen((mySeen.catTruthPair ||= {}), id + ':' + m.id, catTruthPairs);
         if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
       }
-      const useLate = id === 'extreme' && Math.random() < 0.65;
+      const useLate = id === 'hard' && Math.random() < 0.60;
       const store = (mySeen.gossipPair ||= {});
       const list = useLate ? LATE.truth : GOSSIP_PAIR_TRUTH;
-      const q = pickUnseen(store, (useLate ? 'ext:' : 'gos:') + m.id, list);
+      const q = pickUnseen(store, (useLate ? 'hardext:' : 'gos:') + m.id, list);
       if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
     }
 
@@ -8816,12 +8916,10 @@ drawTodPrompt = function () {
   const opposite = mates.filter(p => me.gender && p.gender && p.gender !== me.gender);
   if (opposite.length) mates = opposite;
 
-  // Extreme is the interactive exception (~95% interactive adult chemistry & kissing dares; Christmas is in Fun).
-  // Fun/Soft/Hot/Hard mix alone (solo) dares and interactive dares cleanly!
-  const isExt = id === 'extreme';
+  // Unified Hard blends Hot, Hard & Extreme (strong interactive couple/kissing dares + bold solo dares).
+  // Fun & Soft balance solo dares with light interactive dares cleanly.
   const isHard = id === 'hard';
-  const isHot = id === 'hot';
-  const interactiveProb = isExt ? 0.95 : isHard ? 0.50 : isHot ? 0.48 : 0.35;
+  const interactiveProb = isHard ? 0.72 : 0.35;
 
   if (!mates.length || Math.random() >= interactiveProb) {
     return drawSoloDare(me, mySeen, id);
@@ -8831,26 +8929,22 @@ drawTodPrompt = function () {
   const role = me.gender === 'f' ? 'heroine' : me.gender === 'm' ? 'hero' : 'star';
   const fill = t => t.replaceAll('{n}', name).replaceAll('{role}', role);
 
-  // Give category-matched PDF interactive dares strong priority when available
+  // Give category-matched curated interactive dares strong priority (Hard has Fusion + Hot + Hard + Extreme!)
   const pdfPairs = (PDF_PACK[id] && PDF_PACK[id].darePair) || [];
-  if (pdfPairs.length && Math.random() < 0.65) {
+  if (pdfPairs.length && Math.random() < 0.70) {
     const q = pickUnseen((mySeen.pdfDarePair ||= {}), id + ':' + m.id, pdfPairs);
     if (q) return showTodPrompt(fill(q[0]), fill(q[1]), catTitle, name);
   }
 
   const lightPair = (window.todPair && window.todPair.light && window.todPair.light.dare) || [];
   const boldPair = (window.todPair && window.todPair.bold && window.todPair.bold.dare) || [];
-  const list = isExt
-    ? LATE.dare
-    : isHard
-      ? HARD_PAIR.dare
-      : isHot
-        ? boldPair.concat(FUN.dare)
-        : FUN.dare.concat(lightPair);
-  const tierKey = isExt ? 'ext' : isHard ? 'hard' : isHot ? 'hot' : 'fun';
+  const list = isHard
+    ? LATE.dare.concat(HARD_PAIR.dare, boldPair)
+    : FUN.dare.concat(lightPair);
+  const tierKey = isHard ? 'hardall' : 'fun';
   const store = (mySeen.late ||= {});
   let q = pickUnseen(store, tierKey + mode + m.id, list);
-  if (!q && isExt) {
+  if (!q && isHard) {
     store[tierKey + mode + m.id] = new Set();
     q = pickUnseen(store, tierKey + mode + m.id, list);
   }
@@ -8866,6 +8960,7 @@ window.todPdfPack = PDF_PACK;
 window.todCuratedPack = PDF_PACK;
 window.todWebPack = WEB_PACK;
 window.todImagePack = IMAGE_PACK;
+window.todHardFusionPack = HARD_FUSION_PACK;
 
 const label = g => g === 'm' ? '♂ Male' : g === 'f' ? '♀ Female' : '♂ / ♀';
 const next = g => g === 'm' ? 'f' : 'm';
