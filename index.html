@@ -758,12 +758,12 @@
     .game-mode-switch {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: center;
       padding: 4px;
       border-radius: 9999px;
-      width: min(100%, 296px);
-      background: rgba(255, 255, 255, 0.88);
+      width: min(100%, 354px);
+      background: rgba(255, 255, 255, 0.90);
       border: 1.5px solid rgba(148, 163, 184, 0.3);
       box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
@@ -781,7 +781,7 @@
       top: 4px;
       bottom: 4px;
       left: 4px;
-      width: calc(50% - 4px);
+      width: calc((100% - 8px) / 3);
       border-radius: 9999px;
       background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
       box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.48);
@@ -796,20 +796,33 @@
       box-shadow: 0 6px 18px -3px rgba(255, 36, 56, 0.48);
     }
 
+    .game-mode-switch[data-mode="bingo"] .game-mode-thumb {
+      transform: translateX(200%);
+      background: linear-gradient(135deg, #10b981 0%, #059669 52%, #0d9488 100%);
+      box-shadow: 0 6px 18px -3px rgba(16, 185, 129, 0.48);
+    }
+
     .game-mode-btn {
       position: relative;
       z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
+      gap: 4px;
+      padding: 7px 6px;
       border-radius: 9999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: -0.01em;
+      white-space: nowrap;
       transition: color 0.28s ease, transform 0.16s ease;
       cursor: pointer;
+    }
+    @media (min-width: 400px) {
+      .game-mode-btn {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
     }
     .game-mode-btn:active {
       transform: scale(0.95);
@@ -949,6 +962,297 @@
     }
     .tod-smart-enter {
       animation: todSmartEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================================
+       BINGO LOADER & 3-STEP MAC-STYLE FLOW GAME UI
+    ========================================================= */
+    #smart-switch-morph.is-bingo-loader .smart-morph-bg {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(254, 240, 138, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 84% 78%, rgba(45, 212, 191, 0.38) 0%, transparent 48%),
+        linear-gradient(155deg, #065f46 0%, #059669 44%, #0d9488 76%, #0284c7 100%);
+    }
+    #smart-switch-morph.is-bingo-loader .smart-morph-card {
+      transform: scale(1);
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.18);
+      animation: todLoaderCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bingo-pop-ball {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--sz, 44px);
+      height: var(--sz, 44px);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: calc(var(--sz, 44px) * 0.44);
+      color: #064e3b;
+      background: radial-gradient(circle at 30% 28%, #ffffff 0%, #fef9c3 55%, #fde047 100%);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 22px rgba(6, 78, 59, 0.32), inset 0 -3px 6px rgba(217, 119, 6, 0.25);
+      animation: emojiPopBurst var(--dur, 1.35s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    /* Mac-style Spring Flow Transitions between Bingo Steps */
+    @keyframes bingoFlowForward {
+      0%   { opacity: 0; transform: translate3d(38px, 0, 0) scale(0.95); filter: blur(3px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+    @keyframes bingoFlowBack {
+      0%   { opacity: 0; transform: translate3d(-38px, 0, 0) scale(0.95); filter: blur(3px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    }
+    .bingo-flow-forward {
+      animation: bingoFlowForward 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .bingo-flow-back {
+      animation: bingoFlowBack 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bingo-surface {
+      background-color: #f2f7f6;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+        linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+    }
+
+    /* Step 1 Size Selection Cards */
+    .bingo-size-card {
+      background: rgba(255, 255, 255, 0.90);
+      border: 2px solid rgba(203, 213, 225, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.10);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .bingo-size-card:active {
+      transform: scale(0.97);
+    }
+    .bingo-size-card.is-selected {
+      background: linear-gradient(150deg, #ffffff 0%, #ecfdf5 100%);
+      border-color: #10b981;
+      box-shadow: 0 18px 34px -12px rgba(16, 185, 129, 0.35), 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    /* Frosted Square Board Shell */
+    .bingo-board-shell {
+      position: relative;
+      width: min(88vw, 46dvh, 412px);
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 24px 48px -16px rgba(6, 78, 59, 0.16),
+        0 8px 18px -6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .bingo-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      position: relative;
+      z-index: 2;
+    }
+
+    #bingo-lines-svg {
+      position: absolute;
+      inset: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    @keyframes bingoLineDraw {
+      from { stroke-dashoffset: 160; opacity: 0.2; }
+      to   { stroke-dashoffset: 0; opacity: 0.92; }
+    }
+    .bingo-strike-line {
+      stroke-linecap: round;
+      stroke-dasharray: 160;
+      animation: bingoLineDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
+    }
+
+    /* Bingo Cells (Setup & Play) */
+    @keyframes bingoCellCascade {
+      0%   { opacity: 0; transform: scale(0.55) translateY(8px); }
+      70%  { opacity: 1; transform: scale(1.06) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes bingoCellPop {
+      0%   { transform: scale(0.76); }
+      55%  { transform: scale(1.10); }
+      100% { transform: scale(1); }
+    }
+
+    .bingo-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bingo-cell:active {
+      transform: scale(0.90);
+    }
+    .bingo-cell-cascade {
+      animation: bingoCellCascade 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .bingo-cell-pop {
+      animation: bingoCellPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Setup States */
+    .bingo-cell-empty {
+      background: rgba(241, 245, 249, 0.85);
+      border: 1.5px dashed rgba(148, 163, 184, 0.65);
+      color: rgba(148, 163, 184, 0.55);
+    }
+    .bingo-cell-empty:hover {
+      background: rgba(236, 253, 245, 0.9);
+      border-color: #10b981;
+    }
+    .bingo-cell-filled {
+      background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
+      border: 1.5px solid #6ee7b7;
+      color: #064e3b;
+      box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.24);
+    }
+
+    /* Play States */
+    .bingo-cell-play {
+      background: #ffffff;
+      border: 1.5px solid rgba(203, 213, 225, 0.9);
+      color: #0f172a;
+      box-shadow: 0 3px 8px -3px rgba(15, 23, 42, 0.08);
+    }
+    .bingo-cell-marked {
+      background: linear-gradient(145deg, #10b981 0%, #059669 60%, #047857 100%);
+      border: 1.5px solid #34d399;
+      color: #ffffff;
+      box-shadow: 0 8px 16px -5px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .bingo-cell-line {
+      background: linear-gradient(145deg, #f59e0b 0%, #ea580c 55%, #d97706 100%);
+      border: 1.5px solid #fde047;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(245, 158, 11, 0.52), 0 0 0 2px rgba(254, 240, 138, 0.55);
+    }
+
+    /* B-I-N-G-O Letter Tiles */
+    .bingo-letter-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(203, 213, 225, 0.85);
+      color: #94a3b8;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.28s ease, color 0.25s ease, box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    @media (min-width: 420px) {
+      .bingo-letter-tile {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+      }
+    }
+    .bingo-letter-tile.is-lit {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.85);
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 10px 22px -6px var(--bl-shadow, rgba(16, 185, 129, 0.55));
+      background: var(--bl-bg, linear-gradient(145deg, #10b981, #059669));
+    }
+    @keyframes bingoLetterPop {
+      0%   { transform: scale(0.55) rotate(-14deg); }
+      55%  { transform: scale(1.24) rotate(6deg); }
+      100% { transform: translateY(-2px) scale(1.06) rotate(0deg); }
+    }
+    .bingo-letter-just-lit {
+      animation: bingoLetterPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Winner Scene Animations */
+    @keyframes bingoTrophyFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      50%      { transform: translateY(-8px) rotate(3deg) scale(1.06); }
+    }
+    .bingo-trophy-float {
+      animation: bingoTrophyFloat 2.1s ease-in-out infinite;
+    }
+    @keyframes bingoSpinRays {
+      to { transform: rotate(360deg); }
+    }
+    .bingo-win-rays {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.26) 0deg 15deg, transparent 15deg 30deg);
+      animation: bingoSpinRays 14s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes bingoWinTileJump {
+      0%   { opacity: 0; transform: translateY(28px) scale(0.4) rotate(-12deg); }
+      65%  { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(4deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    .bingo-win-letter {
+      animation: bingoWinTileJump 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Landscape Compact Support for Bingo Screens */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .bingo-board-shell {
+        width: min(56dvh, 42vw, 310px);
+        padding: 7px;
+        border-radius: 20px;
+      }
+      #bingo-lines-svg {
+        inset: 7px;
+        width: calc(100% - 14px);
+        height: calc(100% - 14px);
+      }
+      .bingo-letter-tile {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+      .bingo-landscape-split {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 1.25rem !important;
+      }
     }
 
     /* =========================================================
@@ -1246,6 +1550,9 @@
           </button>
           <button type="button" onclick="switchGameMode('tod')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
             <span>Truth or Dare</span>
+          </button>
+          <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Bingo</span>
           </button>
         </div>
       </div>
@@ -1596,7 +1903,7 @@
   <!-- =========================================================
        SMART SWITCH MORPH & 3-SECOND EMOJI POP LOADER OVERLAY
   ========================================================= -->
-  <div id="smart-switch-morph" aria-hidden="true">
+  <div id="smart-switch-morph" onclick="skipSmartLoader()" role="status" aria-live="polite" title="Tap to skip">
     <div id="smart-morph-bg" class="smart-morph-bg"></div>
     <div id="smart-emoji-layer"></div>
     <div id="smart-morph-card" class="smart-morph-card">
@@ -1606,6 +1913,7 @@
       <div id="smart-morph-progress-wrap" class="hidden w-40 h-2 rounded-full bg-white/25 overflow-hidden mt-3.5 border border-white/30">
         <div id="smart-morph-progress-bar" class="h-full w-0 rounded-full bg-white shadow-sm"></div>
       </div>
+      <span id="smart-morph-skip-hint" class="hidden text-[10px] font-bold uppercase tracking-widest text-white/75 mt-4">Tap anywhere to skip</span>
     </div>
   </div>
 
@@ -1622,6 +1930,9 @@
         </button>
         <button type="button" onclick="switchGameMode('tod')" class="game-mode-btn text-white" role="tab" aria-selected="true">
           <span>Truth or Dare</span>
+        </button>
+        <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-white/80 hover:text-white" role="tab" aria-selected="false">
+          <span>Bingo</span>
         </button>
       </div>
     </header>
@@ -1827,6 +2138,254 @@
     </footer>
   </section>
 
+
+  <!-- =========================================================
+       BINGO — STEP 1: SELECT SQUARE GRID SIZE (5x5, 6x6, Custom)
+  ========================================================= -->
+  <section id="screen-bingo-hub" class="hidden h-full w-full flex-col justify-between safe-area bingo-surface relative overflow-hidden">
+    <header class="shrink-0 flex flex-col gap-2.5 max-w-xl w-full mx-auto z-10">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-lg shadow-md flex items-center justify-center">
+            B
+          </div>
+          <div class="leading-tight">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-[#064e3b]">Bingo</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">Step 1 of 3 · Board Size</span>
+          </div>
+        </div>
+        <button id="btn-sound-bingo-hub" type="button" onclick="toggleSound()" class="btn-press w-10 h-10 rounded-2xl bg-white/90 border border-emerald-200/80 shadow-sm flex items-center justify-center" title="Toggle Sound" aria-label="Toggle Sound"></button>
+      </div>
+
+      <!-- 3-Tab Smart Switch -->
+      <div class="flex justify-center">
+        <div id="switch-bingo" class="game-mode-switch" data-mode="bingo" role="tablist" aria-label="Switch Game Mode">
+          <div class="game-mode-thumb"></div>
+          <button type="button" onclick="switchGameMode('headsup')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Heads Up</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tod')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Truth or Dare</span>
+          </button>
+          <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-white" role="tab" aria-selected="true">
+            <span>Bingo</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 w-full max-w-xl mx-auto flex flex-col items-center justify-center py-2 overflow-y-auto nice-scroll">
+      <div class="text-center mb-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 border border-emerald-200 text-[11px] font-extrabold text-emerald-800 mb-2">
+          <span>B · I · N · G · O</span>
+          <span class="opacity-50">|</span>
+          <span>5 Lines to Win</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Choose Square Box</h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Pick your grid size to create your Bingo board</p>
+      </div>
+
+      <div class="w-full grid grid-cols-2 gap-3 mb-3">
+        <!-- 5x5 Classic Card -->
+        <button id="bingo-opt-5" type="button" onclick="selectBingoSizeOption('5')" class="bingo-size-card is-selected rounded-3xl p-4 text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500 text-white">Classic</span>
+            <div class="grid grid-cols-5 gap-0.5 w-7 h-7 opacity-80" aria-hidden="true">
+              <span class="rounded-[2px] bg-emerald-500"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span>
+              <span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-500"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span>
+              <span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-500"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span>
+              <span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-500"></span><span class="rounded-[2px] bg-emerald-200"></span>
+              <span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-200"></span><span class="rounded-[2px] bg-emerald-500"></span>
+            </div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">5 × 5</div>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5">25 boxes · Numbers 1–25</div>
+          </div>
+        </button>
+
+        <!-- 6x6 Extended Card -->
+        <button id="bingo-opt-6" type="button" onclick="selectBingoSizeOption('6')" class="bingo-size-card rounded-3xl p-4 text-left flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-600 text-white">Extended</span>
+            <div class="grid grid-cols-6 gap-[1.5px] w-7 h-7 opacity-80" aria-hidden="true">
+              <span class="rounded-[1.5px] bg-teal-500"></span><span class="rounded-[1.5px] bg-teal-500"></span><span class="rounded-[1.5px] bg-teal-500"></span><span class="rounded-[1.5px] bg-teal-500"></span><span class="rounded-[1.5px] bg-teal-500"></span><span class="rounded-[1.5px] bg-teal-500"></span>
+              <span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span>
+              <span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span>
+              <span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span>
+              <span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span>
+              <span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span><span class="rounded-[1.5px] bg-teal-200"></span>
+            </div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">6 × 6</div>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5">36 boxes · Numbers 1–36</div>
+          </div>
+        </button>
+
+        <!-- Custom NxN Card -->
+        <div id="bingo-opt-custom" onclick="selectBingoSizeOption('custom')" role="button" tabindex="0" class="bingo-size-card col-span-2 rounded-3xl p-4 text-left flex flex-col gap-3 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-white">Custom Square</span>
+              <div class="text-lg sm:text-xl font-black tracking-tight text-slate-900 mt-1">Custom Grid (<span id="bingo-custom-preview-label">7 × 7</span>)</div>
+              <div id="bingo-custom-cells-label" class="text-xs font-semibold text-slate-500">49 boxes · Numbers 1–49</div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200" onclick="event.stopPropagation()">
+              <button type="button" onclick="stepBingoCustomSize(-1)" class="btn-press w-9 h-9 rounded-xl bg-white shadow-sm border border-slate-200 text-slate-800 font-black text-lg flex items-center justify-center" aria-label="Decrease grid size">−</button>
+              <input id="bingo-custom-size-input" type="number" min="3" max="9" value="7"
+                onfocus="selectBingoSizeOption('custom')"
+                oninput="onBingoCustomSizeInput(false)"
+                onblur="onBingoCustomSizeInput(true)"
+                aria-label="Custom grid size"
+                class="w-11 text-center bg-transparent font-black text-lg text-slate-900 focus:outline-none" />
+              <button type="button" onclick="stepBingoCustomSize(1)" class="btn-press w-9 h-9 rounded-xl bg-white shadow-sm border border-slate-200 text-slate-800 font-black text-lg flex items-center justify-center" aria-label="Increase grid size">+</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap" onclick="event.stopPropagation()">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick pick:</span>
+            <button type="button" onclick="setBingoCustomQuick(3)" class="btn-press px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:border-emerald-400">3×3</button>
+            <button type="button" onclick="setBingoCustomQuick(4)" class="btn-press px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:border-emerald-400">4×4</button>
+            <button type="button" onclick="setBingoCustomQuick(7)" class="btn-press px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:border-emerald-400">7×7</button>
+            <button type="button" onclick="setBingoCustomQuick(8)" class="btn-press px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:border-emerald-400">8×8</button>
+            <button type="button" onclick="setBingoCustomQuick(9)" class="btn-press px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:border-emerald-400">9×9</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="shrink-0 max-w-xl w-full mx-auto pt-1 pb-1">
+      <button type="button" onclick="proceedBingoToSetup()" class="btn-press w-full py-3.5 rounded-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-black text-base shadow-lg shadow-emerald-600/30 border-2 border-white/80 flex items-center justify-center gap-2">
+        <span id="bingo-hub-cta-label">Create 5 × 5 Board</span>
+        <span>→</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       BINGO — STEP 2: CREATE / FILL EMPTY BOXES (Undo, Redo, Auto, Done)
+  ========================================================= -->
+  <section id="screen-bingo-setup" class="hidden h-full w-full flex-col justify-between safe-area bingo-surface relative overflow-hidden">
+    <header class="shrink-0 flex items-center justify-between gap-2 max-w-2xl w-full mx-auto z-10">
+      <button type="button" onclick="backBingoToHub()" class="btn-press px-3.5 h-10 rounded-2xl bg-white/90 border border-slate-200 shadow-sm text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1">
+        <span>‹</span>
+        <span>Size</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="bingo-setup-size-pill" class="px-3 py-1 rounded-full bg-white/95 border border-emerald-200 shadow-sm text-xs font-extrabold text-emerald-900">5 × 5 Board</span>
+        <span id="bingo-setup-count-pill" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0 / 25</span>
+      </div>
+
+      <button id="btn-sound-bingo-setup" type="button" onclick="toggleSound()" class="btn-press w-10 h-10 rounded-2xl bg-white/90 border border-slate-200 shadow-sm flex items-center justify-center" title="Toggle Sound" aria-label="Toggle Sound"></button>
+    </header>
+
+    <main class="bingo-landscape-split flex-1 min-h-0 w-full max-w-2xl mx-auto flex flex-col items-center justify-center gap-3 py-1">
+      <!-- Next Number Indicator -->
+      <div class="flex flex-col items-center text-center gap-1">
+        <div id="bingo-next-num-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-emerald-200 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tap Box to Place</span>
+          <span id="bingo-next-num-val" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-black">1</span>
+        </div>
+        <span id="bingo-setup-hint" class="text-[11px] font-semibold text-slate-500">Tap empty box in order · Tap filled box to clear</span>
+      </div>
+
+      <!-- Empty / Editable Grid -->
+      <div class="bingo-board-shell">
+        <div id="bingo-setup-grid" class="bingo-grid"></div>
+      </div>
+    </main>
+
+    <!-- Action Bar: Undo, Redo, Auto Arrange, Clear, Done -->
+    <footer class="shrink-0 max-w-xl w-full mx-auto space-y-2 pt-1">
+      <div class="grid grid-cols-4 gap-2">
+        <button id="btn-bingo-undo" type="button" onclick="undoBingoSetup()" class="btn-press py-2.5 rounded-2xl bg-white/95 border border-slate-200 shadow-sm text-xs sm:text-sm font-extrabold text-slate-700 flex items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
+          <span>↶</span>
+          <span>Undo</span>
+        </button>
+        <button id="btn-bingo-redo" type="button" onclick="redoBingoSetup()" class="btn-press py-2.5 rounded-2xl bg-white/95 border border-slate-200 shadow-sm text-xs sm:text-sm font-extrabold text-slate-700 flex items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
+          <span>↷</span>
+          <span>Redo</span>
+        </button>
+        <button type="button" onclick="autoArrangeBingo()" class="btn-press py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 shadow-sm text-xs sm:text-sm font-extrabold text-amber-900 flex items-center justify-center gap-1">
+          <span>🎲</span>
+          <span>Auto</span>
+        </button>
+        <button id="btn-bingo-clear" type="button" onclick="clearBingoSetup()" class="btn-press py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 shadow-sm text-xs sm:text-sm font-extrabold text-rose-600 flex items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
+          <span>✕</span>
+          <span>Clear</span>
+        </button>
+      </div>
+
+      <button id="btn-bingo-done" type="button" onclick="startBingoPlayMode()" class="btn-press w-full py-3.5 rounded-full bg-slate-300 text-slate-500 font-black text-base shadow-md border-2 border-white/80 flex items-center justify-center gap-2 transition-all">
+        <span>✓</span>
+        <span id="btn-bingo-done-label">Done · Fill All Boxes</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       BINGO — STEP 3: PLAY MODE (Tap Numbers -> B-I-N-G-O -> Win!)
+  ========================================================= -->
+  <section id="screen-bingo-play" class="hidden h-full w-full flex-col justify-between safe-area bingo-surface relative overflow-hidden">
+    <header class="shrink-0 flex items-center justify-between gap-2 max-w-2xl w-full mx-auto z-10">
+      <button type="button" onclick="backBingoPlayToSetup()" class="btn-press px-3.5 h-10 rounded-2xl bg-white/90 border border-slate-200 shadow-sm text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1">
+        <span>‹</span>
+        <span>Edit</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="bingo-play-size-pill" class="px-3 py-1 rounded-full bg-white/95 border border-emerald-200 shadow-sm text-xs font-extrabold text-emerald-900">5 × 5 Play</span>
+        <span id="bingo-play-lines-pill" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">0 / 5 Lines</span>
+      </div>
+
+      <button id="btn-sound-bingo-play" type="button" onclick="toggleSound()" class="btn-press w-10 h-10 rounded-2xl bg-white/90 border border-slate-200 shadow-sm flex items-center justify-center" title="Toggle Sound" aria-label="Toggle Sound"></button>
+    </header>
+
+    <main class="bingo-landscape-split flex-1 min-h-0 w-full max-w-2xl mx-auto flex flex-col items-center justify-center gap-3 py-1">
+      <div class="flex flex-col items-center gap-2">
+        <!-- B I N G O Progress Letters -->
+        <div id="bingo-letters-bar" class="flex items-center justify-center gap-2" aria-label="BINGO progress">
+          <div id="bingo-let-0" class="bingo-letter-tile" style="--bl-bg:linear-gradient(145deg,#10b981,#059669);--bl-shadow:rgba(16,185,129,.55)">B</div>
+          <div id="bingo-let-1" class="bingo-letter-tile" style="--bl-bg:linear-gradient(145deg,#0ea5e9,#0284c7);--bl-shadow:rgba(14,165,233,.55)">I</div>
+          <div id="bingo-let-2" class="bingo-letter-tile" style="--bl-bg:linear-gradient(145deg,#8b5cf6,#6d28d9);--bl-shadow:rgba(139,92,246,.55)">N</div>
+          <div id="bingo-let-3" class="bingo-letter-tile" style="--bl-bg:linear-gradient(145deg,#f59e0b,#d97706);--bl-shadow:rgba(245,158,11,.55)">G</div>
+          <div id="bingo-let-4" class="bingo-letter-tile" style="--bl-bg:linear-gradient(145deg,#f43f5e,#e11d48);--bl-shadow:rgba(244,63,94,.55)">O</div>
+        </div>
+
+        <!-- Live Marked & Last Number Pill -->
+        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+          <span id="bingo-play-marked-pill" class="px-3 py-1 rounded-full bg-white/90 border border-slate-200 shadow-sm">Marked: 0/25</span>
+          <span id="bingo-play-last-pill" class="px-3 py-1 rounded-full bg-white/90 border border-slate-200 shadow-sm">Last: —</span>
+        </div>
+      </div>
+
+      <!-- Playable Grid + Completed Line SVG Overlay -->
+      <div class="bingo-board-shell">
+        <div id="bingo-play-grid" class="bingo-grid"></div>
+        <svg id="bingo-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </main>
+
+    <!-- Play Mode Controls -->
+    <footer class="shrink-0 max-w-xl w-full mx-auto flex items-center gap-2 pt-1">
+      <button id="btn-bingo-play-undo" type="button" onclick="undoBingoPlay()" class="btn-press flex-1 py-2.5 rounded-2xl bg-white/95 border border-slate-200 shadow-sm text-xs sm:text-sm font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none">
+        ↶ Undo Tap
+      </button>
+      <button type="button" onclick="resetBingoMarks()" class="btn-press flex-1 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 shadow-sm text-xs sm:text-sm font-extrabold text-amber-800">
+        ↺ Reset Marks
+      </button>
+      <button id="btn-bingo-show-winner" type="button" onclick="openBingoWinnerOverlay()" class="hidden btn-press flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md text-xs sm:text-sm font-black">
+        🏆 Winner
+      </button>
+      <button id="btn-bingo-new-board" type="button" onclick="playBingoNewShuffle()" class="btn-press flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm text-xs sm:text-sm font-extrabold">
+        🎲 New Shuffle
+      </button>
+    </footer>
+  </section>
+
   <!-- =========================================================
        MODAL: PAUSE MENU
   ========================================================= -->
@@ -1909,6 +2468,59 @@
       <div class="grid grid-cols-2 gap-2">
         <button onclick="closeDeleteFolderModal()" class="btn-press py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
         <button onclick="confirmDeleteCurrentFolder()" class="btn-press py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL: BINGO WINNER ANIMATION SCENE
+  ========================================================= -->
+  <div id="bingo-winner-overlay" class="hidden fixed inset-0 z-40 bg-emerald-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm rounded-[32px] bg-white/95 border-2 border-amber-300/80 p-6 text-center shadow-2xl animate-pop overflow-hidden">
+      <div class="relative flex items-center justify-center h-28 mb-2">
+        <div class="bingo-win-rays"></div>
+        <div class="bingo-trophy-float relative z-10 text-7xl select-none drop-shadow-lg">🏆</div>
+      </div>
+
+      <div id="bingo-winner-letters" class="flex items-center justify-center gap-2 mb-3">
+        <span class="bingo-win-letter w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white font-black text-xl flex items-center justify-center shadow-md" style="animation-delay:.05s">B</span>
+        <span class="bingo-win-letter w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-black text-xl flex items-center justify-center shadow-md" style="animation-delay:.13s">I</span>
+        <span class="bingo-win-letter w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white font-black text-xl flex items-center justify-center shadow-md" style="animation-delay:.21s">N</span>
+        <span class="bingo-win-letter w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white font-black text-xl flex items-center justify-center shadow-md" style="animation-delay:.29s">G</span>
+        <span class="bingo-win-letter w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-black text-xl flex items-center justify-center shadow-md" style="animation-delay:.37s">O</span>
+      </div>
+
+      <h3 class="text-3xl font-black tracking-tight text-slate-900">BINGO! YOU WIN!</h3>
+      <p id="bingo-winner-sub" class="text-xs sm:text-sm font-semibold text-emerald-700 mt-1 mb-4">All 5 lines completed!</p>
+
+      <div class="grid grid-cols-3 gap-2 mb-5">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-1">
+          <div id="bingo-win-stat-grid" class="text-lg font-black text-emerald-700">5×5</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800/75">Board</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 py-2 px-1">
+          <div id="bingo-win-stat-marked" class="text-lg font-black text-amber-600">14/25</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800/75">Marked</div>
+        </div>
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 py-2 px-1">
+          <div id="bingo-win-stat-time" class="text-lg font-black text-sky-600">0:42</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-800/75">Time</div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" onclick="playBingoNewShuffle()" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-black text-sm shadow-lg shadow-emerald-600/25">
+          🎲 Play Again (New Random Board)
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeBingoWinnerOverlay()" class="btn-press py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            View Board
+          </button>
+          <button type="button" onclick="changeBingoSizeFromWin()" class="btn-press py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            Change Size
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2844,10 +3456,10 @@
 
     function syncSoundButtons() {
       const svg = renderBotIcon(state.soundEnabled ? 'ui-sound-on' : 'ui-sound-off', 'w-7 h-5');
-      const b1 = document.getElementById('btn-sound-home');
-      const b2 = document.getElementById('btn-sound-folder');
-      if (b1) b1.innerHTML = svg;
-      if (b2) b2.innerHTML = svg;
+      ['btn-sound-home', 'btn-sound-folder', 'btn-sound-bingo-hub', 'btn-sound-bingo-setup', 'btn-sound-bingo-play'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
     }
 
     /* =========================================================
@@ -3972,9 +4584,10 @@
     function showScreen(name) {
       const screens = [
         'home', 'folder', 'ready', 'game', 'results',
-        'tod-hub', 'tod-players', 'tod-avatars', 'tod-choice', 'tod-card'
+        'tod-hub', 'tod-players', 'tod-avatars', 'tod-choice', 'tod-card',
+        'bingo-hub', 'bingo-setup', 'bingo-play'
       ];
-      if (state.screen === 'results' && name !== 'results') {
+      if ((state.screen === 'results' || state.screen === 'bingo-play') && name !== state.screen) {
         stopConfetti();
       }
       state.screen = name;
@@ -5324,6 +5937,23 @@
         skipLoadingSplash();
         return;
       }
+      if (smartLoaderCtrl && smartLoaderCtrl.active && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        skipSmartLoader();
+        return;
+      }
+      if (state.screen === 'bingo-setup') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoBingoSetup();
+          else undoBingoSetup();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redoBingoSetup();
+          return;
+        }
+      }
 
       if (state.screen === 'home') {
         const newFolderModal = document.getElementById('modal-new-folder');
@@ -5730,24 +6360,33 @@
     let todInGamePlayerCarousel = null;
 
     function syncGameModeSwitches(mode) {
-      ['switch-home', 'switch-tod'].forEach(id => {
+      ['switch-home', 'switch-tod', 'switch-bingo'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.setAttribute('data-mode', mode);
         const btns = el.querySelectorAll('.game-mode-btn');
-        if (btns.length === 2) {
+        if (btns.length === 3) {
           const isGlass = el.classList.contains('is-glass');
           const inactiveCls = isGlass ? 'text-white/80 hover:text-white' : 'text-slate-600 hover:text-slate-900';
-          btns[0].className = `game-mode-btn ${mode === 'headsup' ? 'text-white' : inactiveCls}`;
-          btns[1].className = `game-mode-btn ${mode === 'tod' ? 'text-white' : inactiveCls}`;
-          btns[0].setAttribute('aria-selected', String(mode === 'headsup'));
-          btns[1].setAttribute('aria-selected', String(mode === 'tod'));
+          const modes = ['headsup', 'tod', 'bingo'];
+          btns.forEach((btn, idx) => {
+            const active = mode === modes[idx];
+            btn.className = `game-mode-btn ${active ? 'text-white' : inactiveCls}`;
+            btn.setAttribute('aria-selected', String(active));
+          });
         }
       });
     }
 
     let todLoaderInterval = null;
     let todLoaderProgressRaf = null;
+    const smartLoaderCtrl = {
+      active: false,
+      finishTimeout: null,
+      prepareScreen: null,
+      onComplete: null,
+      loaderClass: ''
+    };
 
     function clearTodLoaderTimers() {
       clearInterval(todLoaderInterval);
@@ -5756,15 +6395,59 @@
         cancelAnimationFrame(todLoaderProgressRaf);
         todLoaderProgressRaf = null;
       }
+      clearTimeout(smartLoaderCtrl.finishTimeout);
+      smartLoaderCtrl.finishTimeout = null;
+    }
+
+    function finishSmartLoader(instant = false) {
+      clearTodLoaderTimers();
+      if (!smartLoaderCtrl.active) return;
+      smartLoaderCtrl.active = false;
+
+      const overlay = document.getElementById('smart-switch-morph');
+      const emojiLayer = document.getElementById('smart-emoji-layer');
+      const heroEmoji = document.getElementById('smart-morph-hero-emoji');
+      const sub = document.getElementById('smart-morph-sub');
+      const progWrap = document.getElementById('smart-morph-progress-wrap');
+      const progBar = document.getElementById('smart-morph-progress-bar');
+      const skipHint = document.getElementById('smart-morph-skip-hint');
+
+      if (typeof smartLoaderCtrl.prepareScreen === 'function') {
+        const prep = smartLoaderCtrl.prepareScreen;
+        smartLoaderCtrl.prepareScreen = null;
+        prep();
+      }
+      const doneCb = smartLoaderCtrl.onComplete;
+      smartLoaderCtrl.onComplete = null;
+      const clsToRemove = smartLoaderCtrl.loaderClass;
+      smartLoaderCtrl.loaderClass = '';
+
+      if (overlay) overlay.classList.remove('is-running');
+      const delay = instant ? 180 : 280;
+      smartLoaderCtrl.finishTimeout = setTimeout(() => {
+        if (overlay && clsToRemove) overlay.classList.remove(clsToRemove);
+        if (emojiLayer) emojiLayer.innerHTML = '';
+        if (heroEmoji) heroEmoji.classList.add('hidden');
+        if (sub) sub.classList.add('hidden');
+        if (progWrap) progWrap.classList.add('hidden');
+        if (skipHint) skipHint.classList.add('hidden');
+        if (progBar) progBar.style.width = '0%';
+        if (typeof doneCb === 'function') doneCb();
+      }, delay);
+    }
+
+    function skipSmartLoader() {
+      if (!smartLoaderCtrl.active) return;
+      sfxTodPop(640);
+      finishSmartLoader(true);
     }
 
     function spawnPoppingEmoji(layer, waveIndex) {
       if (!layer) return;
       const emoji = TOD_LOADER_EMOJIS[(waveIndex + Math.floor(Math.random() * TOD_LOADER_EMOJIS.length)) % TOD_LOADER_EMOJIS.length];
-      // Place emojis around the screen perimeter and corners so they frame the central badge cleanly
       const angle = (waveIndex * 1.15) + (Math.random() * 0.55);
-      const radiusX = 24 + Math.random() * 22; // % from center
-      const radiusY = 26 + Math.random() * 20; // % from center
+      const radiusX = 24 + Math.random() * 22;
+      const radiusY = 26 + Math.random() * 20;
       const x = Math.max(8, Math.min(92, 50 + Math.cos(angle) * radiusX));
       const y = Math.max(10, Math.min(90, 50 + Math.sin(angle) * radiusY));
       const size = (1.65 + Math.random() * 1.45).toFixed(2);
@@ -5792,6 +6475,47 @@
       }, Number(dur) * 1000 + 80);
     }
 
+    const BINGO_LOADER_TOKENS = ['B', 'I', 'N', 'G', 'O', '7', '12', '25', '18', '3', '21', '9', '15', '36'];
+    const BINGO_LOADER_STEPS = [
+      { emoji: '🎱', text: 'Shuffling Bingo balls...' },
+      { emoji: '🔢', text: 'Drawing square boxes...' },
+      { emoji: '✨', text: 'Polishing B·I·N·G·O tiles...' },
+      { emoji: '🏆', text: 'Ready to play Bingo!' }
+    ];
+
+    function spawnBingoPopBall(layer, waveIndex) {
+      if (!layer) return;
+      const token = BINGO_LOADER_TOKENS[(waveIndex + Math.floor(Math.random() * BINGO_LOADER_TOKENS.length)) % BINGO_LOADER_TOKENS.length];
+      const angle = (waveIndex * 1.18) + (Math.random() * 0.5);
+      const radiusX = 25 + Math.random() * 21;
+      const radiusY = 26 + Math.random() * 20;
+      const x = Math.max(9, Math.min(91, 50 + Math.cos(angle) * radiusX));
+      const y = Math.max(10, Math.min(90, 50 + Math.sin(angle) * radiusY));
+      const sz = Math.round(36 + Math.random() * 22);
+      const dur = (1.05 + Math.random() * 0.5).toFixed(2);
+      const dx = Math.round((Math.random() - 0.5) * 40);
+      const r0 = Math.round((Math.random() - 0.5) * 30);
+      const r1 = Math.round((Math.random() - 0.5) * 20);
+      const r2 = Math.round((Math.random() - 0.5) * 18);
+
+      const node = document.createElement('span');
+      node.className = 'bingo-pop-ball';
+      node.textContent = token;
+      node.style.setProperty('--x', `${x}%`);
+      node.style.setProperty('--y', `${y}%`);
+      node.style.setProperty('--sz', `${sz}px`);
+      node.style.setProperty('--dur', `${dur}s`);
+      node.style.setProperty('--dx', `${dx}px`);
+      node.style.setProperty('--r0', `${r0}deg`);
+      node.style.setProperty('--r1', `${r1}deg`);
+      node.style.setProperty('--r2', `${r2}deg`);
+      layer.appendChild(node);
+
+      setTimeout(() => {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }, Number(dur) * 1000 + 80);
+    }
+
     function runTodEmojiPopLoader(onComplete) {
       clearTodLoaderTimers();
       const overlay = document.getElementById('smart-switch-morph');
@@ -5802,56 +6526,61 @@
       const sub = document.getElementById('smart-morph-sub');
       const progWrap = document.getElementById('smart-morph-progress-wrap');
       const progBar = document.getElementById('smart-morph-progress-bar');
+      const skipHint = document.getElementById('smart-morph-skip-hint');
 
       if (!overlay || !card || !emojiLayer) {
+        renderTodPacks();
+        openTodScreen('tod-hub', false);
         onComplete();
         return;
       }
 
-      const DURATION_MS = 3000;
+      const DURATION_MS = 2600;
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
+      overlay.classList.remove('is-bingo-loader');
       overlay.classList.add('is-tod-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
       if (sub) sub.classList.remove('hidden');
       if (progWrap) progWrap.classList.remove('hidden');
+      if (skipHint) skipHint.classList.remove('hidden');
       if (title) {
         title.className = 'font-script text-3xl sm:text-4xl leading-tight text-center px-3 drop-shadow';
         title.textContent = 'Truth or Dare';
       }
 
-      // Immediate opening burst of 5 emojis
+      smartLoaderCtrl.active = true;
+      smartLoaderCtrl.loaderClass = 'is-tod-loader';
+      smartLoaderCtrl.onComplete = onComplete;
+      smartLoaderCtrl.prepareScreen = () => {
+        renderTodPacks();
+        openTodScreen('tod-hub', false);
+      };
+
       let wave = 0;
       for (let i = 0; i < 5; i++) {
-        setTimeout(() => spawnPoppingEmoji(emojiLayer, wave++), i * 45);
+        setTimeout(() => { if (smartLoaderCtrl.active) spawnPoppingEmoji(emojiLayer, wave++); }, i * 45);
       }
 
-      // Continuous popping emojis across the 3-second loading window
       todLoaderInterval = setInterval(() => {
+        if (!smartLoaderCtrl.active) return;
         spawnPoppingEmoji(emojiLayer, wave++);
-        if (wave % 4 === 0) {
-          playTone(520 + (wave % 5) * 65, 0.06, 'sine', 0.06);
-        }
+        if (wave % 4 === 0) playTone(520 + (wave % 5) * 65, 0.06, 'sine', 0.06);
       }, 120);
 
       const startTime = performance.now();
       let lastStepIdx = -1;
-      let screenPrepared = false;
 
       const updateFrame = (now) => {
+        if (!smartLoaderCtrl.active) return;
         const elapsed = now - startTime;
         const pct = Math.min(1, elapsed / DURATION_MS);
 
-        if (progBar) {
-          progBar.style.width = `${Math.round(pct * 100)}%`;
-        }
+        if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
 
-        const stepIdx = Math.min(
-          TOD_LOADER_STEPS.length - 1,
-          Math.floor(pct * TOD_LOADER_STEPS.length)
-        );
+        const stepIdx = Math.min(TOD_LOADER_STEPS.length - 1, Math.floor(pct * TOD_LOADER_STEPS.length));
         if (stepIdx !== lastStepIdx) {
           lastStepIdx = stepIdx;
           const st = TOD_LOADER_STEPS[stepIdx];
@@ -5864,27 +6593,107 @@
           if (sub) sub.textContent = st.text;
         }
 
-        // Prepare underlying Truth or Dare Hub just before fade-out so transition is butter smooth
-        if (!screenPrepared && elapsed >= DURATION_MS - 320) {
-          screenPrepared = true;
-          renderTodPacks();
-          openTodScreen('tod-hub', false);
+        if (smartLoaderCtrl.prepareScreen && elapsed >= DURATION_MS - 300) {
+          const prep = smartLoaderCtrl.prepareScreen;
+          smartLoaderCtrl.prepareScreen = null;
+          prep();
         }
 
         if (elapsed < DURATION_MS) {
           todLoaderProgressRaf = requestAnimationFrame(updateFrame);
         } else {
-          clearTodLoaderTimers();
-          overlay.classList.remove('is-running');
-          setTimeout(() => {
-            overlay.classList.remove('is-tod-loader');
-            emojiLayer.innerHTML = '';
-            if (heroEmoji) heroEmoji.classList.add('hidden');
-            if (sub) sub.classList.add('hidden');
-            if (progWrap) progWrap.classList.add('hidden');
-            if (progBar) progBar.style.width = '0%';
-            onComplete();
-          }, 280);
+          finishSmartLoader(false);
+        }
+      };
+
+      todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+    }
+
+    function runBingoLoader(onComplete) {
+      clearTodLoaderTimers();
+      const overlay = document.getElementById('smart-switch-morph');
+      const card = document.getElementById('smart-morph-card');
+      const emojiLayer = document.getElementById('smart-emoji-layer');
+      const heroEmoji = document.getElementById('smart-morph-hero-emoji');
+      const title = document.getElementById('smart-morph-title');
+      const sub = document.getElementById('smart-morph-sub');
+      const progWrap = document.getElementById('smart-morph-progress-wrap');
+      const progBar = document.getElementById('smart-morph-progress-bar');
+      const skipHint = document.getElementById('smart-morph-skip-hint');
+
+      if (!overlay || !card || !emojiLayer) {
+        openBingoScreen('bingo-hub', 'forward');
+        onComplete();
+        return;
+      }
+
+      const DURATION_MS = 2400;
+      emojiLayer.innerHTML = '';
+      card.style.background = '';
+      card.classList.remove('smart-morph-animate');
+      overlay.classList.remove('is-tod-loader');
+      overlay.classList.add('is-bingo-loader', 'is-running');
+
+      if (heroEmoji) heroEmoji.classList.remove('hidden');
+      if (sub) sub.classList.remove('hidden');
+      if (progWrap) progWrap.classList.remove('hidden');
+      if (skipHint) skipHint.classList.remove('hidden');
+      if (title) {
+        title.className = 'text-3xl sm:text-4xl font-black tracking-widest leading-tight text-center px-3 drop-shadow';
+        title.textContent = 'BINGO!';
+      }
+
+      smartLoaderCtrl.active = true;
+      smartLoaderCtrl.loaderClass = 'is-bingo-loader';
+      smartLoaderCtrl.onComplete = onComplete;
+      smartLoaderCtrl.prepareScreen = () => {
+        openBingoScreen('bingo-hub', 'forward');
+      };
+
+      let wave = 0;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => { if (smartLoaderCtrl.active) spawnBingoPopBall(emojiLayer, wave++); }, i * 45);
+      }
+
+      todLoaderInterval = setInterval(() => {
+        if (!smartLoaderCtrl.active) return;
+        spawnBingoPopBall(emojiLayer, wave++);
+        if (wave % 4 === 0) playTone(560 + (wave % 5) * 70, 0.06, 'triangle', 0.06);
+      }, 125);
+
+      const startTime = performance.now();
+      let lastStepIdx = -1;
+
+      const updateFrame = (now) => {
+        if (!smartLoaderCtrl.active) return;
+        const elapsed = now - startTime;
+        const pct = Math.min(1, elapsed / DURATION_MS);
+
+        if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
+
+        const stepIdx = Math.min(BINGO_LOADER_STEPS.length - 1, Math.floor(pct * BINGO_LOADER_STEPS.length));
+        if (stepIdx !== lastStepIdx) {
+          lastStepIdx = stepIdx;
+          const st = BINGO_LOADER_STEPS[stepIdx];
+          if (heroEmoji) {
+            heroEmoji.textContent = st.emoji;
+            heroEmoji.classList.remove('hero-emoji-pop');
+            void heroEmoji.offsetWidth;
+            heroEmoji.classList.add('hero-emoji-pop');
+          }
+          if (sub) sub.textContent = st.text;
+        }
+
+        if (smartLoaderCtrl.prepareScreen && elapsed >= DURATION_MS - 300) {
+          const prep = smartLoaderCtrl.prepareScreen;
+          smartLoaderCtrl.prepareScreen = null;
+          prep();
+        }
+
+        if (elapsed < DURATION_MS) {
+          todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+        } else {
+          finishSmartLoader(false);
         }
       };
 
@@ -5895,24 +6704,33 @@
       if (todState.isSwitching) return;
       if (targetMode === 'headsup' && state.screen === 'home') return;
       if (targetMode === 'tod' && state.screen === 'tod-hub') return;
+      if (targetMode === 'bingo' && state.screen === 'bingo-hub') return;
+
+      const mineModal = document.getElementById('tod-mine');
+      if (mineModal) mineModal.hidden = true;
+      const winModal = document.getElementById('bingo-winner-overlay');
+      if (winModal) winModal.classList.add('hidden');
 
       todState.isSwitching = true;
       todState.activeMode = targetMode;
       syncGameModeSwitches(targetMode);
-      playTone(targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
+      playTone(targetMode === 'bingo' ? 620 : targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
 
       if (targetMode === 'tod') {
-        // 3-second emoji-pop loading animation when switching to Truth or Dare
         runTodEmojiPopLoader(() => {
           todState.isSwitching = false;
         });
         return;
       }
 
-      // Play the 12-expression Robot Visor loading animation when returning to Heads Up!
-      const mineModal = document.getElementById('tod-mine');
-      if (mineModal) mineModal.hidden = true;
+      if (targetMode === 'bingo') {
+        runBingoLoader(() => {
+          todState.isSwitching = false;
+        });
+        return;
+      }
 
+      // Play the 12-expression Robot Visor loading animation when returning to Heads Up!
       runLoadingSplash(false, {
         fromSwitch: true,
         stepDelay: 165,
@@ -6895,7 +7713,7 @@ const L = s => s.split(';').map(x => x.split('|'));
 TOD_PACKS.splice(0, TOD_PACKS.length, ...[
 ['fun','Fun','Ice breaker','#f59e0b','Break the ice and kick off the night'],
 ['soft','Soft','Warm up','#10b981','Light challenges to warm things up'],
-['hard','Hard','18+ · Extreme','#be123c','All Hard & Extreme truths & bold dares'],
+['hard','Hard','18+ · Hot & Extreme','#be123c','All Hot, Hard & Extreme truths, kisses, fantasies & bold dares'],
 ['spin','Let it Spin','Random','#9333ea','Spins a player name & gives a Truth or Dare directly'],
 ['mine','My Dares','Yours','#059669','Your own saved truths and dares'],
 ['truth','Truth Only','No dares','#0095ff','Chill, unhinged, never have I ever and more']
@@ -8980,5 +9798,646 @@ $('tp').addEventListener('click', e => {
 });
 })();
 </script>
+
+<script>
+/* =========================================================
+   BINGO 3-STEP GAME ENGINE (Size Select -> Setup -> Play -> Win)
+========================================================= */
+(() => {
+  const BINGO_LETTERS = ['B', 'I', 'N', 'G', 'O'];
+  const bingoState = {
+    selectedOption: '5',  // '5' | '6' | 'custom'
+    customSize: 7,
+    size: 5,
+    board: [],            // length N*N, null or integer 1..N*N
+    undoStack: [],
+    redoStack: [],
+    marked: [],           // length N*N, boolean
+    playUndoStack: [],    // { marked: boolean[], lastMarkedNum: number|null }
+    completedLines: [],
+    prevLetterCount: 0,
+    lastMarkedNum: null,
+    won: false,
+    startedAt: 0,
+    finishedElapsedSec: 0
+  };
+
+  window.bingoState = bingoState;
+
+  /* Synthesized Bingo SFX */
+  function sfxBingoPlace(num) {
+    const base = 440 + Math.min(num, 40) * 11;
+    playTone(base, 0.075, 'triangle', 0.13, 0);
+    playTone(base * 1.25, 0.06, 'sine', 0.06, 0.03);
+  }
+  function sfxBingoClear() {
+    playTone(360, 0.07, 'sine', 0.09, 0);
+    playTone(280, 0.08, 'triangle', 0.08, 0.04);
+  }
+  function sfxBingoShuffle() {
+    [440, 523.25, 659.25, 783.99, 987.77].forEach((f, i) => {
+      playTone(f, 0.07, 'triangle', 0.09, i * 0.032);
+    });
+  }
+  function sfxBingoMark() {
+    playTone(620, 0.08, 'triangle', 0.14, 0);
+    playTone(930, 0.10, 'sine', 0.11, 0.045);
+  }
+  function sfxBingoLetter(letterIdx) {
+    const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
+    const root = chord[Math.min(letterIdx, chord.length - 1)];
+    playTone(root, 0.13, 'triangle', 0.16, 0);
+    playTone(root * 1.25, 0.16, 'sine', 0.15, 0.07);
+    playTone(root * 1.5, 0.22, 'triangle', 0.14, 0.14);
+  }
+  function sfxBingoWin() {
+    const notes = [
+      { f: 523.25, d: 0.14, t: 0.00 },
+      { f: 659.25, d: 0.14, t: 0.09 },
+      { f: 783.99, d: 0.16, t: 0.18 },
+      { f: 1046.5, d: 0.22, t: 0.27 },
+      { f: 783.99, d: 0.12, t: 0.44 },
+      { f: 1046.5, d: 0.48, t: 0.54 }
+    ];
+    notes.forEach(n => {
+      playTone(n.f, n.d, 'triangle', 0.18, n.t);
+      playTone(n.f * 1.5, n.d * 0.85, 'sine', 0.08, n.t + 0.01);
+    });
+  }
+
+  /* Screen Flow Helper with Mac-Style Spring Animation */
+  function openBingoScreen(screenName, dir = 'forward') {
+    showScreen(screenName);
+    syncGameModeSwitches('bingo');
+    const el = document.getElementById(`screen-${screenName}`);
+    if (el) {
+      el.classList.remove('bingo-flow-forward', 'bingo-flow-back');
+      void el.offsetWidth;
+      el.classList.add(dir === 'back' ? 'bingo-flow-back' : 'bingo-flow-forward');
+    }
+    if (screenName === 'bingo-hub') updateBingoSizeCardsUI();
+  }
+  window.openBingoScreen = openBingoScreen;
+
+  /* ---------------------------------------------------------
+     STEP 1: GRID SIZE SELECTION
+  --------------------------------------------------------- */
+  function getActiveBingoSize() {
+    if (bingoState.selectedOption === '5') return 5;
+    if (bingoState.selectedOption === '6') return 6;
+    return Math.max(3, Math.min(9, Number(bingoState.customSize) || 7));
+  }
+
+  function updateBingoSizeCardsUI() {
+    const opt5 = document.getElementById('bingo-opt-5');
+    const opt6 = document.getElementById('bingo-opt-6');
+    const optC = document.getElementById('bingo-opt-custom');
+    const customInput = document.getElementById('bingo-custom-size-input');
+    const customLbl = document.getElementById('bingo-custom-preview-label');
+    const customCells = document.getElementById('bingo-custom-cells-label');
+    const ctaLbl = document.getElementById('bingo-hub-cta-label');
+
+    const c = Math.max(3, Math.min(9, Number(bingoState.customSize) || 7));
+    if (customInput && document.activeElement !== customInput) customInput.value = String(c);
+    if (customLbl) customLbl.textContent = `${c} × ${c}`;
+    if (customCells) customCells.textContent = `${c * c} boxes · Numbers 1–${c * c}`;
+
+    if (opt5) opt5.classList.toggle('is-selected', bingoState.selectedOption === '5');
+    if (opt6) opt6.classList.toggle('is-selected', bingoState.selectedOption === '6');
+    if (optC) optC.classList.toggle('is-selected', bingoState.selectedOption === 'custom');
+
+    const activeN = getActiveBingoSize();
+    if (ctaLbl) ctaLbl.textContent = `Create ${activeN} × ${activeN} Board`;
+  }
+
+  window.selectBingoSizeOption = function (opt) {
+    bingoState.selectedOption = opt;
+    sfxTodPop(580);
+    updateBingoSizeCardsUI();
+  };
+
+  window.stepBingoCustomSize = function (delta) {
+    bingoState.selectedOption = 'custom';
+    bingoState.customSize = Math.max(3, Math.min(9, (Number(bingoState.customSize) || 7) + delta));
+    sfxTodPop(delta > 0 ? 640 : 480);
+    updateBingoSizeCardsUI();
+  };
+
+  window.setBingoCustomQuick = function (n) {
+    bingoState.selectedOption = 'custom';
+    bingoState.customSize = Math.max(3, Math.min(9, Number(n) || 7));
+    sfxTodPop(600);
+    updateBingoSizeCardsUI();
+  };
+
+  window.onBingoCustomSizeInput = function (clampNow) {
+    const inp = document.getElementById('bingo-custom-size-input');
+    if (!inp) return;
+    bingoState.selectedOption = 'custom';
+    const parsed = parseInt(inp.value, 10);
+    if (isNaN(parsed)) {
+      if (clampNow) inp.value = String(bingoState.customSize);
+      return;
+    }
+    const clamped = Math.max(3, Math.min(9, parsed));
+    bingoState.customSize = clamped;
+    if (clampNow) {
+      inp.value = String(clamped);
+      if (parsed < 3 || parsed > 9) showToast('Custom square must be between 3×3 and 9×9');
+    }
+    updateBingoSizeCardsUI();
+  };
+
+  window.proceedBingoToSetup = function () {
+    const n = getActiveBingoSize();
+    const total = n * n;
+    bingoState.size = n;
+    bingoState.board = Array(total).fill(null);
+    bingoState.undoStack = [];
+    bingoState.redoStack = [];
+    sfxTodTapStart();
+    openBingoScreen('bingo-setup', 'forward');
+    renderBingoSetupBoard(true);
+  };
+
+  window.backBingoToHub = function () {
+    sfxTodPop(460);
+    openBingoScreen('bingo-hub', 'back');
+  };
+
+  /* ---------------------------------------------------------
+     STEP 2: FILL EMPTY BOXES (Manual Line Order, Undo, Redo, Auto, Clear, Done)
+  --------------------------------------------------------- */
+  function getGridSizingStyle(n) {
+    const gap = n >= 8 ? 4 : n >= 6 ? 5 : 7;
+    const radius = n >= 8 ? 8 : n >= 6 ? 11 : 14;
+    const fontSize = n >= 9 ? '0.82rem' : n === 8 ? '0.92rem' : n === 7 ? '1.05rem' : n === 6 ? '1.2rem' : n === 5 ? '1.4rem' : '1.75rem';
+    return { gap, radius, fontSize };
+  }
+
+  function getNextBingoNumber() {
+    const total = bingoState.size * bingoState.size;
+    const used = new Set(bingoState.board.filter(v => v !== null));
+    for (let num = 1; num <= total; num++) {
+      if (!used.has(num)) return num;
+    }
+    return null;
+  }
+
+  function pushBingoSetupUndo() {
+    bingoState.undoStack.push(bingoState.board.slice());
+    if (bingoState.undoStack.length > 120) bingoState.undoStack.shift();
+    bingoState.redoStack = [];
+  }
+
+  function renderBingoSetupBoard(cascade = false, popIdx = -1) {
+    const grid = document.getElementById('bingo-setup-grid');
+    if (!grid) return;
+
+    const n = bingoState.size;
+    const total = n * n;
+    const filledCount = bingoState.board.filter(v => v !== null).length;
+    const nextNum = getNextBingoNumber();
+    const { gap, radius, fontSize } = getGridSizingStyle(n);
+
+    grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+    grid.style.gap = `${gap}px`;
+
+    grid.innerHTML = bingoState.board.map((val, idx) => {
+      const filled = val !== null;
+      const cls = filled ? 'bingo-cell-filled' : 'bingo-cell-empty';
+      const animCls = cascade ? 'bingo-cell-cascade' : (idx === popIdx ? 'bingo-cell-pop' : '');
+      const delayStyle = cascade ? `animation-delay:${Math.min(idx * 14, 340)}ms;` : '';
+      return `<button type="button" onclick="tapBingoSetupCell(${idx})" class="bingo-cell ${cls} ${animCls}" style="border-radius:${radius}px;font-size:${fontSize};${delayStyle}" aria-label="Box ${idx + 1}${filled ? `, number ${val}` : ', empty'}">${filled ? val : '+'}</button>`;
+    }).join('');
+
+    const sizePill = document.getElementById('bingo-setup-size-pill');
+    const countPill = document.getElementById('bingo-setup-count-pill');
+    const nextVal = document.getElementById('bingo-next-num-val');
+    const nextPill = document.getElementById('bingo-next-num-pill');
+    const hintEl = document.getElementById('bingo-setup-hint');
+    const undoBtn = document.getElementById('btn-bingo-undo');
+    const redoBtn = document.getElementById('btn-bingo-redo');
+    const clearBtn = document.getElementById('btn-bingo-clear');
+    const doneBtn = document.getElementById('btn-bingo-done');
+    const doneLbl = document.getElementById('btn-bingo-done-label');
+
+    if (sizePill) sizePill.textContent = `${n} × ${n} Board`;
+    if (countPill) countPill.textContent = `${filledCount} / ${total}`;
+    if (undoBtn) undoBtn.disabled = bingoState.undoStack.length === 0;
+    if (redoBtn) redoBtn.disabled = bingoState.redoStack.length === 0;
+    if (clearBtn) clearBtn.disabled = filledCount === 0;
+
+    if (nextNum !== null) {
+      if (nextVal) nextVal.textContent = String(nextNum);
+      if (nextPill) nextPill.classList.remove('bg-emerald-50', 'border-emerald-400');
+      if (hintEl) hintEl.textContent = 'Tap empty box in order · Tap filled box to clear';
+    } else {
+      if (nextVal) nextVal.textContent = 'Ready!';
+      if (nextPill) nextPill.classList.add('bg-emerald-50', 'border-emerald-400');
+      if (hintEl) hintEl.textContent = 'All boxes filled! Tap Done to start playing Bingo';
+    }
+
+    if (doneBtn && doneLbl) {
+      if (filledCount === total) {
+        doneBtn.className = 'btn-press w-full py-3.5 rounded-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-white font-black text-base shadow-lg shadow-emerald-600/35 border-2 border-white/90 flex items-center justify-center gap-2 transition-all';
+        doneLbl.textContent = 'Done · Start Bingo Play ▶';
+      } else {
+        doneBtn.className = 'btn-press w-full py-3.5 rounded-full bg-slate-200/90 text-slate-500 font-black text-base border-2 border-white/80 flex items-center justify-center gap-2 transition-all';
+        doneLbl.textContent = `Done (${filledCount}/${total} filled)`;
+      }
+    }
+  }
+
+  window.tapBingoSetupCell = function (idx) {
+    if (idx < 0 || idx >= bingoState.board.length) return;
+    if (bingoState.board[idx] !== null) {
+      // Tap filled box -> clear it so user can fix/reorder seamlessly
+      pushBingoSetupUndo();
+      bingoState.board[idx] = null;
+      sfxBingoClear();
+      renderBingoSetupBoard(false, idx);
+      return;
+    }
+    const nextNum = getNextBingoNumber();
+    if (nextNum === null) return;
+    pushBingoSetupUndo();
+    bingoState.board[idx] = nextNum;
+    sfxBingoPlace(nextNum);
+    renderBingoSetupBoard(false, idx);
+  };
+
+  window.undoBingoSetup = function () {
+    if (!bingoState.undoStack.length) return;
+    bingoState.redoStack.push(bingoState.board.slice());
+    bingoState.board = bingoState.undoStack.pop();
+    sfxBingoClear();
+    renderBingoSetupBoard(false);
+  };
+
+  window.redoBingoSetup = function () {
+    if (!bingoState.redoStack.length) return;
+    bingoState.undoStack.push(bingoState.board.slice());
+    bingoState.board = bingoState.redoStack.pop();
+    sfxTodPop(620);
+    renderBingoSetupBoard(false);
+  };
+
+  window.clearBingoSetup = function () {
+    if (!bingoState.board.some(v => v !== null)) return;
+    pushBingoSetupUndo();
+    bingoState.board = Array(bingoState.size * bingoState.size).fill(null);
+    sfxBingoClear();
+    renderBingoSetupBoard(false);
+    showToast('Board cleared');
+  };
+
+  function generateRandomBoard(n, prevBoard) {
+    const total = n * n;
+    const nums = Array.from({ length: total }, (_, i) => i + 1);
+    let shuffled = shuffleArray(nums);
+    if (prevBoard && prevBoard.length === total && prevBoard.every((v, i) => v === shuffled[i])) {
+      shuffled = shuffleArray(nums);
+    }
+    return shuffled;
+  }
+
+  window.autoArrangeBingo = function () {
+    pushBingoSetupUndo();
+    bingoState.board = generateRandomBoard(bingoState.size, bingoState.board);
+    sfxBingoShuffle();
+    renderBingoSetupBoard(true);
+    showToast('Random numbers arranged!');
+  };
+
+  /* ---------------------------------------------------------
+     STEP 3: PLAY MODE (Mark Numbers -> B-I-N-G-O -> Winner Scene)
+  --------------------------------------------------------- */
+  function computeCompletedBingoLines() {
+    const n = bingoState.size;
+    const m = bingoState.marked;
+    const lines = [];
+
+    // Horizontal rows
+    for (let r = 0; r < n; r++) {
+      let ok = true;
+      const cells = [];
+      for (let c = 0; c < n; c++) {
+        const idx = r * n + c;
+        cells.push(idx);
+        if (!m[idx]) ok = false;
+      }
+      if (ok) lines.push({ type: 'row', index: r, cells });
+    }
+
+    // Vertical columns
+    for (let c = 0; c < n; c++) {
+      let ok = true;
+      const cells = [];
+      for (let r = 0; r < n; r++) {
+        const idx = r * n + c;
+        cells.push(idx);
+        if (!m[idx]) ok = false;
+      }
+      if (ok) lines.push({ type: 'col', index: c, cells });
+    }
+
+    // Main diagonal (top-left -> bottom-right)
+    let okD1 = true;
+    const d1 = [];
+    for (let i = 0; i < n; i++) {
+      const idx = i * n + i;
+      d1.push(idx);
+      if (!m[idx]) okD1 = false;
+    }
+    if (okD1) lines.push({ type: 'diag1', index: 0, cells: d1 });
+
+    // Anti-diagonal (top-right -> bottom-left)
+    let okD2 = true;
+    const d2 = [];
+    for (let i = 0; i < n; i++) {
+      const idx = i * n + (n - 1 - i);
+      d2.push(idx);
+      if (!m[idx]) okD2 = false;
+    }
+    if (okD2) lines.push({ type: 'diag2', index: 0, cells: d2 });
+
+    return lines;
+  }
+
+  function renderBingoStrikeLinesSVG() {
+    const svg = document.getElementById('bingo-lines-svg');
+    if (!svg) return;
+    const n = bingoState.size;
+    const step = 100 / n;
+    const half = step / 2;
+    const strokeW = Math.max(1.6, Math.min(3.2, 13 / n));
+
+    svg.innerHTML = bingoState.completedLines.map((line) => {
+      let x1, y1, x2, y2;
+      if (line.type === 'row') {
+        x1 = half * 0.45;
+        x2 = 100 - half * 0.45;
+        y1 = y2 = line.index * step + half;
+      } else if (line.type === 'col') {
+        y1 = half * 0.45;
+        y2 = 100 - half * 0.45;
+        x1 = x2 = line.index * step + half;
+      } else if (line.type === 'diag1') {
+        x1 = y1 = half * 0.55;
+        x2 = y2 = 100 - half * 0.55;
+      } else {
+        x1 = 100 - half * 0.55;
+        y1 = half * 0.55;
+        x2 = half * 0.55;
+        y2 = 100 - half * 0.55;
+      }
+      return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#fde047" stroke-width="${strokeW.toFixed(2)}" class="bingo-strike-line" />`;
+    }).join('');
+  }
+
+  function renderBingoLettersBar(newlyLitFrom = 99) {
+    const litCount = Math.min(5, bingoState.completedLines.length);
+    for (let i = 0; i < 5; i++) {
+      const tile = document.getElementById(`bingo-let-${i}`);
+      if (!tile) continue;
+      const isLit = i < litCount;
+      tile.classList.toggle('is-lit', isLit);
+      tile.classList.remove('bingo-letter-just-lit');
+      if (isLit && i >= newlyLitFrom) {
+        void tile.offsetWidth;
+        tile.classList.add('bingo-letter-just-lit');
+      }
+    }
+  }
+
+  function renderBingoPlayBoard(popIdx = -1, cascade = false) {
+    const grid = document.getElementById('bingo-play-grid');
+    if (!grid) return;
+
+    const n = bingoState.size;
+    const total = n * n;
+    const { gap, radius, fontSize } = getGridSizingStyle(n);
+
+    const lineCellSet = new Set();
+    bingoState.completedLines.forEach(l => l.cells.forEach(c => lineCellSet.add(c)));
+
+    grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+    grid.style.gap = `${gap}px`;
+
+    grid.innerHTML = bingoState.board.map((val, idx) => {
+      const isMarked = bingoState.marked[idx];
+      const inLine = lineCellSet.has(idx);
+      const cls = inLine ? 'bingo-cell-line' : (isMarked ? 'bingo-cell-marked' : 'bingo-cell-play');
+      const animCls = cascade ? 'bingo-cell-cascade' : (idx === popIdx ? 'bingo-cell-pop' : '');
+      const delayStyle = cascade ? `animation-delay:${Math.min(idx * 12, 300)}ms;` : '';
+      return `<button type="button" onclick="tapBingoPlayCell(${idx})" class="bingo-cell ${cls} ${animCls}" style="border-radius:${radius}px;font-size:${fontSize};${delayStyle}" aria-pressed="${isMarked}" aria-label="Number ${val}${isMarked ? ', marked' : ''}">${val}</button>`;
+    }).join('');
+
+    renderBingoStrikeLinesSVG();
+
+    const markedCount = bingoState.marked.filter(Boolean).length;
+    const linesCount = bingoState.completedLines.length;
+    const sizePill = document.getElementById('bingo-play-size-pill');
+    const linesPill = document.getElementById('bingo-play-lines-pill');
+    const markedPill = document.getElementById('bingo-play-marked-pill');
+    const lastPill = document.getElementById('bingo-play-last-pill');
+    const undoBtn = document.getElementById('btn-bingo-play-undo');
+    const showWinBtn = document.getElementById('btn-bingo-show-winner');
+
+    if (sizePill) sizePill.textContent = `${n} × ${n} Play`;
+    if (linesPill) linesPill.textContent = `${Math.min(5, linesCount)} / 5 Lines`;
+    if (markedPill) markedPill.textContent = `Marked: ${markedCount}/${total}`;
+    if (lastPill) lastPill.textContent = `Last: ${bingoState.lastMarkedNum !== null ? bingoState.lastMarkedNum : '—'}`;
+    if (undoBtn) undoBtn.disabled = bingoState.playUndoStack.length === 0 || bingoState.won;
+    if (showWinBtn) showWinBtn.classList.toggle('hidden', !bingoState.won);
+  }
+
+  function initBingoPlaySession(cascade = true) {
+    const total = bingoState.size * bingoState.size;
+    bingoState.marked = Array(total).fill(false);
+    bingoState.playUndoStack = [];
+    bingoState.completedLines = [];
+    bingoState.prevLetterCount = 0;
+    bingoState.lastMarkedNum = null;
+    bingoState.won = false;
+    bingoState.startedAt = Date.now();
+    bingoState.finishedElapsedSec = 0;
+
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (modal) modal.classList.add('hidden');
+
+    renderBingoLettersBar(99);
+    renderBingoPlayBoard(-1, cascade);
+  }
+
+  window.startBingoPlayMode = function () {
+    const total = bingoState.size * bingoState.size;
+    const filledCount = bingoState.board.filter(v => v !== null).length;
+    if (filledCount < total) {
+      sfxWrong();
+      showToast(`Fill all ${total} boxes first (or tap Auto)!`);
+      return;
+    }
+    sfxGo();
+    openBingoScreen('bingo-play', 'forward');
+    initBingoPlaySession(true);
+  };
+
+  window.backBingoPlayToSetup = function () {
+    stopConfetti();
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (modal) modal.classList.add('hidden');
+    sfxTodPop(460);
+    openBingoScreen('bingo-setup', 'back');
+    renderBingoSetupBoard(false);
+  };
+
+  window.tapBingoPlayCell = function (idx) {
+    if (bingoState.won) {
+      showToast('BINGO already won! Tap New Shuffle or Reset Marks');
+      return;
+    }
+    if (idx < 0 || idx >= bingoState.marked.length) return;
+
+    bingoState.playUndoStack.push({
+      marked: bingoState.marked.slice(),
+      lastMarkedNum: bingoState.lastMarkedNum
+    });
+    if (bingoState.playUndoStack.length > 120) bingoState.playUndoStack.shift();
+
+    const nowMarked = !bingoState.marked[idx];
+    bingoState.marked[idx] = nowMarked;
+    if (nowMarked) {
+      bingoState.lastMarkedNum = bingoState.board[idx];
+    }
+
+    const prevCount = Math.min(5, bingoState.completedLines.length);
+    bingoState.completedLines = computeCompletedBingoLines();
+    const newCount = Math.min(5, bingoState.completedLines.length);
+
+    if (newCount > prevCount) {
+      const gainedLetters = BINGO_LETTERS.slice(prevCount, newCount).join('');
+      if (newCount < 5) {
+        sfxBingoLetter(newCount - 1);
+        showToast(`Line complete! You got "${gainedLetters}"!`);
+        try { if (navigator.vibrate) navigator.vibrate([40, 30, 60]); } catch (e) {}
+      }
+    } else if (nowMarked) {
+      sfxBingoMark();
+      try { if (navigator.vibrate) navigator.vibrate(22); } catch (e) {}
+    } else {
+      sfxBingoClear();
+    }
+
+    bingoState.prevLetterCount = newCount;
+    renderBingoLettersBar(prevCount);
+    renderBingoPlayBoard(idx, false);
+
+    if (newCount >= 5 && !bingoState.won) {
+      bingoState.won = true;
+      bingoState.finishedElapsedSec = Math.max(1, Math.round((Date.now() - bingoState.startedAt) / 1000));
+      renderBingoPlayBoard(idx, false);
+      sfxBingoWin();
+      try { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]); } catch (e) {}
+      launchConfetti();
+      setTimeout(() => {
+        if (state.screen === 'bingo-play' && bingoState.won) {
+          openBingoWinnerOverlay();
+        }
+      }, 540);
+    }
+  };
+
+  window.undoBingoPlay = function () {
+    if (bingoState.won || !bingoState.playUndoStack.length) return;
+    const prev = bingoState.playUndoStack.pop();
+    bingoState.marked = prev.marked;
+    bingoState.lastMarkedNum = prev.lastMarkedNum;
+    bingoState.completedLines = computeCompletedBingoLines();
+    bingoState.prevLetterCount = Math.min(5, bingoState.completedLines.length);
+    sfxBingoClear();
+    renderBingoLettersBar(99);
+    renderBingoPlayBoard(-1, false);
+  };
+
+  window.resetBingoMarks = function () {
+    stopConfetti();
+    sfxBingoClear();
+    initBingoPlaySession(false);
+    showToast('Marks cleared — same board ready!');
+  };
+
+  function formatBingoDuration(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  window.openBingoWinnerOverlay = function () {
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (!modal) return;
+    const n = bingoState.size;
+    const total = n * n;
+    const markedCount = bingoState.marked.filter(Boolean).length;
+    const linesTotal = bingoState.completedLines.length;
+
+    const sub = document.getElementById('bingo-winner-sub');
+    const stGrid = document.getElementById('bingo-win-stat-grid');
+    const stMarked = document.getElementById('bingo-win-stat-marked');
+    const stTime = document.getElementById('bingo-win-stat-time');
+
+    if (sub) {
+      const winNum = bingoState.lastMarkedNum !== null ? ` on #${bingoState.lastMarkedNum}` : '';
+      sub.textContent = `${linesTotal} lines completed${winNum}!`;
+    }
+    if (stGrid) stGrid.textContent = `${n}×${n}`;
+    if (stMarked) stMarked.textContent = `${markedCount}/${total}`;
+    if (stTime) stTime.textContent = formatBingoDuration(bingoState.finishedElapsedSec);
+
+    // Re-trigger staggered letter pop animations
+    modal.querySelectorAll('.bingo-win-letter').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+
+    modal.classList.remove('hidden');
+  };
+
+  window.closeBingoWinnerOverlay = function () {
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.playBingoNewShuffle = function () {
+    stopConfetti();
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (modal) modal.classList.add('hidden');
+    bingoState.board = generateRandomBoard(bingoState.size, bingoState.board);
+    bingoState.undoStack = [];
+    bingoState.redoStack = [];
+    sfxBingoShuffle();
+    initBingoPlaySession(true);
+    showToast('New random Bingo board ready!');
+  };
+
+  window.changeBingoSizeFromWin = function () {
+    stopConfetti();
+    const modal = document.getElementById('bingo-winner-overlay');
+    if (modal) modal.classList.add('hidden');
+    sfxTodPop(520);
+    openBingoScreen('bingo-hub', 'back');
+  };
+
+  // Initialize size card UI on load
+  window.addEventListener('load', () => {
+    updateBingoSizeCardsUI();
+  });
+})();
+</script>
+
 </body>
 </html>
