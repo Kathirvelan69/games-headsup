@@ -757,12 +757,13 @@
 
     .game-mode-switch {
       position: relative;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       padding: 4px;
+      gap: 1px;
       border-radius: 9999px;
-      width: min(100%, 408px);
+      width: min(100%, 456px);
       background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid rgba(148, 163, 184, 0.3);
       box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -776,64 +777,72 @@
       box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
+    .game-mode-switch.is-dark-glass {
+      background: rgba(20, 4, 4, 0.72);
+      border: 1.5px solid rgba(255, 68, 34, 0.42);
+      box-shadow: 0 10px 28px -8px rgba(255, 30, 0, 0.32), inset 0 1px 0 rgba(255, 110, 80, 0.2);
+    }
+
     .game-mode-thumb {
       position: absolute;
       top: 4px;
       bottom: 4px;
       left: 4px;
-      width: calc((100% - 8px) / 4);
+      width: 68px;
       border-radius: 9999px;
       background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
       box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.48);
-      transition: transform 0.46s cubic-bezier(0.34, 1.42, 0.64, 1), background 0.36s ease, box-shadow 0.36s ease;
+      transition: left 0.44s cubic-bezier(0.34, 1.38, 0.64, 1), width 0.44s cubic-bezier(0.34, 1.38, 0.64, 1), background 0.36s ease, box-shadow 0.36s ease;
       pointer-events: none;
       z-index: 1;
     }
 
     .game-mode-switch[data-mode="tod"] .game-mode-thumb {
-      transform: translateX(100%);
       background: linear-gradient(135deg, #ff2438 0%, #9b38a8 52%, #0095ff 100%);
       box-shadow: 0 6px 18px -3px rgba(255, 36, 56, 0.48);
     }
 
     .game-mode-switch[data-mode="bingo"] .game-mode-thumb {
-      transform: translateX(200%);
       background: linear-gradient(135deg, #10b981 0%, #059669 52%, #0d9488 100%);
       box-shadow: 0 6px 18px -3px rgba(16, 185, 129, 0.48);
     }
 
     .game-mode-switch[data-mode="kolly"] .game-mode-thumb {
-      transform: translateX(300%);
       background: linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #e11d48 100%);
       box-shadow: 0 6px 18px -3px rgba(234, 88, 12, 0.48);
+    }
+
+    .game-mode-switch[data-mode="tiktik"] .game-mode-thumb {
+      background: linear-gradient(135deg, #ff2a00 0%, #dc2626 55%, #991b1b 100%);
+      box-shadow: 0 0 16px rgba(255, 42, 0, 0.62);
     }
 
     .game-mode-btn {
       position: relative;
       z-index: 2;
+      flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 7px 3px;
+      padding: 6px 5.5px;
       border-radius: 9999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       white-space: nowrap;
       transition: color 0.28s ease, transform 0.16s ease;
       cursor: pointer;
     }
     @media (min-width: 390px) {
       .game-mode-btn {
-        font-size: 11px;
-        padding: 7px 6px;
+        font-size: 10.5px;
+        padding: 7px 7.5px;
       }
     }
     @media (min-width: 460px) {
       .game-mode-btn {
         font-size: 11.5px;
-        padding: 7px 8px;
+        padding: 7px 10px;
       }
     }
     .game-mode-btn:active {
@@ -1461,6 +1470,239 @@
       }
     }
 
+
+    /* =========================================================
+       TIK TIK (BomT) — DOT MATRIX PATTERNS, TIME TO PLAY, GLIMPSE & BLAST
+    ========================================================= */
+    #tiktik-loader-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #smart-switch-morph.is-tiktik-loader #tiktik-loader-canvas {
+      display: block;
+    }
+    #smart-switch-morph.is-tiktik-loader .smart-morph-bg {
+      opacity: 1;
+      background: #030101;
+    }
+    #smart-switch-morph.is-tiktik-loader .smart-morph-card {
+      transform: scale(1) translateY(-10vh);
+      opacity: 1;
+      background: rgba(16, 4, 4, 0.56);
+      border-color: rgba(255, 94, 20, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 38px rgba(255, 42, 0, 0.34), inset 0 1px 0 rgba(255, 180, 120, 0.18);
+      animation: tiktikLoaderCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes tiktikLoaderCardEnter {
+      0%   { opacity: 0; transform: scale(0.76) translateY(-6vh); }
+      65%  { opacity: 1; transform: scale(1.03) translateY(-10vh); }
+      100% { opacity: 1; transform: scale(1) translateY(-10vh); }
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #smart-switch-morph.is-tiktik-loader .smart-morph-card {
+        transform: scale(1) translateY(0);
+        animation: todLoaderCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+    }
+
+    #screen-tiktik {
+      background: #030101;
+      color: #ffffff;
+      touch-action: none;
+    }
+
+    #tiktik-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* Subtle CRT scanline veneer for authentic LED matrix vibe */
+    #screen-tiktik::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.14) 3px,
+        rgba(0, 0, 0, 0.14) 4px
+      );
+      opacity: 0.5;
+    }
+
+    /* Floating Retro Arcade "TIME TO PLAY ▶" SVG Badge (matching reference image) */
+    @keyframes tiktikBadgeFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-8px) scale(1.025); }
+    }
+    .tiktik-ttp-badge {
+      width: min(86vw, 356px);
+      height: auto;
+      display: block;
+      animation: tiktikBadgeFloat 2.9s ease-in-out infinite;
+      filter:
+        drop-shadow(0 0 18px rgba(255, 42, 0, 0.44))
+        drop-shadow(0 12px 26px rgba(0, 0, 0, 0.88));
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+    #tiktik-idle-layer:active .tiktik-ttp-badge {
+      transform: scale(0.94);
+    }
+
+    /* Soft dark radial halo behind running topic word so every bright LED pattern stays readable */
+    .tiktik-word-halo {
+      padding: 18px 24px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(3, 1, 1, 0.82) 0%, rgba(3, 1, 1, 0.42) 55%, rgba(3, 1, 1, 0) 80%);
+    }
+
+    .tiktik-word-display {
+      font-size: clamp(2.1rem, 9.5vw, 4.9rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 14px rgba(255, 68, 34, 0.78),
+        0 0 38px rgba(255, 30, 0, 0.50),
+        0 4px 20px rgba(0, 0, 0, 0.95);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    @keyframes tiktikWordGlimpse {
+      0%   { transform: translate(0, 0) skewX(0deg); text-shadow: 0 0 14px rgba(255, 68, 34, 0.72); }
+      25%  { transform: translate(-4px, 1px) skewX(-5deg); text-shadow: -3px 0 #ff1a00, 3px 0 #ffb703, 0 0 26px rgba(255, 120, 0, 0.95); }
+      55%  { transform: translate(4px, -1px) skewX(4deg); text-shadow: 3px 0 #ff003c, -3px 0 #ffffff, 0 0 28px rgba(255, 40, 0, 0.95); }
+      100% { transform: translate(0, 0) skewX(0deg); text-shadow: 0 0 14px rgba(255, 68, 34, 0.72); }
+    }
+    .tiktik-word-glimpse {
+      animation: tiktikWordGlimpse 0.28s steps(3) forwards;
+    }
+
+    /* Bomb Blast Screen Shake & RGB Matrix Glitch */
+    @keyframes tiktikScreenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      8%  { transform: translate3d(-12px, 8px, 0) rotate(-0.8deg); }
+      16% { transform: translate3d(14px, -10px, 0) rotate(0.9deg); }
+      24% { transform: translate3d(-10px, -6px, 0) rotate(-0.6deg); }
+      32% { transform: translate3d(11px, 9px, 0) rotate(0.6deg); }
+      42% { transform: translate3d(-7px, 5px, 0); }
+      54% { transform: translate3d(6px, -5px, 0); }
+      68% { transform: translate3d(-4px, 3px, 0); }
+      82% { transform: translate3d(3px, -2px, 0); }
+    }
+    .tiktik-shake {
+      animation: tiktikScreenShake 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes tiktikBoomGlitch {
+      0%, 100% {
+        transform: translate(0, 0) skewX(0deg);
+        text-shadow: -3px 0 #ff003c, 3px 0 #00fff2, 0 0 28px rgba(255, 60, 0, 0.95);
+        clip-path: inset(0 0 0 0);
+      }
+      12% {
+        transform: translate(-6px, 2px) skewX(-6deg);
+        text-shadow: -6px 0 #ff003c, 6px 0 #00fff2, 0 0 40px #ffffff;
+        clip-path: inset(8% 0 42% 0);
+      }
+      24% {
+        transform: translate(6px, -3px) skewX(7deg);
+        text-shadow: 6px 0 #ff5500, -6px 0 #00fff2, 0 0 36px #ff1a00;
+        clip-path: inset(52% 0 10% 0);
+      }
+      38% {
+        transform: translate(-3px, 1px) skewX(-3deg);
+        text-shadow: -4px 0 #ff003c, 4px 0 #fde047, 0 0 30px #ff2a00;
+        clip-path: inset(0 0 0 0);
+      }
+      62% {
+        transform: translate(4px, -1px) skewX(3deg);
+        text-shadow: 4px 0 #ff003c, -4px 0 #00fff2, 0 0 28px #ff5500;
+        clip-path: inset(28% 0 34% 0);
+      }
+      76% {
+        transform: translate(0, 0) skewX(0deg);
+        text-shadow: -3px 0 #ff003c, 3px 0 #00fff2, 0 0 26px rgba(255, 42, 0, 0.9);
+        clip-path: inset(0 0 0 0);
+      }
+    }
+    .tiktik-boom-text {
+      font-size: clamp(3.6rem, 16vw, 7.2rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #ffffff;
+      animation: tiktikBoomGlitch 1.2s steps(2, end) infinite;
+    }
+
+    @keyframes tiktikSliceTear {
+      0%, 100% { opacity: 0; transform: translateX(0); }
+      15% { opacity: 0.85; transform: translateX(-18px); }
+      30% { opacity: 0.4; transform: translateX(22px); }
+      45% { opacity: 0.9; transform: translateX(-10px); }
+      60% { opacity: 0; transform: translateX(12px); }
+    }
+    .tiktik-glitch-slice {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, rgba(255, 0, 60, 0.55), rgba(255, 255, 255, 0.45), rgba(0, 255, 242, 0.42));
+      mix-blend-mode: screen;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .tiktik-slice-run {
+      animation: tiktikSliceTear 0.65s steps(4) 2;
+    }
+
+    @keyframes tiktikFlashFade {
+      0%   { opacity: 0.92; }
+      22%  { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    #tiktik-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 28%, #ff2a00 68%, #000000 100%);
+    }
+    .tiktik-flash-go {
+      animation: tiktikFlashFade 0.85s ease-out forwards;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .tiktik-ttp-badge {
+        width: min(50vh, 265px);
+      }
+      .tiktik-word-display {
+        font-size: clamp(1.9rem, 12vh, 3.8rem);
+      }
+      .tiktik-boom-text {
+        font-size: clamp(2.8rem, 18vh, 5rem);
+      }
+    }
+
     /* =========================================================
        TRUTH OR DARE — FIGMA DESIGN SYSTEM & SMART SLIDE CAROUSELS
     ========================================================= */
@@ -1762,6 +2004,9 @@
           </button>
           <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
             <span>Kollywood</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tiktik')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Tik Tik</span>
           </button>
         </div>
       </div>
@@ -2114,6 +2359,7 @@
   ========================================================= -->
   <div id="smart-switch-morph" onclick="skipSmartLoader()" role="status" aria-live="polite" title="Tap to skip">
     <div id="smart-morph-bg" class="smart-morph-bg"></div>
+    <canvas id="tiktik-loader-canvas" aria-hidden="true"></canvas>
     <div id="smart-emoji-layer"></div>
     <div id="smart-morph-card" class="smart-morph-card">
       <div id="smart-morph-hero-emoji" class="hidden text-5xl mb-2 leading-none select-none">😈</div>
@@ -2145,6 +2391,9 @@
         </button>
         <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-white/80 hover:text-white" role="tab" aria-selected="false">
           <span>Kollywood</span>
+        </button>
+        <button type="button" onclick="switchGameMode('tiktik')" class="game-mode-btn text-white/80 hover:text-white" role="tab" aria-selected="false">
+          <span>Tik Tik</span>
         </button>
       </div>
     </header>
@@ -2384,6 +2633,9 @@
           </button>
           <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
             <span>Kollywood</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tiktik')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Tik Tik</span>
           </button>
         </div>
       </div>
@@ -2645,6 +2897,9 @@
           <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-white" role="tab" aria-selected="true">
             <span>Kollywood</span>
           </button>
+          <button type="button" onclick="switchGameMode('tiktik')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Tik Tik</span>
+          </button>
         </div>
       </div>
     </header>
@@ -2702,6 +2957,165 @@
         </button>
       </div>
     </footer>
+  </section>
+
+
+  <!-- =========================================================
+       TIK TIK (BomT) — DOT MATRIX PASS-THE-BOMB GAME
+  ========================================================= -->
+  <section id="screen-tiktik" class="hidden h-full w-full flex-col relative overflow-hidden">
+    <!-- Live Fullscreen LED Dot-Matrix Canvas (Wave, Fireworks, Glimpses, Blast & Matrix Rain) -->
+    <canvas id="tiktik-canvas" aria-hidden="true"></canvas>
+
+    <!-- White/Orange Detonation Flash -->
+    <div id="tiktik-flash" aria-hidden="true"></div>
+
+    <!-- Matrix Glitch Tear Slices (activated on Bomb Blast) -->
+    <div id="tiktik-slices" class="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
+      <div class="tiktik-glitch-slice" style="top:18%;height:14px;"></div>
+      <div class="tiktik-glitch-slice" style="top:42%;height:26px;"></div>
+      <div class="tiktik-glitch-slice" style="top:64%;height:12px;"></div>
+      <div class="tiktik-glitch-slice" style="top:79%;height:20px;"></div>
+    </div>
+
+    <!-- IDLE PHASE HEADER (ONLY shown on TAP TO PLAY Home screen — hidden completely while game runs!) -->
+    <header id="tiktik-header" class="relative z-20 shrink-0 safe-area pb-0 flex flex-col gap-2 max-w-xl w-full mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 to-orange-600 border border-red-400/50 shadow-[0_0_16px_rgba(255,42,0,0.5)] flex items-center justify-center text-sm" aria-hidden="true">
+            💣
+          </div>
+          <div class="leading-tight">
+            <div class="text-sm sm:text-base font-black tracking-wide text-white" style="text-shadow: 0 0 12px rgba(255,42,0,0.7);">Tik Tik (BomT)</div>
+            <span class="text-[9.5px] font-bold uppercase tracking-widest text-red-300/75">Pass the Bomb · Loop</span>
+          </div>
+        </div>
+        <button id="btn-sound-tiktik" type="button" onclick="toggleSound()" class="btn-press w-9 h-9 rounded-2xl bg-red-950/60 border border-red-500/40 shadow-sm flex items-center justify-center" title="Toggle Sound" aria-label="Toggle Sound"></button>
+      </div>
+
+      <!-- 5-Tab Smart Switch -->
+      <div class="flex justify-center">
+        <div id="switch-tiktik" class="game-mode-switch is-dark-glass" data-mode="tiktik" role="tablist" aria-label="Switch Game Mode">
+          <div class="game-mode-thumb"></div>
+          <button type="button" onclick="switchGameMode('headsup')" class="game-mode-btn text-white/75 hover:text-white" role="tab" aria-selected="false">
+            <span>Heads Up</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tod')" class="game-mode-btn text-white/75 hover:text-white" role="tab" aria-selected="false">
+            <span>Truth or Dare</span>
+          </button>
+          <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-white/75 hover:text-white" role="tab" aria-selected="false">
+            <span>Bingo</span>
+          </button>
+          <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-white/75 hover:text-white" role="tab" aria-selected="false">
+            <span>Kollywood</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tiktik')" class="game-mode-btn text-white" role="tab" aria-selected="true">
+            <span>Tik Tik</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PHASE 1: IDLE — RETRO "TIME TO PLAY ▶" BADGE OVER RANDOM DOT-MATRIX ANIMATION -->
+    <div id="tiktik-idle-layer" onclick="startTikTikGame()" role="button" tabindex="0" aria-label="Time to play Tik Tik Bomb" class="relative z-10 flex-1 flex flex-col items-center justify-start pt-[7vh] sm:pt-[9vh] px-6 text-center cursor-pointer">
+      <svg viewBox="0 0 326 196" class="tiktik-ttp-badge" aria-hidden="true">
+        <defs>
+          <filter id="ttp-pink-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.4" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Outer thin fiery rim + solid dark block silhouette with stepped pixel right edge & subtle bottom notch -->
+        <path d="M16,16 H256 L266,24 V70 H273 V78 H280 V85 H287 V92 H294 V99 H301 V106 H308 V114 H314 V134 H308 V142 H301 V149 H294 V156 H287 V163 H280 V170 H273 V178 H263 L257,183 H82 V173 H74 V183 H22 L15,175 V51 H20 V43 H15 V16 Z"
+              fill="#140909" stroke="rgba(255, 86, 36, 0.72)" stroke-width="2.5" stroke-linejoin="miter" />
+
+        <!-- Subtle 3D dark inner drop plane -->
+        <path d="M22,22 H253 L260,28 V74 H267 V82 H274 V89 H281 V96 H288 V103 H295 V110 H302 V117 H308 V131 H302 V138 H295 V145 H288 V152 H281 V159 H274 V166 H267 V174 H258 H88 V167 H68 V174 H24 L20,170 V24 Z"
+              fill="#100606" />
+
+        <!-- Row 1: Chunky white chamfered "TIME TO" -->
+        <g fill="#ffffff" fill-rule="evenodd">
+          <!-- T -->
+          <path d="M26,27 H58 V37 H48 V70 H36 V37 H26 Z" />
+          <!-- I -->
+          <path d="M65,27 H83 V36 H79 V61 H83 V70 H65 V61 H69 V36 H65 Z" />
+          <!-- M -->
+          <path d="M90,27 H101 L109,46 L117,27 H128 V70 H118 V44 L112,58 H106 L100,44 V70 H90 Z" />
+          <!-- E -->
+          <path d="M135,27 H163 V37 H146 V44 H160 V53 H146 V60 H163 V70 H135 Z" />
+          <!-- T -->
+          <path d="M179,27 H211 V37 H201 V70 H189 V37 H179 Z" />
+          <!-- O -->
+          <path d="M223,27 H243 L248,32 V65 L243,70 H223 L218,65 V32 Z M229,37 V60 H237 V37 Z" />
+        </g>
+
+        <!-- Row 2: Tall bold white chamfered "PLAY" -->
+        <g fill="#ffffff" fill-rule="evenodd">
+          <!-- P -->
+          <path d="M26,80 H67 L76,89 V126 L67,135 H45 V164 H26 Z M45,98 V117 H57 V98 Z" />
+          <!-- L -->
+          <path d="M84,80 H103 V145 H130 V164 H84 Z" />
+          <!-- A -->
+          <path d="M148,80 H180 L190,90 V164 H171 V136 H157 V164 H138 V90 Z M157,98 V118 H171 V98 Z" />
+          <!-- Y -->
+          <path d="M198,80 H217 V114 H231 V80 H250 V122 L241,131 H233 V164 H215 V131 H207 L198,122 Z" />
+        </g>
+
+        <!-- Stepped Pixel Magenta Play Arrow (▶) tucked right of PLAY -->
+        <g fill="#ec008c" filter="url(#ttp-pink-glow)">
+          <rect x="256" y="83"  width="6.5" height="78" />
+          <rect x="262" y="89"  width="6.5" height="66" />
+          <rect x="268" y="95"  width="6.5" height="54" />
+          <rect x="274" y="101" width="6.5" height="42" />
+          <rect x="280" y="107" width="6.5" height="30" />
+          <rect x="286" y="113" width="6.5" height="18" />
+          <rect x="292" y="118" width="6.5" height="8" />
+        </g>
+      </svg>
+
+      <div class="mt-3 px-4 py-1 rounded-full bg-black/55 border border-red-500/35 backdrop-blur-sm text-[10.5px] font-bold tracking-widest uppercase text-red-200/85">
+        1,300+ Topics · Random 7s – 3:30
+      </div>
+    </div>
+
+    <!-- PHASE 2: ACTIVE RUNNING — ULTRA CLEAN, ONLY THE WORD, ZERO INTERACTION -->
+    <div id="tiktik-run-layer" class="hidden absolute inset-0 z-10 flex-col items-center justify-center px-6 text-center select-none" aria-live="polite">
+      <div class="tiktik-word-halo max-w-xl">
+        <h2 id="tiktik-word-text" class="tiktik-word-display"></h2>
+      </div>
+    </div>
+
+    <!-- PHASE 3: BOMB BLAST + MATRIX GLITCH + 8-SECOND LOOP WINDOW (ONLY DOUBLE TAP & SWIPE ACTIVE) -->
+    <div id="tiktik-blast-layer" class="hidden absolute inset-0 z-20 flex-col items-center justify-between safe-area text-center select-none" style="touch-action:none;">
+      <div class="pt-4">
+        <div id="tiktik-blast-prev-word" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-amber-200/75 px-3 py-1 rounded-full bg-black/50 border border-red-500/30"></div>
+      </div>
+
+      <div class="flex flex-col items-center justify-center px-4">
+        <div class="text-5xl sm:text-6xl mb-1 select-none drop-shadow-[0_0_24px_rgba(255,42,0,0.9)]">💥</div>
+        <div class="tiktik-boom-text">BOOM!</div>
+        <div class="mt-2 px-4 py-1 rounded-full bg-red-600/85 border border-yellow-300/70 text-xs sm:text-sm font-black uppercase tracking-widest text-white shadow-[0_0_24px_rgba(255,30,0,0.7)]">
+          YOU ARE OUT!
+        </div>
+      </div>
+
+      <!-- 8-Second Loop Countdown & Touch Gestures Hint -->
+      <div class="w-full max-w-xs space-y-2.5 pb-2">
+        <div class="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-200">
+          Next word in <span id="tiktik-cooldown-sec" class="text-white text-base">8</span>s
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/15 border border-red-400/40 overflow-hidden">
+          <div id="tiktik-cooldown-bar" class="h-full w-full rounded-full bg-gradient-to-r from-yellow-300 via-orange-500 to-red-600 transition-none"></div>
+        </div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-white/70 bg-black/45 border border-white/15 rounded-full py-1.5 px-3">
+          Double Tap: Home &nbsp;·&nbsp; Swipe: Next
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- =========================================================
@@ -3807,7 +4221,7 @@
 
     function syncSoundButtons() {
       const svg = renderBotIcon(state.soundEnabled ? 'ui-sound-on' : 'ui-sound-off', 'w-7 h-5');
-      ['btn-sound-home', 'btn-sound-folder', 'btn-sound-bingo-hub', 'btn-sound-bingo-setup', 'btn-sound-bingo-play', 'btn-sound-kolly'].forEach(id => {
+      ['btn-sound-home', 'btn-sound-folder', 'btn-sound-bingo-hub', 'btn-sound-bingo-setup', 'btn-sound-bingo-play', 'btn-sound-kolly', 'btn-sound-tiktik'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = svg;
       });
@@ -4637,6 +5051,15 @@
       if (state.screen === 'tod-choice' && todInGamePlayerCarousel) {
         todInGamePlayerCarousel.applyLayout();
       }
+      if (typeof positionAllSwitchThumbs === 'function') {
+        positionAllSwitchThumbs();
+      }
+      if (state.screen === 'tiktik' && typeof resizeTikTikCanvas === 'function') {
+        resizeTikTikCanvas();
+      }
+      if (smartLoaderCtrl && smartLoaderCtrl.active && smartLoaderCtrl.loaderClass === 'is-tiktik-loader' && typeof resizeTikTikLoaderCanvas === 'function') {
+        resizeTikTikLoaderCanvas();
+      }
       if (confetti.running) {
         resizeConfettiCanvas();
       }
@@ -4937,10 +5360,14 @@
         'home', 'folder', 'ready', 'game', 'results',
         'tod-hub', 'tod-players', 'tod-avatars', 'tod-choice', 'tod-card',
         'bingo-hub', 'bingo-setup', 'bingo-play',
-        'kolly'
+        'kolly',
+        'tiktik'
       ];
       if ((state.screen === 'results' || state.screen === 'bingo-play') && name !== state.screen) {
         stopConfetti();
+      }
+      if (state.screen === 'tiktik' && name !== 'tiktik' && typeof stopTikTikEngine === 'function') {
+        stopTikTikEngine();
       }
       state.screen = name;
       screens.forEach(s => {
@@ -4957,6 +5384,10 @@
       if (name === 'home') {
         renderCarousel();
       }
+      // Recalculate active switch pill thumb width after target screen is visible
+      requestAnimationFrame(() => {
+        if (typeof positionAllSwitchThumbs === 'function') positionAllSwitchThumbs();
+      });
     }
 
     function applyFolderInteriorTheme(title) {
@@ -6711,21 +7142,42 @@
     let todPlayerCarousel = null;
     let todInGamePlayerCarousel = null;
 
+    function positionSwitchThumb(el) {
+      if (!el || el.offsetWidth === 0) return;
+      const thumb = el.querySelector('.game-mode-thumb');
+      const mode = el.getAttribute('data-mode') || 'headsup';
+      const modes = ['headsup', 'tod', 'bingo', 'kolly', 'tiktik'];
+      const idx = Math.max(0, modes.indexOf(mode));
+      const btns = el.querySelectorAll('.game-mode-btn');
+      const activeBtn = btns[idx];
+      if (!thumb || !activeBtn || activeBtn.offsetWidth === 0) return;
+      thumb.style.left = `${activeBtn.offsetLeft}px`;
+      thumb.style.width = `${activeBtn.offsetWidth}px`;
+    }
+
+    function positionAllSwitchThumbs() {
+      ['switch-home', 'switch-tod', 'switch-bingo', 'switch-kolly', 'switch-tiktik'].forEach(id => {
+        positionSwitchThumb(document.getElementById(id));
+      });
+    }
+
     function syncGameModeSwitches(mode) {
-      ['switch-home', 'switch-tod', 'switch-bingo', 'switch-kolly'].forEach(id => {
+      ['switch-home', 'switch-tod', 'switch-bingo', 'switch-kolly', 'switch-tiktik'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.setAttribute('data-mode', mode);
         const btns = el.querySelectorAll('.game-mode-btn');
-        if (btns.length === 4) {
+        if (btns.length === 5) {
           const isGlass = el.classList.contains('is-glass');
-          const inactiveCls = isGlass ? 'text-white/80 hover:text-white' : 'text-slate-600 hover:text-slate-900';
-          const modes = ['headsup', 'tod', 'bingo', 'kolly'];
+          const isDark = el.classList.contains('is-dark-glass');
+          const inactiveCls = (isGlass || isDark) ? 'text-white/75 hover:text-white' : 'text-slate-600 hover:text-slate-900';
+          const modes = ['headsup', 'tod', 'bingo', 'kolly', 'tiktik'];
           btns.forEach((btn, idx) => {
             const active = mode === modes[idx];
             btn.className = `game-mode-btn ${active ? 'text-white' : inactiveCls}`;
             btn.setAttribute('aria-selected', String(active));
           });
+          positionSwitchThumb(el);
         }
       });
     }
@@ -6774,6 +7226,7 @@
       const clsToRemove = smartLoaderCtrl.loaderClass;
       smartLoaderCtrl.loaderClass = '';
 
+      if (typeof stopTikTikLoaderCanvas === 'function') stopTikTikLoaderCanvas();
       if (overlay) overlay.classList.remove('is-running');
       const delay = instant ? 180 : 280;
       smartLoaderCtrl.finishTimeout = setTimeout(() => {
@@ -6891,7 +7344,7 @@
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
-      overlay.classList.remove('is-bingo-loader', 'is-kolly-loader');
+      overlay.classList.remove('is-bingo-loader', 'is-kolly-loader', 'is-tiktik-loader');
       overlay.classList.add('is-tod-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
@@ -6983,7 +7436,7 @@
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
-      overlay.classList.remove('is-tod-loader', 'is-kolly-loader');
+      overlay.classList.remove('is-tod-loader', 'is-kolly-loader', 'is-tiktik-loader');
       overlay.classList.add('is-bingo-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
@@ -7115,7 +7568,7 @@
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
-      overlay.classList.remove('is-tod-loader', 'is-bingo-loader');
+      overlay.classList.remove('is-tod-loader', 'is-bingo-loader', 'is-tiktik-loader');
       overlay.classList.add('is-kolly-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
@@ -7184,12 +7637,112 @@
       todLoaderProgressRaf = requestAnimationFrame(updateFrame);
     }
 
+    const TIKTIK_LOADER_STEPS = [
+      { emoji: '💣', text: 'Arming Tik Tik (BomT)...' },
+      { emoji: '🔴', text: 'Syncing LED dot-matrix...' },
+      { emoji: '⚡', text: 'Loading 1,300+ topics...' },
+      { emoji: '💥', text: 'Time to play!' }
+    ];
+
+    function runTikTikLoader(onComplete) {
+      clearTodLoaderTimers();
+      const overlay = document.getElementById('smart-switch-morph');
+      const card = document.getElementById('smart-morph-card');
+      const emojiLayer = document.getElementById('smart-emoji-layer');
+      const heroEmoji = document.getElementById('smart-morph-hero-emoji');
+      const title = document.getElementById('smart-morph-title');
+      const sub = document.getElementById('smart-morph-sub');
+      const progWrap = document.getElementById('smart-morph-progress-wrap');
+      const progBar = document.getElementById('smart-morph-progress-bar');
+      const skipHint = document.getElementById('smart-morph-skip-hint');
+
+      if (!overlay || !card) {
+        if (typeof openTikTikScreen === 'function') openTikTikScreen();
+        onComplete();
+        return;
+      }
+
+      const DURATION_MS = 2300;
+      if (emojiLayer) emojiLayer.innerHTML = '';
+      card.style.background = '';
+      card.classList.remove('smart-morph-animate');
+      overlay.classList.remove('is-tod-loader', 'is-bingo-loader', 'is-kolly-loader');
+      overlay.classList.add('is-tiktik-loader', 'is-running');
+
+      if (heroEmoji) heroEmoji.classList.remove('hidden');
+      if (sub) sub.classList.remove('hidden');
+      if (progWrap) progWrap.classList.remove('hidden');
+      if (skipHint) skipHint.classList.remove('hidden');
+      if (title) {
+        title.className = 'text-2xl sm:text-3xl font-black tracking-wider leading-tight text-center px-3 drop-shadow';
+        title.textContent = 'Tik Tik (BomT)';
+      }
+
+      smartLoaderCtrl.active = true;
+      smartLoaderCtrl.loaderClass = 'is-tiktik-loader';
+      smartLoaderCtrl.onComplete = onComplete;
+      smartLoaderCtrl.prepareScreen = () => {
+        if (typeof openTikTikScreen === 'function') openTikTikScreen();
+      };
+
+      // Boot full-screen fiery red/orange/amber random LED dot-matrix animation!
+      if (typeof startTikTikLoaderCanvas === 'function') {
+        startTikTikLoaderCanvas();
+      }
+
+      let wave = 0;
+      todLoaderInterval = setInterval(() => {
+        if (!smartLoaderCtrl.active) return;
+        wave++;
+        if (wave % 2 === 0) playTone(wave % 4 === 0 ? 860 : 620, 0.042, 'square', 0.04);
+      }, 170);
+
+      const startTime = performance.now();
+      let lastStepIdx = -1;
+
+      const updateFrame = (now) => {
+        if (!smartLoaderCtrl.active) return;
+        const elapsed = now - startTime;
+        const pct = Math.min(1, elapsed / DURATION_MS);
+
+        if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
+
+        const stepIdx = Math.min(TIKTIK_LOADER_STEPS.length - 1, Math.floor(pct * TIKTIK_LOADER_STEPS.length));
+        if (stepIdx !== lastStepIdx) {
+          lastStepIdx = stepIdx;
+          const st = TIKTIK_LOADER_STEPS[stepIdx];
+          if (heroEmoji) {
+            heroEmoji.textContent = st.emoji;
+            heroEmoji.classList.remove('hero-emoji-pop');
+            void heroEmoji.offsetWidth;
+            heroEmoji.classList.add('hero-emoji-pop');
+          }
+          if (sub) sub.textContent = st.text;
+        }
+
+        if (smartLoaderCtrl.prepareScreen && elapsed >= DURATION_MS - 300) {
+          const prep = smartLoaderCtrl.prepareScreen;
+          smartLoaderCtrl.prepareScreen = null;
+          prep();
+        }
+
+        if (elapsed < DURATION_MS) {
+          todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+        } else {
+          finishSmartLoader(false);
+        }
+      };
+
+      todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+    }
+
     function switchGameMode(targetMode) {
       if (todState.isSwitching) return;
       if (targetMode === 'headsup' && state.screen === 'home') return;
       if (targetMode === 'tod' && state.screen === 'tod-hub') return;
       if (targetMode === 'bingo' && state.screen === 'bingo-hub') return;
       if (targetMode === 'kolly' && state.screen === 'kolly') return;
+      if (targetMode === 'tiktik' && state.screen === 'tiktik') return;
 
       const mineModal = document.getElementById('tod-mine');
       if (mineModal) mineModal.hidden = true;
@@ -7201,7 +7754,7 @@
       todState.isSwitching = true;
       todState.activeMode = targetMode;
       syncGameModeSwitches(targetMode);
-      playTone(targetMode === 'kolly' ? 660 : targetMode === 'bingo' ? 620 : targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
+      playTone(targetMode === 'tiktik' ? 760 : targetMode === 'kolly' ? 660 : targetMode === 'bingo' ? 620 : targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
 
       if (targetMode === 'tod') {
         runTodEmojiPopLoader(() => {
@@ -7219,6 +7772,13 @@
 
       if (targetMode === 'kolly') {
         runKollyLoader(() => {
+          todState.isSwitching = false;
+        });
+        return;
+      }
+
+      if (targetMode === 'tiktik') {
+        runTikTikLoader(() => {
           todState.isSwitching = false;
         });
         return;
@@ -8207,7 +8767,7 @@ const L = s => s.split(';').map(x => x.split('|'));
 TOD_PACKS.splice(0, TOD_PACKS.length, ...[
 ['fun','Fun','Ice breaker','#f59e0b','Break the ice and kick off the night'],
 ['soft','Soft','Warm up','#10b981','Light challenges to warm things up'],
-['hard','Hard','Extreme','#be123c','All Hard & Extreme truth & Bold dares'],
+['hard','Hard','Hot & Extreme','#be123c','All Hard & Extreme truth & Bold dares'],
 ['spin','Let it Spin','Random','#9333ea','Spins a player name & gives a Truth or Dare directly'],
 ['mine','My Dares','Yours','#059669','Your own saved truths and dares'],
 ['truth','Truth Only','No dares','#0095ff','Chill, unhinged, never have I ever and more']
@@ -8328,7 +8888,7 @@ window.todBank = bank;
 <script>
 /* 20+ Hard, distinct Extreme, new player lobby */
 (() => {
-TOD_PACKS.forEach(p => { if (p.id === 'hard') p.tag = '18+ · Hot & Extreme'; });
+TOD_PACKS.forEach(p => { if (p.id === 'hard') p.tag = 'Hot & Extreme'; });
 const L = s => s.split(';').map(x => x.split('|'));
 const build = (frames, items, settings) => frames.flatMap(f => items.flatMap(t => settings.map(s =>
   [`${s[0]}, ${f[0].replace('#', t[0])}`, `${s[1]}, ${f[1].replace('#', t[1])}`])));
@@ -8352,7 +8912,7 @@ L(`Eyes closed first|Mudhalla kanna moodi;Own the floor|Medai unnodadhu;No giggl
 const play = openTodChoicePreview; let ok20 = false;
 openTodChoicePreview = function () {
   const id = TOD_PACKS[todState.packIndex].id;
-  if ((id === 'hard' || id === 'spin') && !ok20) { ok20 = true; return showToast('Includes 18+ Hot & Extreme content. Tap Start again to confirm'); }
+  if ((id === 'hard' || id === 'spin') && !ok20) { ok20 = true; return showToast('Includes Hot & Extreme content. Tap Start again to confirm'); }
   try { localStorage.setItem('todCrew', JSON.stringify(todState.players)); } catch (e) {}
   play();
 };
@@ -11396,6 +11956,1305 @@ $('tp').addEventListener('click', e => {
       updateKollyScoreBar();
     }
   };
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   TIK TIK (BomT) — PASS-THE-BOMB DOT MATRIX GAME ENGINE
+   - 1347 unique topics (no repeats until deck exhausted)
+   - Idle screen: transparent bold TAP TO PLAY over live LED dot-matrix wave + fireworks
+   - Running screen: strictly clean word only (ZERO touch interaction!)
+   - Random timer every round: 7s to 3:00 (and sometimes up to 3:30 / 210s)
+   - Random LED matrix glimpse flashes during countdown
+   - Bomb blast: shockwave, fiery pixel burst, matrix rain, RGB glitch, SFX & vibration
+   - 8s post-bomb loop window: Double-Tap -> Home, Swipe -> Next Word immediately
+========================================================= */
+(() => {
+  const TIKTIK_TOPICS = ["Loud Object", "Transport", "Car Company Name", "Movie Character Name", "Pack a School Bag", "Pack a Lunch Box", "Bike Company Name", "Airline Name", "Train Name in India", "Two-Wheeler Model", "Electric Vehicle Brand", "SUV Car Model", "Sports Car Brand", "Luxury Car Brand", "Bicycle Brand", "Tyre Brand", "Helmet Brand", "Cab / Ride-Share App", "Highway Name in India", "Metro Station in Chennai", "Part of a Car", "Part of a Bicycle", "Thing Inside a Car Glovebox", "Traffic Sign", "Flying Transport", "Water Transport", "Construction Vehicle", "Emergency Vehicle", "Something with Wheels", "Public Transport Item", "Thing in a Kitchen", "Thing in a Bathroom", "Thing in a Bedroom", "Thing on a Study Table", "Thing Inside a Fridge", "Thing Inside a Freezer", "Thing Under the Bed", "Thing on a Terrace", "Thing in a Balcony", "Thing Inside a Wardrobe", "Thing in a Handbag", "Thing in a Wallet", "Thing in a Pocket", "Thing in a Pencil Box", "Thing in a First-Aid Kit", "Thing in a Tool Box", "Thing in a Sewing Kit", "Thing in a Makeup Pouch", "Thing in a Living Room", "Thing in a Garage", "Thing at a Washbasin", "Thing on a Dining Table", "Thing You Plug Into a Socket", "Thing with Buttons", "Thing with a Zipper", "Thing with a Lid", "Thing with a Handle", "Thing with a Mirror", "Thing with Strings", "Thing with Gears", "Thing Made of Glass", "Thing Made of Wood", "Thing Made of Metal", "Thing Made of Plastic", "Thing Made of Rubber", "Thing Made of Paper", "Thing Made of Clay", "Thing Made of Cloth", "Thing Made of Leather", "Thing Made of Ceramic", "Heavy Object", "Tiny Object", "Sharp Object", "Fragile Object", "Slippery Object", "Sticky Object", "Soft Object", "Round Object", "Square Object", "Triangular Object", "Shiny Object", "Transparent Object", "Foldable Object", "Rechargeable Object", "Inflatable Object", "Magnetic Object", "Flammable Object", "Waterproof Object", "Disposable Object", "Expensive Object", "Cheap Everyday Item", "Broken Thing People Still Keep", "Thing You Always Lose", "Thing You Borrow & Never Return", "Thing That Gets Loud When Dropped", "Thing That Smells Strong", "Thing That Gets Hot Quickly", "Thing That Stays Cold", "Thing That Makes a Clicking Sound", "Thing That Buzzes or Vibrates", "Thing That Squeaks", "Thing That Rings", "Thing You Keep Beside Your Bed", "Thing Hanging on a Wall", "Thing Found on the Floor", "Thing You Throw Away Daily", "Thing Used Once a Day", "Thing Used Every Morning", "Thing Used at Night", "Thing Used in the Rain", "Thing Used During a Power Cut", "Thing That Needs a Battery", "Thing with a Screen", "Thing with a Remote", "Thing with a Lock", "Thing with a Blade", "Thing with a Cap", "Thing with Pockets", "Thing That Floats on Water", "Thing That Sinks in Water", "Thing That Spins", "Thing That Bounces", "Thing That Melts", "Thing That Rusts", "Thing That Breaks Easily", "Thing That Stretches", "Kitchen Appliance", "Cooking Utensil", "Cleaning Supply", "Laundry Item", "Bathroom Toiletry", "Furniture Item", "Lighting Item", "Stationery Item", "Art & Craft Supply", "Camping Gear", "Gardening Tool", "Office Supply", "Pack for a Beach Trip", "Pack for a Hill Station Trip", "Pack for a Train Journey", "Pack for a Flight", "Pack for a Hostel Room", "Pack for a Gym Bag", "Pack for a Picnic", "Pack for a Cricket Match", "Pack for a Rainy Day Out", "Pack for a Wedding Weekend", "Pack for a Hospital Visit", "Pack for a Trek / Hike", "Pack for a Road Trip", "Pack for a First Date", "Pack for a Job Interview", "Pack for an Exam Hall", "Pack for a Camping Night", "Pack for a Baby Bag", "Pack for a Sleepover", "Pack for a Bike Long Ride", "Pack for a Movie Night", "Pack for a Pool Party", "Pack for a Temple Visit", "Pack for a Photo Shoot", "Pack for a College Fresher's Day", "Pack for a Festival Return Trip", "Pack for a Winter Trip", "Pack for a Summer Vacation", "Dosa Variety", "Idli Side Dish", "Parotta Variety", "Biryani Style", "South Indian Tiffin Item", "Chettinad Dish", "Tamil Nadu Sweet", "Indian Street Food", "Chaat Item", "Chutney Variety", "Kuzhambu / Gravy Name", "Poriyal / Vegetable Side", "Rice Variety (Sadam)", "Bakery Snack", "Tea Stall Snack", "Juice / Cool Drink Flavor", "Ice Cream Flavor", "Cake Flavor", "Chocolate Brand", "Biscuit Brand", "Instant Noodles Brand", "Chips / Snack Brand", "Soft Drink Brand", "Coffee / Tea Brand", "Fast Food Chain", "Pizza Topping", "Burger Filling", "Sandwich Filling", "Breakfast Item", "Midnight Craving Food", "Spicy Food", "Sour Food", "Bitter Food", "Sweet Dessert", "Crunchy Snack", "Crispy Fried Item", "Food Eaten with Hands", "Food Eaten with a Spoon", "Food Served on a Banana Leaf", "Soup Flavor", "Pickle (Oorugai) Variety", "Spice in an Indian Kitchen", "Whole Masala Spice", "Herb / Leaf Used in Cooking", "Fruit with Seeds", "Yellow Fruit", "Red Fruit", "Green Fruit", "Citrus Fruit", "Tropical Fruit", "Vegetable Grown Underground", "Leafy Green Vegetable", "Round Vegetable", "Dry Fruit / Nut", "Cooking Oil Type", "Grain / Millet Name", "Dairy Product", "Beverage Served Hot", "Beverage Served Cold", "Festival Special Food", "Dish Cooked in a Pressure Cooker", "Dish Made with Eggs", "Dish Made with Chicken", "Seafood Dish", "North Indian Gravy", "Chinese Fast-Food Dish", "Italian Dish", "Japanese Dish", "Food You Never Share", "Food That Stains Clothes", "Smelly Food", "Food Kids Hate", "Food You Order Online", "Sauce / Condiment", "Breakfast Cereal", "Candy / Toffee Name", "Tamil Movie Hero", "Tamil Movie Heroine", "Tamil Movie Villain", "Tamil Movie Comedian", "Tamil Movie Director", "Tamil Music Director", "Tamil Lyricist", "Tamil Playback Singer", "1-Word Tamil Movie Title", "2-Word Tamil Movie Title", "Tamil Movie Title With a Number", "Vijay Movie Name", "Ajith Movie Name", "Rajinikanth Movie Name", "Kamal Haasan Movie Name", "Suriya Movie Name", "Dhanush Movie Name", "Vikram Movie Name", "Sivakarthikeyan Movie Name", "Karthi Movie Name", "Vijay Sethupathi Movie Name", "Mani Ratnam Movie Name", "Shankar Movie Name", "Lokesh Kanagaraj Movie Name", "Vetrimaaran Movie Name", "AR Rahman Song", "Anirudh Song", "Ilaiyaraaja Song", "Yuvan Shankar Raja Song", "Harris Jayaraj Song", "Santhosh Narayanan Song", "90s Tamil Movie", "2000s Tamil Movie", "2010s Tamil Movie", "2020s Tamil Movie", "Tamil Horror Movie", "Tamil Comedy Movie", "Tamil Love Story Movie", "Tamil Action Movie", "Tamil Gangster Movie", "Tamil College Movie", "Tamil Village Movie", "Tamil Thriller Movie", "Tamil Sci-Fi Movie", "Iconic Tamil Punch Dialogue", "Famous Tamil Movie Duo", "Tamil TV Serial / Show", "Tamil YouTube Channel", "Hollywood Actor", "Hollywood Actress", "Hollywood Movie Villain", "Hollywood Director", "Marvel Superhero", "DC Superhero", "Horror Movie Name", "Animated Movie Name", "Pixar / Disney Movie", "Oscar-Winning Movie", "Movie About Space", "Movie About Time Travel", "Movie About Sports", "Movie About Heist / Robbery", "Movie About Zombies", "Movie About Robots", "Anime Series Name", "Anime Main Character", "Anime Villain", "Naruto Character", "One Piece Character", "Dragon Ball Character", "Demon Slayer Character", "Attack on Titan Character", "Cartoon Show Name", "Cartoon Character", "Cartoon Villain", "Classic Tom & Jerry Prop", "Netflix / OTT Web Series", "Video Game Character", "PC / Console Game Title", "Android Mobile Game", "Outdoor Childhood Game", "Indoor Board Game", "Card Game", "PlayStation / Xbox Game", "Musical Instrument", "Music Genre", "Dance Style", "Famous Pop Singer", "Boy Band / Music Band", "Book / Novel Genre", "Fairy Tale Character", "Mythological Character", "Cricket Player (India)", "Cricket Player (International)", "IPL Team Name", "Cricket Shot Name", "Cricket Fielding Position", "Cricket Equipment", "Football Club Name", "Football Player", "Badminton / Tennis Player", "Olympic Sport", "Indoor Sport", "Water Sport", "Winter Sport", "Martial Art", "Track & Field Event", "Gym Equipment", "Workout Exercise", "Yoga Pose", "Stadium Name", "Sports Trophy / Cup", "World Cup Winning Country", "Referee Signal / Term", "Adventure Sport", "Swimming Stroke", "Smartphone Brand", "Laptop Brand", "Social Media App", "Messaging App", "Music Streaming App", "Video Streaming App", "Food Delivery App", "E-Commerce Website", "Payment / UPI App", "Travel Booking App", "Photo Editing App", "Browser Name", "Operating System", "Programming Language", "Keyboard Key Name", "Phone Setting / Feature", "Computer Hardware Part", "USB / Cable Type", "App Notification You Ignore", "Emoji You Use Daily", "Password Mistake", "Tech Accessory", "Smart Home Device", "Headphone / Audio Brand", "Camera Brand", "Gaming Console", "Website Everyone Visits", "File Extension (.pdf, etc.)", "Error Message", "Online Scam Red Flag", "Wi-Fi Network Name Joke", "Search Engine", "District in Tamil Nadu", "Tourist Place in Tamil Nadu", "Beach in Chennai", "Mall in Chennai", "Hill Station in India", "City in India", "State in India", "Capital City", "Country in Asia", "Country in Europe", "Country in Africa", "Country in South America", "Country in North America", "Island Country", "Cold Country", "Desert Country", "Famous World Landmark", "River in India", "Ocean / Sea Name", "Mountain Peak", "Planet / Space Object", "Airport in India", "Place You Whisper", "Place You Shout", "Place with Long Queues", "Place with AC", "Place Open at Midnight", "Place You Dress Up For", "Place You Wear Slippers To", "Place Inside a College Campus", "Place Inside an Office", "Place Inside a Mall", "Shop Type on a Main Road", "Street Food Spot Type", "Historical Monument", "National Park / Sanctuary", "Festival in India", "Public Holiday", "Month with a Big Festival", "Famous Bridge", "School Subject", "College Department / Degree", "Reason to Be Late to Class", "Excuse for Missing Homework", "Backbencher Habit", "Teacher Catchphrase", "Exam Hall Item", "Thing You Do in a Boring Lecture", "Hostel Life Problem", "Canteen Food Item", "Office Job Title", "Thing Said in a Meeting", "Email Sign-Off Phrase", "Resume Buzzword", "Excuse to Take Leave", "Work-from-Home Distraction", "Monday Morning Feeling", "Interview Question", "Thing on an Office Desk", "Software Used at Work", "Wild Animal", "Domestic Pet", "Farm Animal", "Sea Creature", "Bird That Cannot Fly", "Colorful Bird", "Nocturnal Animal", "Fast Animal", "Slow Animal", "Dangerous Insect", "Reptile / Snake", "Animal with Stripes or Spots", "Animal with Horns", "Animal with a Long Tail", "Animal That Lives in Snow", "Animal in a Desert", "Extinct / Prehistoric Animal", "Dog Breed", "Cat Breed", "Flower Name", "Tree Name", "Medicinal Plant", "Weather Phenomenon", "Natural Disaster", "Constellation / Space Term", "Gemstone / Mineral", "Color Shade Name", "Shade of Blue", "Shade of Green", "Shade of Red", "Part of the Human Body", "Bone / Organ Name", "Shoe / Sneaker Brand", "Watch Brand", "Clothing Brand", "Perfume / Deo Brand", "Soap Brand", "Shampoo Brand", "Toothpaste Brand", "Detergent Brand", "AC Brand", "TV Brand", "Fridge Brand", "Washing Machine Brand", "Paint Brand", "Cement Brand", "Bank Name in India", "Insurance Company", "Jewellery Store Name", "Supermarket Chain", "Hotel Chain", "Furniture Brand", "Type of Shirt / Top", "Type of Footwear", "Hairstyle Name", "Clothing Fabric", "Accessory Worn on the Head", "Accessory Worn on the Wrist", "Traditional Indian Outfit", "Wedding Ceremony Event", "Saree Variety", "Type of Glasses / Shades", "Makeup Product", "Grooming Tool", "Profession Wearing a Uniform", "Medical Specialist", "Creative Job", "Risky Job", "Night-Shift Job", "Sound an Animal Makes", "Sound Inside a City", "Sound in a Kitchen", "Sound in a Rainstorm", "Loud Machine Sound", "Annoying Habit", "Good Habit", "Morning Routine Step", "Bedtime Routine Step", "Chore Nobody Likes", "Skill You Want to Learn", "Hobby for Weekends", "Excuse to Cancel a Plan", "Reason Someone Calls Twice", "Reason to Open Google Maps", "Reason to Check Your Phone", "Thing People Lie About", "Compliment to Give a Friend", "Birthday Gift Idea", "Housewarming Gift Idea", "Wedding Gift Idea", "Secret Santa Gift Under ₹500", "Free Gift Everyone Loves", "Superpower You Want", "Worst Superpower Ever", "Cartoon Sound Effect", "Magic Trick Prop", "Childhood Fear", "Irrational Fear / Phobia", "Thing That Makes You Laugh", "Thing That Makes You Cry", "Thing That Gives Goosebumps", "Dream Vacation Activity", "Rainy Day Activity", "Sunday Afternoon Activity", "Activity Done Eyes Closed", "Activity Done With Both Hands", "Activity Done Standing Up", "Activity Done Silently", "Word You Spell Wrong Often", "Tongue Twister Word", "Palindrome Word", "Rhyme With 'CAT'", "Rhyme With 'LIGHT'", "Rhyme With 'PLAY'", "Rhyme With 'DAY'", "Rhyme With 'RAIN'", "Rhyme With 'LOVE'", "Rhyme With 'STAR'", "Rhyme With 'KING'", "Rhyme With 'BLUE'", "Slang Word Friends Use", "Movie Cliché", "Villain Stereotype", "Horror Movie Mistake", "Thing Parents Always Say", "Thing Grandparents Always Say", "Thing Auto Drivers Say", "Thing Waiters Say", "Thing Doctors Say", "Thing You Forget at Home", "Thing People Hoard", "Thing That Never Fits Back in the Box", "Food Starting with 'A'", "Food Starting with 'B'", "Food Starting with 'C'", "Food Starting with 'D'", "Food Starting with 'E'", "Food Starting with 'F'", "Food Starting with 'G'", "Food Starting with 'H'", "Food Starting with 'I'", "Food Starting with 'J'", "Food Starting with 'K'", "Food Starting with 'L'", "Food Starting with 'M'", "Food Starting with 'N'", "Food Starting with 'O'", "Food Starting with 'P'", "Food Starting with 'R'", "Food Starting with 'S'", "Food Starting with 'T'", "Food Starting with 'U'", "Food Starting with 'V'", "Food Starting with 'W'", "Country Starting with 'A'", "Country Starting with 'B'", "Country Starting with 'C'", "Country Starting with 'D'", "Country Starting with 'E'", "Country Starting with 'F'", "Country Starting with 'G'", "Country Starting with 'H'", "Country Starting with 'I'", "Country Starting with 'J'", "Country Starting with 'K'", "Country Starting with 'L'", "Country Starting with 'M'", "Country Starting with 'N'", "Country Starting with 'O'", "Country Starting with 'P'", "Country Starting with 'R'", "Country Starting with 'S'", "Country Starting with 'T'", "Country Starting with 'U'", "Country Starting with 'V'", "Country Starting with 'Z'", "City Starting with 'A'", "City Starting with 'B'", "City Starting with 'C'", "City Starting with 'D'", "City Starting with 'E'", "City Starting with 'F'", "City Starting with 'G'", "City Starting with 'H'", "City Starting with 'I'", "City Starting with 'J'", "City Starting with 'K'", "City Starting with 'L'", "City Starting with 'M'", "City Starting with 'N'", "City Starting with 'O'", "City Starting with 'P'", "City Starting with 'R'", "City Starting with 'S'", "City Starting with 'T'", "City Starting with 'U'", "City Starting with 'V'", "City Starting with 'W'", "Animal Starting with 'A'", "Animal Starting with 'B'", "Animal Starting with 'C'", "Animal Starting with 'D'", "Animal Starting with 'E'", "Animal Starting with 'F'", "Animal Starting with 'G'", "Animal Starting with 'H'", "Animal Starting with 'I'", "Animal Starting with 'J'", "Animal Starting with 'K'", "Animal Starting with 'L'", "Animal Starting with 'M'", "Animal Starting with 'N'", "Animal Starting with 'O'", "Animal Starting with 'P'", "Animal Starting with 'R'", "Animal Starting with 'S'", "Animal Starting with 'T'", "Animal Starting with 'W'", "Animal Starting with 'Y'", "Animal Starting with 'Z'", "Movie Name Starting with 'A'", "Movie Name Starting with 'B'", "Movie Name Starting with 'C'", "Movie Name Starting with 'D'", "Movie Name Starting with 'E'", "Movie Name Starting with 'F'", "Movie Name Starting with 'G'", "Movie Name Starting with 'H'", "Movie Name Starting with 'I'", "Movie Name Starting with 'J'", "Movie Name Starting with 'K'", "Movie Name Starting with 'L'", "Movie Name Starting with 'M'", "Movie Name Starting with 'N'", "Movie Name Starting with 'O'", "Movie Name Starting with 'P'", "Movie Name Starting with 'R'", "Movie Name Starting with 'S'", "Movie Name Starting with 'T'", "Movie Name Starting with 'U'", "Movie Name Starting with 'V'", "Movie Name Starting with 'W'", "Brand Starting with 'A'", "Brand Starting with 'B'", "Brand Starting with 'C'", "Brand Starting with 'D'", "Brand Starting with 'E'", "Brand Starting with 'F'", "Brand Starting with 'G'", "Brand Starting with 'H'", "Brand Starting with 'I'", "Brand Starting with 'J'", "Brand Starting with 'K'", "Brand Starting with 'L'", "Brand Starting with 'M'", "Brand Starting with 'N'", "Brand Starting with 'O'", "Brand Starting with 'P'", "Brand Starting with 'R'", "Brand Starting with 'S'", "Brand Starting with 'T'", "Brand Starting with 'U'", "Brand Starting with 'V'", "Brand Starting with 'W'", "House Object Starting with 'A'", "House Object Starting with 'B'", "House Object Starting with 'C'", "House Object Starting with 'D'", "House Object Starting with 'E'", "House Object Starting with 'F'", "House Object Starting with 'G'", "House Object Starting with 'H'", "House Object Starting with 'I'", "House Object Starting with 'J'", "House Object Starting with 'K'", "House Object Starting with 'L'", "House Object Starting with 'M'", "House Object Starting with 'N'", "House Object Starting with 'O'", "House Object Starting with 'P'", "House Object Starting with 'R'", "House Object Starting with 'S'", "House Object Starting with 'T'", "House Object Starting with 'W'", "First Name Starting with 'A'", "First Name Starting with 'B'", "First Name Starting with 'C'", "First Name Starting with 'D'", "First Name Starting with 'E'", "First Name Starting with 'F'", "First Name Starting with 'G'", "First Name Starting with 'H'", "First Name Starting with 'I'", "First Name Starting with 'J'", "First Name Starting with 'K'", "First Name Starting with 'L'", "First Name Starting with 'M'", "First Name Starting with 'N'", "First Name Starting with 'O'", "First Name Starting with 'P'", "First Name Starting with 'R'", "First Name Starting with 'S'", "First Name Starting with 'T'", "First Name Starting with 'U'", "First Name Starting with 'V'", "First Name Starting with 'Y'", "Tamil Movie Starting with 'A'", "Tamil Movie Starting with 'B'", "Tamil Movie Starting with 'C'", "Tamil Movie Starting with 'D'", "Tamil Movie Starting with 'E'", "Tamil Movie Starting with 'F'", "Tamil Movie Starting with 'G'", "Tamil Movie Starting with 'H'", "Tamil Movie Starting with 'I'", "Tamil Movie Starting with 'J'", "Tamil Movie Starting with 'K'", "Tamil Movie Starting with 'L'", "Tamil Movie Starting with 'M'", "Tamil Movie Starting with 'N'", "Tamil Movie Starting with 'P'", "Tamil Movie Starting with 'R'", "Tamil Movie Starting with 'S'", "Tamil Movie Starting with 'T'", "Tamil Movie Starting with 'U'", "Tamil Movie Starting with 'V'", "Actor / Actress Starting with 'A'", "Actor / Actress Starting with 'B'", "Actor / Actress Starting with 'C'", "Actor / Actress Starting with 'D'", "Actor / Actress Starting with 'E'", "Actor / Actress Starting with 'F'", "Actor / Actress Starting with 'G'", "Actor / Actress Starting with 'H'", "Actor / Actress Starting with 'I'", "Actor / Actress Starting with 'J'", "Actor / Actress Starting with 'K'", "Actor / Actress Starting with 'L'", "Actor / Actress Starting with 'M'", "Actor / Actress Starting with 'N'", "Actor / Actress Starting with 'O'", "Actor / Actress Starting with 'P'", "Actor / Actress Starting with 'R'", "Actor / Actress Starting with 'S'", "Actor / Actress Starting with 'T'", "Actor / Actress Starting with 'V'", "Body Part / Medical Word Starting with 'A'", "Body Part / Medical Word Starting with 'B'", "Body Part / Medical Word Starting with 'C'", "Body Part / Medical Word Starting with 'D'", "Body Part / Medical Word Starting with 'E'", "Body Part / Medical Word Starting with 'F'", "Body Part / Medical Word Starting with 'G'", "Body Part / Medical Word Starting with 'H'", "Body Part / Medical Word Starting with 'J'", "Body Part / Medical Word Starting with 'K'", "Body Part / Medical Word Starting with 'L'", "Body Part / Medical Word Starting with 'M'", "Body Part / Medical Word Starting with 'N'", "Body Part / Medical Word Starting with 'P'", "Body Part / Medical Word Starting with 'R'", "Body Part / Medical Word Starting with 'S'", "Body Part / Medical Word Starting with 'T'", "Body Part / Medical Word Starting with 'V'", "Sport / Game Starting with 'A'", "Sport / Game Starting with 'B'", "Sport / Game Starting with 'C'", "Sport / Game Starting with 'D'", "Sport / Game Starting with 'E'", "Sport / Game Starting with 'F'", "Sport / Game Starting with 'G'", "Sport / Game Starting with 'H'", "Sport / Game Starting with 'J'", "Sport / Game Starting with 'K'", "Sport / Game Starting with 'L'", "Sport / Game Starting with 'M'", "Sport / Game Starting with 'N'", "Sport / Game Starting with 'O'", "Sport / Game Starting with 'P'", "Sport / Game Starting with 'R'", "Sport / Game Starting with 'S'", "Sport / Game Starting with 'T'", "Sport / Game Starting with 'V'", "Sport / Game Starting with 'W'", "Job / Profession Starting with 'A'", "Job / Profession Starting with 'B'", "Job / Profession Starting with 'C'", "Job / Profession Starting with 'D'", "Job / Profession Starting with 'E'", "Job / Profession Starting with 'F'", "Job / Profession Starting with 'G'", "Job / Profession Starting with 'H'", "Job / Profession Starting with 'J'", "Job / Profession Starting with 'L'", "Job / Profession Starting with 'M'", "Job / Profession Starting with 'N'", "Job / Profession Starting with 'O'", "Job / Profession Starting with 'P'", "Job / Profession Starting with 'R'", "Job / Profession Starting with 'S'", "Job / Profession Starting with 'T'", "Job / Profession Starting with 'W'", "Nature / Plant Word Starting with 'A'", "Nature / Plant Word Starting with 'B'", "Nature / Plant Word Starting with 'C'", "Nature / Plant Word Starting with 'D'", "Nature / Plant Word Starting with 'E'", "Nature / Plant Word Starting with 'F'", "Nature / Plant Word Starting with 'G'", "Nature / Plant Word Starting with 'H'", "Nature / Plant Word Starting with 'L'", "Nature / Plant Word Starting with 'M'", "Nature / Plant Word Starting with 'O'", "Nature / Plant Word Starting with 'P'", "Nature / Plant Word Starting with 'R'", "Nature / Plant Word Starting with 'S'", "Nature / Plant Word Starting with 'T'", "Nature / Plant Word Starting with 'W'", "Something You Find at a Bus Stand", "Something You Find at a Railway Station", "Something You Find at a Airport", "Something You Find at a Hospital", "Something You Find at a Pharmacy", "Something You Find at a Temple", "Something You Find at a Church", "Something You Find at a Beach", "Something You Find at a Cinema Hall", "Something You Find at a Supermarket", "Something You Find at a Vegetable Market", "Something You Find at a Bakery", "Something You Find at a Tea Shop", "Something You Find at a Coffee Shop", "Something You Find at a Gym", "Something You Find at a Salon", "Something You Find at a Mechanic Shop", "Something You Find at a Petrol Bunk", "Something You Find at a College Hostel", "Something You Find at a Library", "Something You Find at a Post Office", "Something You Find at a Bank", "Something You Find at a Police Station", "Something You Find at a Courtroom", "Something You Find at a Wedding Hall", "Something You Find at a Park", "Something You Find at a Playground", "Something You Find at a Swimming Pool", "Something You Find at a Hotel Room", "Something You Find at a Restaurant Kitchen", "Something You Find at a Zoo", "Something You Find at a Museum", "Something You Find at a Amusement Park", "Something You Find at a Dentist Clinic", "Something You Find at a Tailor Shop", "Something You Find at a Photocopy Shop", "Something You Find at a Hardware Store", "Something You Find at a Stationery Shop", "Something You Find at a Mobile Shop", "Something You Find at a Jewellery Shop", "Something You Find at a Cricket Ground", "Something You Find at a Rooftop Party", "Something You Find at a Night Market", "Something You Find at a Construction Site", "Something You Find at a Farm", "Something You Find at a Forest Camp", "Something You Do When It Rains Heavily", "Something You Do When You Miss the Bus", "Something You Do When Power Goes Out", "Something You Do When Your Phone Hits 1%", "Something You Do When You Wake Up Late", "Something You Do When Wi-Fi Stops Working", "Something You Do When You Get Lost", "Something You Do When You Finish Exams", "Something You Do When You Hear Good News", "Something You Do When You Feel Bored", "Something You Do When You Are Stuck in Traffic", "Something You Do When You Drop Your Food", "Something You Do When Guests Suddenly Arrive", "Something You Do When You Forget a Name", "Something You Do When You Spot Your Teacher", "Something You Do When You Win Money", "Something You Do When You Lose Your Keys", "Something You Do When You Are Hungry at 2 AM", "Something You Do When You Watch a Scary Movie", "Something You Do When You Hear Your Fav Song", "Something You Do When Someone Takes Your Seat", "Something You Do When You Spill Coffee", "Something You Do When You Have a Headache", "Something You Do When Your Alarm Fails", "Something You Do When You Walk Into the Wrong Room", "Something You Do When You Forget a Password", "Something You Do When You Travel Alone", "Something You Do When You Burn Your Tongue", "Something You Do When You Meet Your Crush", "Something You Do When You Find ₹500 in Jeans", "Something You Do When You Accidentally Like an Old Post", "Something You Do When You Stub Your Toe", "A 3-Letter Animal", "A 4-Letter Animal", "A 5-Letter Animal", "A 6-Letter Animal", "A 7-Letter Animal", "A 4-Letter Country", "A 5-Letter Country", "A 6-Letter Country", "A 7-Letter Country", "A 8-Letter Country", "A 3-Letter Food", "A 4-Letter Food", "A 5-Letter Food", "A 6-Letter Food", "A 7-Letter Food", "A 3-Letter Movie Title", "A 4-Letter Movie Title", "A 5-Letter Movie Title", "A 6-Letter Movie Title", "A 7-Letter Movie Title", "A 3-Letter Color or Shade", "A 4-Letter Color or Shade", "A 5-Letter Color or Shade", "A 6-Letter Color or Shade", "A 3-Letter Action Verb", "A 4-Letter Action Verb", "A 5-Letter Action Verb", "A 6-Letter Action Verb", "A 7-Letter Action Verb", "A 3-Letter Object in This Room", "A 4-Letter Object in This Room", "A 5-Letter Object in This Room", "A 6-Letter Object in This Room", "A 7-Letter Object in This Room", "A 4-Letter City Name", "A 5-Letter City Name", "A 6-Letter City Name", "A 7-Letter City Name", "A 8-Letter City Name", "A 3-Letter Brand Name", "A 4-Letter Brand Name", "A 5-Letter Brand Name", "A 6-Letter Brand Name", "A 7-Letter Brand Name", "A 3-Letter First Name", "A 4-Letter First Name", "A 5-Letter First Name", "A 6-Letter First Name", "A 7-Letter First Name", "Something That Is Naturally Bright Red", "Something That Is Naturally Dark Green", "Something That Is Naturally Sunny Yellow", "Something That Is Naturally Deep Blue", "Something That Is Naturally Orange", "Something That Is Naturally Purple", "Something That Is Naturally Pitch Black", "Something That Is Naturally Pure White", "Something That Is Naturally Pink", "Something That Is Naturally Golden", "Something That Is Naturally Silver", "Something That Is Naturally Brown", "Something That Is Naturally Transparent", "Something That Is Naturally Grey", "A Food That Is Red", "A Food That Is Green", "A Food That Is Yellow", "A Food That Is Orange", "A Food That Is White", "A Food That Is Brown", "A Food That Is Purple", "A Food That Is Black", "A Food That Is Pink", "A Food That Is Golden", "An Animal That Is Black", "An Animal That Is White", "An Animal That Is Brown", "An Animal That Is Grey", "An Animal That Is Yellow", "An Animal That Is Green", "An Animal That Is Blue", "An Animal That Is Red", "An Animal That Is Orange", "An Animal That Is Spotted", "An Animal That Is Striped", "Something You Buy at a Flower Shop", "Something You Buy at a Medical Shop", "Something You Buy at a Fruit Stall", "Something You Buy at a Kirana / Provision Store", "Something You Buy at a Sweet Shop", "Something You Buy at a Electronic Store", "Something You Buy at a Bookstore", "Something You Buy at a Toy Store", "Something You Buy at a Sports Shop", "Something You Buy at a Shoe Store", "Something You Buy at a Furniture Store", "Something You Buy at a Optical Shop", "Something You Buy at a Gift Shop", "Something You Buy at a Bakery", "Something You Buy at a Ice Cream Parlour", "Something You Buy at a Street Cart", "Something You Buy at a Fair / Exhibition", "Something You Buy at a Airport Duty-Free", "Something You Buy at a Fancy Store", "Something You Buy at a Paint Shop", "Something You Buy at a Plant Nursery", "Something You Buy at a Watch Shop", "A Gift You Give to a Best Friend", "A Gift You Give to a Mother", "A Gift You Give to a Father", "A Gift You Give to a Younger Sibling", "A Gift You Give to a Teacher", "A Gift You Give to a Boss", "A Gift You Give to a Newborn Baby", "A Gift You Give to a Newlywed Couple", "A Gift You Give to a Neighbor", "A Gift You Give to a College Senior", "A Gift You Give to a Gamer Friend", "A Gift You Give to a Gym Lover", "A Gift You Give to a Foodie", "A Gift You Give to a Book Lover", "A Gift You Give to a Traveler", "A Gift You Give to a Pet Owner", "Something a Doctor Uses Every Day", "Something a Chef Uses Every Day", "Something a Teacher Uses Every Day", "Something a Software Engineer Uses Every Day", "Something a Electrician Uses Every Day", "Something a Plumber Uses Every Day", "Something a Carpenter Uses Every Day", "Something a Photographer Uses Every Day", "Something a Barber / Stylist Uses Every Day", "Something a Police Officer Uses Every Day", "Something a Bus Conductor Uses Every Day", "Something a Auto Driver Uses Every Day", "Something a Pilot Uses Every Day", "Something a Firefighter Uses Every Day", "Something a Farmer Uses Every Day", "Something a Dentist Uses Every Day", "Something a Tailor Uses Every Day", "Something a Mechanic Uses Every Day", "Something a Painter Uses Every Day", "Something a Delivery Rider Uses Every Day", "Something a Nurse Uses Every Day", "Something a Security Guard Uses Every Day", "Something a Musician Uses Every Day", "Something a Cricketer Uses Every Day", "Something a Scientist Uses Every Day", "Something a Architect Uses Every Day", "Something a Judge Uses Every Day", "Something a Magician Uses Every Day", "Something a Librarian Uses Every Day", "Something a Referee Uses Every Day", "A Famous Food Dish From India", "A Famous Festival From India", "A Famous Tourist Place From India", "A Famous Cricketer From India", "A Famous River From India", "A Famous Freedom Fighter From India", "A Famous Actor From India", "A Famous Actress From India", "A Famous Singer From India", "A Famous Mountain Range From India", "A Famous Monument From India", "A Famous Sweet From India", "A Famous Snack From India", "A Famous Train From India", "A Famous City From India", "A Famous Airport From India", "A Famous Language From India", "A Famous Classical Dance From India", "A Famous Temple From India", "A Famous Start-Up From India", "A Famous Street Market From India", "A Famous Newspaper From India", "A Famous University From India", "A Famous King or Queen From India", "A Reason Someone Might Scream Loudly", "A Reason Someone Might Run Fast", "A Reason Someone Might Jump With Joy", "A Reason Someone Might Cry at a Wedding", "A Reason Someone Might Walk Out of a Movie", "A Reason Someone Might Switch Off Their Phone", "A Reason Someone Might Delete an App", "A Reason Someone Might Call Their Mom", "A Reason Someone Might Go to the Terrace", "A Reason Someone Might Eat at Midnight", "A Reason Someone Might Laugh Randomly", "A Reason Someone Might Start Dancing", "A Reason Someone Might Wear Sunglasses Indoors", "A Reason Someone Might Hide Their Phone", "A Reason Someone Might Sprint to the Bus Stop", "A Reason Someone Might Change Their Password", "A Reason Someone Might Order Two Biryanis", "A Reason Someone Might Sleep in the Afternoon", "A Reason Someone Might Forget Their Umbrella", "A Reason Someone Might Clap Loudly", "A Word Ending in 'ING'", "A Word Ending in 'TION'", "A Word Ending in 'ER'", "A Word Ending in 'LY'", "A Word Ending in 'ED'", "A Word Ending in 'ABLE'", "A Word Ending in 'FUL'", "A Word Ending in 'LESS'", "A Word Ending in 'MENT'", "A Word Ending in 'NESS'", "A Word Ending in 'ITY'", "A Word Ending in 'OUT'", "A Word Ending in 'UP'", "A Word Ending in 'AY'", "A Word Ending in 'OO'", "A Word Ending in 'EE'", "Something Seen in a Horror Movie", "Something Seen in a Action Movie", "Something Seen in a Sci-Fi Movie", "Something Seen in a Romantic Movie", "Something Seen in a Comedy Movie", "Something Seen in a Detective Movie", "Something Seen in a Zombie Movie", "Something Seen in a Western Movie", "Something Seen in a Sports Movie", "Something Seen in a Historical Movie", "Something Seen in a Supernatural Movie", "Something Seen in a College Movie", "Something Seen in a Heist Movie", "Something Seen in a Superhero Movie", "Something Seen in a Spy Movie", "Something Seen in a Survival Movie", "Something Seen in a Prison Escape Movie", "Something Seen in a Courtroom Movie", "A Thing Bigger Than a Car", "A Thing Bigger Than a Bus", "A Thing Bigger Than a House", "A Thing Bigger Than a Tree", "A Thing Bigger Than a Room", "A Thing Bigger Than a Suitcase", "A Thing Bigger Than a Laptop", "A Thing Bigger Than a Bicycle", "A Thing Bigger Than a Dining Table", "A Thing Smaller Than a Coin", "A Thing Smaller Than a Phone", "A Thing Smaller Than a Spoon", "A Thing Smaller Than a Marble", "A Thing Smaller Than a Thumb", "A Thing Smaller Than a Button", "A Thing Smaller Than a Rice Grain", "A Thing Smaller Than a Toothbrush", "A Thing Smaller Than a Key", "A Type of Soup", "A Type of Salad", "A Type of Bread", "A Type of Cake", "A Type of Cookie", "A Type of Pie", "A Type of Pasta", "A Type of Cheese", "A Type of Tea", "A Type of Coffee", "A Type of Juice", "A Type of Smoothie", "A Type of Milkshake", "A Type of Sandwich", "A Type of Burger", "A Type of Curry", "A Type of Chutney", "A Type of Pickle", "A Type of Rice Dish", "A Type of Noodle Dish", "A Type of Dumpling", "A Type of Hat", "A Type of Shoe", "A Type of Bag", "A Type of Chair", "A Type of Table", "A Type of Lamp", "A Type of Clock", "A Type of Door", "A Type of Window", "A Type of Fence", "A Type of Rope", "A Type of Ball", "A Type of Racket", "A Type of Tree", "A Type of Grass", "A Type of Palm", "A Type of Shark", "A Type of Whale", "A Type of Spider", "A Type of Ant", "A Type of Beetle", "A Type of Frog", "A Type of Monkey", "A Type of Bear", "A Type of Deer", "A Type of Horse", "A Type of Duck", "A Type of Eagle", "A Type of Owl", "A Type of Fish", "A Type of Shell", "A Type of Cloud", "A Type of Rock", "A Type of Star", "A Type of Battery", "A Type of Plug", "A Type of Wire", "A Type of Screen", "A Type of Sensor", "A Type of Camera", "A Type of Lens", "A Type of Brush", "A Type of Pen", "A Type of Notebook", "A Type of Folder", "A Type of Knife", "A Type of Hammer", "A Type of Wrench", "A Type of Nail", "A Type of Pipe", "A Type of Pump", "A Type of Engine", "A Type of Boat", "A Type of Ship", "A Type of Plane", "A Type of Bridge", "A Type of Road", "A Type of Tower", "A Type of Castle", "A Type of Garden", "A Type of Song", "A Type of Rhythm", "A Type of Drum", "A Type of Flute", "A Type of Guitar", "A Type of Comedy", "A Type of Puzzle", "A Type of Race", "A Type of Award", "A Type of Medal", "A Type of Coin", "A Type of Stamp", "A Type of Knot", "A Type of Stitch", "A Type of Haircut", "A Type of Smile", "A Type of Laugh", "A Type of Dream", "A Type of Rule", "A Type of Promise", "A Type of Secret", "A Type of Excuse", "A Type of Alarm", "A Type of Signal", "A Type of Password", "A Type of App", "A Word Associated With Rain", "A Word Associated With Summer", "A Word Associated With Winter", "A Word Associated With Monsoon", "A Word Associated With Morning", "A Word Associated With Midnight", "A Word Associated With Wedding", "A Word Associated With Birthday", "A Word Associated With Diwali", "A Word Associated With Pongal", "A Word Associated With Christmas", "A Word Associated With New Year", "A Word Associated With Exams", "A Word Associated With Graduation", "A Word Associated With Hospital", "A Word Associated With Cinema", "A Word Associated With Concert", "A Word Associated With Cricket", "A Word Associated With Football", "A Word Associated With Traffic", "A Word Associated With Camping", "A Word Associated With Cooking", "A Word Associated With Shopping", "A Word Associated With Vacation", "A Word Associated With Office", "A Word Associated With Hostel", "A Word Associated With Gym", "A Word Associated With Salon", "A Word Associated With Garden", "A Word Associated With Beach", "A Word Associated With Forest", "A Word Associated With Desert", "A Word Associated With Space", "A Word Associated With Ocean", "A Word Associated With Airport", "A Word Associated With Train", "A Word Associated With Money", "A Word Associated With Friendship", "A Word Associated With Childhood", "A Word Associated With Sleep", "A Word Associated With Thunderstorm", "A Word Associated With Snow", "A Word Associated With Fire", "A Word Associated With Speed", "A Word Associated With Magic", "A Word Associated With Mystery"];
+  window.tikTikTopics = TIKTIK_TOPICS;
+
+  const tk = {
+    phase: 'idle',          // 'idle' | 'running' | 'blast'
+    deck: [],
+    currentTopic: '',
+    lastDurationMs: 0,
+    roundDurationMs: 30000,
+    roundStartedAt: 0,
+    bombTimer: null,
+    tickTimer: null,
+    glimpseTimer: null,
+    idleCycleTimer: null,
+    cooldownInterval: null,
+    cooldownEndAt: 0,
+    tickParity: false,
+
+    // Active dot-matrix pattern index (random every round, idle cycle, and load!)
+    patternIdx: 0,
+    lastPatternIdx: -1,
+    loaderPatternIdx: 0,
+    lastLoaderPatternIdx: -1,
+
+    // Main canvas state
+    canvas: null,
+    ctx: null,
+    rafId: null,
+    lastFrameAt: 0,
+    width: 0,
+    height: 0,
+    dotSpacing: 12,
+    cols: 0,
+    rows: 0,
+    wavePhase: 0,
+    glimpsePower: 0,
+    glimpseScanRow: -1,
+    blastAge: 0,
+    fireworks: [],
+    sparks: [],
+    rainCols: [],
+    blastParticles: [],
+
+    // Loader canvas state
+    lCanvas: null,
+    lCtx: null,
+    lRafId: null,
+    lLastAt: 0,
+    lWidth: 0,
+    lHeight: 0,
+    lSpacing: 12,
+    lCols: 0,
+    lRows: 0,
+    lPhase: 0,
+    lFireworks: [],
+
+    // 8-second window touch gesture tracking (Double-Tap = Home, Swipe = Next)
+    touchStartX: 0,
+    touchStartY: 0,
+    touchStartAt: 0,
+    lastTapAt: 0,
+    lastTapX: 0,
+    lastTapY: 0,
+    pointerId: null
+  };
+  window.tikTikState = tk;
+
+  /* ---------------------------------------------------------
+     PIXEL BITMAPS (Inspired by 1000291748.jpg: Snowflake, Toast, Hot Drink Cup)
+  --------------------------------------------------------- */
+  const SNOWFLAKE_BMP = [
+    '......#......',
+    '..#...#...#..',
+    '...#..#..#...',
+    '....#.#.#....',
+    '.#..#####..#.',
+    '..###.#.###..',
+    '######.######',
+    '..###.#.###..',
+    '.#..#####..#.',
+    '....#.#.#....',
+    '...#..#..#...',
+    '..#...#...#..',
+    '......#......'
+  ];
+
+  const TOAST_BMP = [
+    '...#######...',
+    '.###########.',
+    '#############',
+    '#############',
+    '#############',
+    '.###########.',
+    '..#########..',
+    '..#########..',
+    '..#########..',
+    '..#########..',
+    '..#########..',
+    '...#######...'
+  ];
+
+  const CUP_BMP = [
+    '###########....',
+    '###########.###',
+    '###########...#',
+    '###########...#',
+    '###########...#',
+    '###########.###',
+    '###########....',
+    '.#########.....',
+    '..#######......'
+  ];
+
+  /* Fiery LED Dot-Matrix Color Palette (preserved as requested!) */
+  const LED_COLORS = ['#7f1d1d', '#dc2626', '#ff4d00', '#ffaa00', '#fff7ed'];
+
+  /* Helper: distance from point (px, py) to segment (ax, ay)-(bx, by) */
+  function distToSeg(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx * dx + dy * dy || 1;
+    let u = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+    u = Math.max(0, Math.min(1, u));
+    return Math.hypot(px - (ax + u * dx), py - (ay + u * dy));
+  }
+
+  /* Helper: draw centered animated LED bitmap into 5 brightness buckets */
+  function plotBitmap(buckets, bmp, cols, rows, sp, r, centerRow, t, kind) {
+    const bh = bmp.length;
+    const bw = bmp[0].length;
+    const scale = Math.max(1, Math.min(Math.floor(cols / (bw + 4)), Math.floor(rows / (bh + 12)), 2));
+    const drawW = bw * scale;
+    const drawH = bh * scale;
+    const startCol = Math.floor((cols - drawW) / 2);
+    const startRow = Math.max(1, Math.min(rows - drawH - 1, Math.round(centerRow - drawH / 2)));
+
+    // Gentle pulse/bob
+    const bob = kind === 'toast' ? Math.round(Math.sin(t * 2.8) * 0.6) : 0;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        if (bmp[y][x] !== '#') continue;
+        // Edge detection for glowing rim vs warm interior
+        const isEdge =
+          y === 0 || y === bh - 1 || x === 0 || x === bw - 1 ||
+          bmp[y - 1][x] !== '#' || bmp[y + 1][x] !== '#' ||
+          bmp[y][x - 1] !== '#' || bmp[y][x + 1] !== '#';
+
+        let b = 2;
+        if (kind === 'snow') {
+          const distC = Math.hypot(x - 6, y - 6);
+          const wave = Math.sin(distC * 0.95 - t * 4.5);
+          b = wave > 0.55 ? 4 : (wave > 0.05 ? 3 : (wave > -0.45 ? 2 : 1));
+        } else if (kind === 'toast') {
+          b = isEdge ? (pulse > 0.45 ? 3 : 2) : (Math.sin(x * 0.7 + y * 0.5 + t * 3.2) > 0.5 ? 2 : 1);
+        } else if (kind === 'cup') {
+          b = isEdge ? 3 : (Math.sin(y * 0.8 + t * 3.5) > 0.2 ? 2 : 1);
+        }
+
+        for (let sy = 0; sy < scale; sy++) {
+          for (let sx = 0; sx < scale; sx++) {
+            const cc = startCol + x * scale + sx;
+            const rr = startRow + y * scale + sy + bob;
+            if (cc >= 0 && cc < cols && rr >= 0 && rr < rows) {
+              buckets[b].push(cc * sp + sp * 0.5, rr * sp + sp * 0.5);
+            }
+          }
+        }
+      }
+    }
+
+    // Animated curling steam rising above the hot drink cup!
+    if (kind === 'cup') {
+      const steamOffsets = [Math.round(bw * 0.24), Math.round(bw * 0.48), Math.round(bw * 0.70)];
+      const steamH = 5 * scale;
+      steamOffsets.forEach((ox, idx) => {
+        for (let k = 1; k <= steamH; k++) {
+          const drift = Math.round(Math.sin(t * 4.5 - k * 0.65 + idx * 1.9) * (0.9 * scale));
+          const cc = startCol + ox * scale + drift;
+          const rr = startRow - k - (Math.floor(t * 2.5 + idx) % 2);
+          if (cc >= 0 && cc < cols && rr >= 0 && rr < rows) {
+            const fade = k / steamH;
+            if ((k + Math.floor(t * 4)) % 2 === 0 || fade < 0.45) {
+              const b = fade < 0.35 ? 4 : (fade < 0.68 ? 3 : 1);
+              buckets[b].push(cc * sp + sp * 0.5, rr * sp + sp * 0.5);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  /* Helper: draw 1-, 2-, or 3-line stacked scrolling power sine waves (from 1000291748.jpg!) */
+  function plotPowerWaves(buckets, cols, rows, sp, centerRow, t, count) {
+    const lineGap = Math.max(4, Math.min(6, Math.round(rows * 0.085)));
+    const amp = Math.max(1.8, Math.min(3.4, rows * 0.048));
+    const totalHalf = ((count - 1) * lineGap) / 2;
+    for (let li = 0; li < count; li++) {
+      const yBase = centerRow - totalHalf + li * lineGap;
+      for (let col = 0; col < cols; col++) {
+        const yOff = Math.sin(col * 0.34 - t * 4.2 + li * 0.85) * amp;
+        const rr = Math.round(yBase + yOff);
+        // Double-dot thickness so wave reads bold & crisp like the LED reference
+        const shimmer = Math.sin(col * 0.25 - t * 5.0 + li * 1.3);
+        const coreB = shimmer > 0.55 ? 4 : (shimmer > -0.1 ? 3 : 2);
+        if (rr >= 0 && rr < rows) {
+          buckets[coreB].push(col * sp + sp * 0.5, rr * sp + sp * 0.5);
+        }
+        if (rr + 1 >= 0 && rr + 1 < rows) {
+          buckets[Math.max(1, coreB - 1)].push(col * sp + sp * 0.5, (rr + 1) * sp + sp * 0.5);
+        }
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------
+     27 DISTINCT LED DOT-MATRIX ANIMATIONS
+     0: Classic Equalizer Wave
+     1–20: Geometric LED Matrix Animations (inspired by 1000291749.gif)
+     21–26: Power Sine Waves & Pixel Icons (inspired by 1000291748.jpg)
+  --------------------------------------------------------- */
+  const TIKTIK_PATTERNS = [
+    // 0: Classic Bottom Fiery Equalizer Wave
+    { name: 'equalizerWave', type: 'wave' },
+
+    // 1: Radiating X Diagonals + Top/Bottom Triangle Pulses
+    { name: 'xCrossBurst', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const diag = Math.min(Math.abs(Math.abs(nx) - Math.abs(ny)), Math.abs(Math.abs(nx) - Math.abs(ny) - 0.55));
+      const pulse = 0.5 + 0.5 * Math.sin(Math.hypot(nx, ny) * 8 - t * 5);
+      const tri = Math.abs(ny) > 0.58 && Math.abs(nx) < (1.0 - Math.abs(ny)) * 1.8;
+      let v = diag < 0.11 ? (0.45 + 0.55 * pulse) : 0;
+      if (tri) v = Math.max(v, 0.35 + 0.55 * Math.sin(Math.abs(ny) * 14 - t * 5));
+      return v;
+    }},
+
+    // 2: Pulsing 5-Point Star Silhouette
+    { name: 'starOutline', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const ang = Math.atan2(ny, nx) + t * 0.35;
+      const dist = Math.hypot(nx, ny);
+      const scale = 0.52 + 0.12 * Math.sin(t * 2.8);
+      const starR = scale * (0.64 + 0.36 * Math.cos(ang * 5));
+      const edge = Math.abs(dist - starR);
+      const inner = Math.abs(dist - starR * 0.55);
+      if (edge < 0.085) return 0.92;
+      if (inner < 0.055) return 0.48 + 0.35 * Math.sin(t * 6);
+      if (dist > starR && dist < starR + 0.28) return Math.max(0, 0.32 * (1 - (dist - starR) / 0.28));
+      return 0;
+    }},
+
+    // 3: Expanding Hollow Diamond Ring
+    { name: 'diamondRing', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const md = Math.abs(nx) + Math.abs(ny);
+      const ring1 = Math.abs(((md * 1.5 - t * 1.15) % 1 + 1) % 1 - 0.5);
+      const glow = ring1 < 0.12 ? 1 - ring1 / 0.12 : 0;
+      return glow * 0.95;
+    }},
+
+    // 4: Vertical Equalizer Light Bars sweeping horizontally
+    { name: 'verticalBars', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const bar = Math.pow(0.5 + 0.5 * Math.sin(c * 0.78 - t * 3.8), 2.4);
+      const env = 0.72 + 0.28 * Math.cos(ny * 2.2);
+      return bar * env;
+    }},
+
+    // 5: Nested Concentric Rectangle Tunnel
+    { name: 'rectTunnel', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const boxD = Math.max(Math.abs(nx), Math.abs(ny) * 1.15);
+      const wave = Math.sin(boxD * 14 - t * 4.8);
+      if (wave > 0.35) return (wave - 0.35) / 0.65;
+      if (boxD < 0.14) return 0.7 + 0.3 * Math.sin(t * 7);
+      return 0;
+    }},
+
+    // 6: Concentric Radar Circles
+    { name: 'radarCircles', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const d = Math.hypot(nx, ny);
+      const ring = Math.sin(d * 13 - t * 4.6);
+      return ring > 0.38 ? (ring - 0.38) / 0.62 : 0;
+    }},
+
+    // 7: Side Chevron Brackets (<  >) sweeping inward
+    { name: 'sideChevrons', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const chev = Math.abs(nx) + Math.abs(ny) * 0.62;
+      const p = ((chev * 1.4 - t * 1.1) % 1 + 1) % 1;
+      let v = p < 0.22 && Math.abs(nx) > 0.22 ? 1 - p / 0.22 : 0;
+      const core = Math.hypot(nx, ny) < 0.22 ? 0.55 + 0.45 * Math.sin(t * 7) : 0;
+      return Math.max(v, core);
+    }},
+
+    // 8: Zigzag Lightning Wave marching diagonally
+    { name: 'zigzagWave', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const zig = Math.abs(((nx * 2.2 - t * 0.65) % 1 + 1) % 1 - 0.5) * 1.65 - 0.42;
+      const d1 = Math.abs(ny - zig);
+      const d2 = Math.abs(ny + zig * 0.9);
+      const d = Math.min(d1, d2);
+      return d < 0.14 ? 1 - d / 0.14 : 0;
+    }},
+
+    // 9: Shimmering Diamond Lattice Mesh
+    { name: 'diamondLattice', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const s1 = Math.sin((nx + ny) * 10 + t * 2.6);
+      const s2 = Math.sin((nx - ny) * 10 - t * 2.6);
+      const lattice = Math.max(Math.abs(s1), Math.abs(s2));
+      return lattice > 0.78 ? (lattice - 0.78) / 0.22 : 0;
+    }},
+
+    // 10: Opposing Arrow Chevrons + Pulsing Center Core
+    { name: 'arrowsCore', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const core = (Math.abs(nx) + Math.abs(ny)) < (0.24 + 0.05 * Math.sin(t * 6)) ? 0.95 : 0;
+      const chevL = Math.abs((nx + 0.58) - Math.abs(ny) * 0.58);
+      const chevR = Math.abs((nx - 0.58) + Math.abs(ny) * 0.58);
+      const shift = 0.09 * Math.sin(t * 4.5);
+      const edge = Math.min(Math.abs(chevL - shift), Math.abs(chevR + shift));
+      return Math.max(core, edge < 0.095 ? 0.9 : 0);
+    }},
+
+    // 11: Broad 45° Diagonal Sweep Bands
+    { name: 'diagSweep', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const w = Math.sin((nx + ny) * 6.5 - t * 4.2);
+      return w > 0.2 ? (w - 0.2) / 0.8 : 0;
+    }},
+
+    // 12: Clean Rotating Multi-Arm LED Spiral
+    { name: 'spiralOrbit', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const d = Math.hypot(nx, ny);
+      const a = Math.atan2(ny, nx);
+      const s = Math.sin(a * 4 + d * 8.5 - t * 4.8);
+      return s > 0.35 ? (s - 0.35) / 0.65 * Math.min(1, d * 2.4 + 0.25) : 0;
+    }},
+
+    // 13: Radiant Plasma Starburst Core + Corner Brackets
+    { name: 'plasmaStarburst', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const d = Math.hypot(nx, ny);
+      const md = Math.abs(nx) + Math.abs(ny);
+      const pulse = 0.35 + 0.14 * Math.sin(t * 5.2);
+      const core = md < pulse ? 1.0 - (md / pulse) * 0.35 : 0;
+      const cross = (Math.abs(nx) < 0.09 || Math.abs(ny) < 0.09) && d < 0.62 ? 0.72 * (1 - d / 0.65) : 0;
+      const corners = (Math.abs(nx) > 0.58 && Math.abs(ny) > 0.58) ? (0.4 + 0.4 * Math.sin(t * 4)) : 0;
+      return Math.max(core, cross, corners);
+    }},
+
+    // 14: Orthogonal Laser Grid Scanner
+    { name: 'gridScanner', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const x1 = Math.sin(t * 2.2) * 0.78;
+      const x2 = Math.cos(t * 1.7 + 1.1) * 0.78;
+      const y1 = Math.sin(t * 1.9 + 0.5) * 0.78;
+      const y2 = Math.cos(t * 2.4) * 0.78;
+      const bx = Math.min(Math.abs(nx - x1), Math.abs(nx - x2));
+      const by = Math.min(Math.abs(ny - y1), Math.abs(ny - y2));
+      const d = Math.min(bx, by);
+      return d < 0.095 ? (1 - d / 0.095) * (bx < 0.095 && by < 0.095 ? 1 : 0.78) : 0;
+    }},
+
+    // 15: Triple Power Pillars
+    { name: 'triplePillars', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const p1 = Math.abs(nx + 0.58);
+      const p2 = Math.abs(nx);
+      const p3 = Math.abs(nx - 0.58);
+      const d = Math.min(p1, p2, p3);
+      if (d > 0.22) return 0;
+      const w = 0.55 + 0.45 * Math.sin(ny * 4.5 - t * 5.2 + (d === p2 ? 0 : 1.4));
+      return (1 - d / 0.24) * w;
+    }},
+
+    // 16: Orbiting Quadrant Diamond Orbs
+    { name: 'quadOrbs', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const rOrb = 0.52 + 0.1 * Math.sin(t * 2.5);
+      let best = 0;
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.1 + i * (Math.PI / 2);
+        const ox = Math.cos(a) * rOrb;
+        const oy = Math.sin(a) * rOrb;
+        const md = Math.abs(nx - ox) + Math.abs(ny - oy);
+        if (md < 0.30) best = Math.max(best, 1 - md / 0.30);
+      }
+      return best;
+    }},
+
+    // 17: Twinkling Plus Starfield Matrix
+    { name: 'plusStarfield', type: 'fn', fn: (c, r, cols, rows, t) => {
+      const gx = c % 6;
+      const gy = r % 6;
+      const cellId = Math.floor(c / 6) * 13 + Math.floor(r / 6) * 29;
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * 3.8 + cellId * 0.9), 2.2);
+      if ((gx === 2 && gy === 2)) return Math.min(1, tw * 1.15);
+      if ((Math.abs(gx - 2) === 1 && gy === 2) || (Math.abs(gy - 2) === 1 && gx === 2)) {
+        return tw > 0.35 ? tw * 0.72 : 0;
+      }
+      return 0;
+    }},
+
+    // 18: Stacked Double Mountain Chevron Waves
+    { name: 'doubleMountain', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const m = Math.abs(((nx * 2.0 + 0.5) % 1 + 1) % 1 - 0.5) * 0.9;
+      const shift = 0.18 * Math.sin(t * 3.8);
+      const d1 = Math.abs(ny - (m - 0.52 + shift));
+      const d2 = Math.abs(ny - (m + 0.08 - shift));
+      const d = Math.min(d1, d2);
+      return d < 0.12 ? 1 - d / 0.12 : 0;
+    }},
+
+    // 19: Diamond Checker Kaleidoscope
+    { name: 'kaleidoTiles', type: 'fn', fn: (c, r, cols, rows, t, cx, cy, nx, ny) => {
+      const u = Math.sin((nx + ny) * 6.5) * Math.sin((nx - ny) * 6.5);
+      const pulse = Math.sin(Math.hypot(nx, ny) * 7 - t * 4.0);
+      const v = u * pulse;
+      return v > 0.12 ? Math.min(1, v * 1.35) : 0;
+    }},
+
+    // 20: Minimal Breathing Beacon Grid
+    { name: 'minimalBeacons', type: 'fn', fn: (c, r, cols, rows, t) => {
+      if (c % 5 !== 2 || r % 5 !== 2) return 0;
+      const phase = Math.hypot(c - cols / 2, r - rows / 2) * 0.35;
+      return 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.5 - phase), 2);
+    }},
+
+    // 21–23: 1-, 2-, and 3-Line Power Sine Waves (from 1000291748.jpg!)
+    { name: 'waveLow',    type: 'powerWave', lines: 1 },
+    { name: 'waveMedium', type: 'powerWave', lines: 2 },
+    { name: 'waveHigh',   type: 'powerWave', lines: 3 },
+
+    // 24–26: Animated Pixel Dot-Matrix Icons (from 1000291748.jpg!)
+    { name: 'iconSnowflake', type: 'icon', bmp: SNOWFLAKE_BMP, kind: 'snow' },
+    { name: 'iconToast',     type: 'icon', bmp: TOAST_BMP,     kind: 'toast' },
+    { name: 'iconHotDrink',  type: 'icon', bmp: CUP_BMP,       kind: 'cup' }
+  ];
+  window.tikTikPatterns = TIKTIK_PATTERNS;
+
+  /* Pick a random pattern (never repeats prevIdx; ~35% chance for the 1000291748.jpg icon/wave set!) */
+  function pickRandomPatternIdx(prevIdx) {
+    const geomPool = [];
+    const iconPool = [];
+    TIKTIK_PATTERNS.forEach((p, idx) => {
+      if (idx === prevIdx) return;
+      if (p.type === 'icon' || p.type === 'powerWave') iconPool.push(idx);
+      else geomPool.push(idx);
+    });
+    const useIconSet = Math.random() < 0.38;
+    const pool = useIconSet && iconPool.length ? iconPool : geomPool;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  /* Refill shuffled topic deck without immediate repeats */
+  function drawNextTopic() {
+    if (!tk.deck.length) {
+      tk.deck = shuffleArray(TIKTIK_TOPICS);
+      if (tk.deck.length > 1 && tk.deck[0] === tk.currentTopic) {
+        const first = tk.deck.shift();
+        tk.deck.push(first);
+      }
+    }
+    tk.currentTopic = tk.deck.shift();
+    return tk.currentTopic;
+  }
+
+  /* Weighted random timer: 7s to 3:00 (180s), sometimes up to 3:30 (210s) */
+  function pickRandomBombDurationMs() {
+    let sec = 30;
+    for (let tries = 0; tries < 5; tries++) {
+      const r = Math.random();
+      if (r < 0.22) sec = 7 + Math.floor(Math.random() * 19);
+      else if (r < 0.58) sec = 26 + Math.floor(Math.random() * 40);
+      else if (r < 0.82) sec = 66 + Math.floor(Math.random() * 65);
+      else if (r < 0.92) sec = 131 + Math.floor(Math.random() * 50);
+      else sec = 181 + Math.floor(Math.random() * 30);
+      if (Math.abs(sec * 1000 - tk.lastDurationMs) > 4000 || tries === 4) break;
+    }
+    tk.lastDurationMs = sec * 1000;
+    return sec * 1000;
+  }
+
+  /* Synthesized Mechanical "Tik / Tok" Click */
+  function sfxTikTok(isUrgent = false) {
+    if (!state.soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime;
+      tk.tickParity = !tk.tickParity;
+      const baseFreq = tk.tickParity ? (isUrgent ? 1280 : 1020) : (isUrgent ? 960 : 760);
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.42, t + 0.028);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(isUrgent ? 0.19 : 0.13, t + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.036);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.04);
+
+      const hi = ctx.createOscillator();
+      const hg = ctx.createGain();
+      hi.type = 'square';
+      hi.frequency.setValueAtTime(isUrgent ? 2600 : 2100, t);
+      hg.gain.setValueAtTime(isUrgent ? 0.05 : 0.028, t);
+      hg.gain.exponentialRampToValueAtTime(0.0005, t + 0.01);
+      hi.connect(hg);
+      hg.connect(ctx.destination);
+      hi.start(t);
+      hi.stop(t + 0.014);
+    } catch (e) {}
+  }
+
+  /* Synthesized Bomb Explosion + Digital Matrix Glitch SFX */
+  function sfxTikTikBlast() {
+    if (!state.soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      sub.type = 'sawtooth';
+      sub.frequency.setValueAtTime(140, now);
+      sub.frequency.exponentialRampToValueAtTime(24, now + 0.85);
+      const subFilter = ctx.createBiquadFilter();
+      subFilter.type = 'lowpass';
+      subFilter.frequency.setValueAtTime(420, now);
+      subFilter.frequency.exponentialRampToValueAtTime(65, now + 0.85);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.linearRampToValueAtTime(0.42, now + 0.02);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+      sub.connect(subFilter);
+      subFilter.connect(subGain);
+      subGain.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 1.1);
+
+      const bufferSize = Math.floor(ctx.sampleRate * 1.15);
+      const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.35);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2800, now);
+      filter.frequency.exponentialRampToValueAtTime(180, now + 1.05);
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.38, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.12);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 1.15);
+
+      [0.10, 0.19, 0.27, 0.38, 0.50, 0.63].forEach((offset, idx) => {
+        const gOsc = ctx.createOscillator();
+        const gGain = ctx.createGain();
+        gOsc.type = 'square';
+        const f1 = idx % 2 === 0 ? 920 + Math.random() * 700 : 180 + Math.random() * 240;
+        gOsc.frequency.setValueAtTime(f1, now + offset);
+        gOsc.frequency.exponentialRampToValueAtTime(f1 * (idx % 2 === 0 ? 0.35 : 2.1), now + offset + 0.055);
+        gGain.gain.setValueAtTime(0.09, now + offset);
+        gGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+        gOsc.connect(gGain);
+        gGain.connect(ctx.destination);
+        gOsc.start(now + offset);
+        gOsc.stop(now + offset + 0.065);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------------------------------------------------------
+     SHARED LED DOT-MATRIX RENDERER (Draws ANY of the 27 Patterns!)
+  --------------------------------------------------------- */
+  function drawLedMatrixGrid(ctx, w, h, sp, cols, rows, patternIdx, t, opts = {}) {
+    const r = sp * 0.34;
+    const glimpse = opts.glimpse || 0;
+    const progress = opts.progress || 0;
+    const phase = opts.phase || 'idle';
+    const blastAge = opts.blastAge || 0;
+    const iconCenterRow = opts.iconCenterRow ?? rows * 0.78;
+    const pat = TIKTIK_PATTERNS[patternIdx] || TIKTIK_PATTERNS[0];
+
+    // 1. Pitch-black base + warm crimson glow behind the matrix
+    ctx.fillStyle = '#030101';
+    ctx.fillRect(0, 0, w, h);
+
+    const glowGrad = ctx.createRadialGradient(w * 0.5, h * (pat.type === 'wave' ? 0.92 : 0.56), 10, w * 0.5, h * 0.55, Math.max(w, h) * 0.68);
+    if (phase === 'blast' && blastAge < 1.2) {
+      glowGrad.addColorStop(0, 'rgba(255, 110, 20, 0.45)');
+      glowGrad.addColorStop(0.5, 'rgba(220, 20, 0, 0.24)');
+      glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    } else {
+      glowGrad.addColorStop(0, `rgba(255, 38, 0, ${0.24 + glimpse * 0.25})`);
+      glowGrad.addColorStop(0.5, 'rgba(120, 12, 0, 0.08)');
+      glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    }
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Subtle unlit background LED dot matrix
+    ctx.fillStyle = '#180404';
+    ctx.beginPath();
+    for (let row = 0; row < rows; row++) {
+      const cy = row * sp + sp * 0.5;
+      for (let col = 0; col < cols; col++) {
+        const cx = col * sp + sp * 0.5;
+        ctx.moveTo(cx + r * 0.70, cy);
+        ctx.arc(cx, cy, r * 0.70, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+
+    // 3. Bucket dots into 5 fiery LED brightness tiers for blazing-fast batched drawing
+    const buckets = [[], [], [], [], []];
+
+    if (pat.type === 'wave') {
+      const baseRatio = phase === 'idle' ? 0.26 : (0.20 + progress * 0.08 + glimpse * 0.18);
+      const ampRatio = phase === 'idle' ? 0.14 : (0.12 + glimpse * 0.15);
+      for (let col = 0; col < cols; col++) {
+        const xNorm = col / Math.max(1, cols);
+        const w1 = Math.sin(col * 0.28 + t * 1.9);
+        const w2 = Math.cos(col * 0.55 - t * 2.6);
+        const w3 = Math.sin(col * 1.15 + t * 3.8);
+        const jitter = Math.sin(col * 3.7 + Math.floor(t * 10)) * (0.22 + glimpse * 0.65);
+        const env = 0.78 + 0.22 * Math.sin(xNorm * Math.PI);
+        const ch = Math.max(2, Math.min(rows - 2, Math.round((baseRatio + ampRatio * (0.45 * w1 + 0.32 * w2 + 0.23 * w3 + 0.25 * jitter)) * env * rows)));
+        const topRow = rows - ch;
+        for (let row = Math.max(0, topRow); row < rows; row++) {
+          const dBot = (rows - 1 - row) / Math.max(1, ch);
+          const pocket = Math.sin(col * 0.85 + row * 0.92 + t * 1.2);
+          if (dBot > 0.38 && dBot < 0.82 && pocket > 0.62 && glimpse < 0.4) continue;
+          let b = dBot > 0.78 ? 0 : (dBot < 0.10 ? 3 : (dBot < 0.28 ? 2 : 1));
+          if (glimpse > 0.65 && dBot > 0.88) b = 4;
+          buckets[b].push(col * sp + sp * 0.5, row * sp + sp * 0.5);
+        }
+      }
+    } else if (pat.type === 'powerWave') {
+      plotPowerWaves(buckets, cols, rows, sp, iconCenterRow, t, pat.lines);
+    } else if (pat.type === 'icon') {
+      plotBitmap(buckets, pat.bmp, cols, rows, sp, r, iconCenterRow, t, pat.kind);
+    } else {
+      // Geometric LED pattern from 1000291749.gif
+      const cx = (cols - 1) / 2;
+      const cy = (rows - 1) / 2;
+      const half = Math.max(1, Math.min(cols, rows) * 0.5);
+      for (let row = 0; row < rows; row++) {
+        const ny = (row - cy) / half;
+        for (let col = 0; col < cols; col++) {
+          const nx = (col - cx) / half;
+          let val = pat.fn(col, row, cols, rows, t, cx, cy, nx, ny);
+          if (glimpse > 0.1) val = Math.min(1, val * (1 + glimpse * 0.75) + (glimpse > 0.6 ? 0.12 : 0));
+          if (val <= 0.14) continue;
+          const b = val > 0.90 ? 4 : (val > 0.68 ? 3 : (val > 0.46 ? 2 : (val > 0.28 ? 1 : 0)));
+          buckets[b].push(col * sp + sp * 0.5, row * sp + sp * 0.5);
+        }
+      }
+    }
+
+    // Optional crest sparks (on main canvas)
+    if (opts.sparks) {
+      for (const s of opts.sparks) {
+        const sr = Math.round(s.row);
+        if (sr >= 0 && sr < rows) {
+          const fade = 1 - s.age / s.life;
+          buckets[fade > 0.55 ? 3 : 2].push(s.col * sp + sp * 0.5, sr * sp + sp * 0.5);
+        }
+      }
+    }
+
+    // Optional horizontal glimpse scanline
+    if (opts.scanRow >= 0) {
+      const sRow = Math.round(opts.scanRow);
+      for (let col = 0; col < cols; col++) {
+        if (sRow >= 0 && sRow < rows && (col + sRow) % 2 === 0) {
+          buckets[4].push(col * sp + sp * 0.5, sRow * sp + sp * 0.5);
+        }
+      }
+    }
+
+    // Matrix rain during Bomb Blast
+    if (phase === 'blast' && opts.rainCols) {
+      const dt = opts.dt || 0.016;
+      for (let col = 0; col < cols; col++) {
+        const rc = opts.rainCols[col];
+        rc.y += rc.speed * dt;
+        if (rc.y - rc.len > rows) {
+          rc.y = -Math.random() * 12;
+          rc.speed = 12 + Math.random() * 22;
+        }
+        const head = Math.floor(rc.y);
+        for (let k = 0; k < rc.len; k++) {
+          const rr = head - k;
+          if (rr >= 0 && rr < rows) {
+            const b = k === 0 ? 4 : (k < 2 ? 3 : (k < 4 ? 2 : 0));
+            buckets[b].push(col * sp + sp * 0.5, rr * sp + sp * 0.5);
+          }
+        }
+      }
+    }
+
+    const radii = [r * 0.86, r * 0.94, r * 1.00, r * 1.05, r * 1.08];
+    for (let b = 0; b < 5; b++) {
+      const pts = buckets[b];
+      if (!pts.length) continue;
+      ctx.fillStyle = LED_COLORS[b];
+      ctx.beginPath();
+      const rad = radii[b];
+      for (let i = 0; i < pts.length; i += 2) {
+        ctx.moveTo(pts[i] + rad, pts[i + 1]);
+        ctx.arc(pts[i], pts[i + 1], rad, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // 4. Dot-Matrix Firework Bursts
+    if (opts.fireworks) {
+      for (const fw of opts.fireworks) {
+        const p = fw.age / fw.life;
+        const alpha = Math.max(0, 1 - p * p);
+        const radius = fw.maxR * Math.sin(p * Math.PI * 0.58);
+        for (let k = 0; k < fw.rays; k++) {
+          const ang = (Math.PI * 2 * k) / fw.rays + p * 0.25;
+          const dx = Math.round(fw.cx + Math.cos(ang) * radius);
+          const dy = Math.round(fw.cy + Math.sin(ang) * radius + p * p * 3.0);
+          if (dx < 0 || dx >= cols || dy < 0 || dy >= rows) continue;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p < 0.28 ? '#fff7ed' : (fw.color === 'amber' ? '#facc15' : (k % 2 === 0 ? '#ff3b00' : '#ff8c00'));
+          ctx.beginPath();
+          ctx.arc(dx * sp + sp * 0.5, dy * sp + sp * 0.5, r * (1.1 - p * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------
+     LOADING SCREEN DOT-MATRIX CANVAS CONTROLLER
+  --------------------------------------------------------- */
+  function resizeTikTikLoaderCanvas() {
+    const canvas = document.getElementById('tiktik-loader-canvas');
+    if (!canvas) return;
+    tk.lCanvas = canvas;
+    tk.lCtx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    tk.lWidth = w;
+    tk.lHeight = h;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    if (tk.lCtx) tk.lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tk.lSpacing = w >= 640 ? 14 : 12;
+    tk.lCols = Math.ceil(w / tk.lSpacing);
+    tk.lRows = Math.ceil(h / tk.lSpacing);
+  }
+
+  function drawLoaderFrame(now) {
+    if (!tk.lCtx || !smartLoaderCtrl || !smartLoaderCtrl.active || smartLoaderCtrl.loaderClass !== 'is-tiktik-loader') {
+      tk.lRafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.008, (now - tk.lLastAt) / 1000));
+    tk.lLastAt = now;
+    tk.lPhase += dt;
+
+    if (Math.random() < dt * 1.4) {
+      tk.lFireworks.push({
+        cx: Math.round((0.12 + Math.random() * 0.76) * tk.lCols),
+        cy: Math.round((0.12 + Math.random() * 0.74) * tk.lRows),
+        age: 0,
+        life: 0.9 + Math.random() * 0.4,
+        maxR: 6 + Math.random() * 5,
+        color: Math.random() < 0.35 ? 'amber' : 'fire',
+        rays: 10 + Math.floor(Math.random() * 6)
+      });
+      if (tk.lFireworks.length > 5) tk.lFireworks.shift();
+    }
+    for (let i = tk.lFireworks.length - 1; i >= 0; i--) {
+      tk.lFireworks[i].age += dt;
+      if (tk.lFireworks[i].age >= tk.lFireworks[i].life) tk.lFireworks.splice(i, 1);
+    }
+
+    const isLand = tk.lWidth > tk.lHeight && tk.lHeight <= 540;
+    drawLedMatrixGrid(tk.lCtx, tk.lWidth, tk.lHeight, tk.lSpacing, tk.lCols, tk.lRows, tk.loaderPatternIdx, tk.lPhase, {
+      phase: 'idle',
+      iconCenterRow: isLand ? tk.lRows * 0.5 : tk.lRows * 0.80,
+      fireworks: tk.lFireworks
+    });
+    tk.lRafId = requestAnimationFrame(drawLoaderFrame);
+  }
+
+  window.resizeTikTikLoaderCanvas = resizeTikTikLoaderCanvas;
+  window.startTikTikLoaderCanvas = function () {
+    resizeTikTikLoaderCanvas();
+    tk.loaderPatternIdx = pickRandomPatternIdx(tk.lastLoaderPatternIdx);
+    tk.lastLoaderPatternIdx = tk.loaderPatternIdx;
+    tk.lPhase = 0;
+    tk.lFireworks = [];
+    tk.lLastAt = performance.now();
+    if (tk.lRafId) cancelAnimationFrame(tk.lRafId);
+    tk.lRafId = requestAnimationFrame(drawLoaderFrame);
+  };
+
+  window.stopTikTikLoaderCanvas = function () {
+    if (tk.lRafId) {
+      cancelAnimationFrame(tk.lRafId);
+      tk.lRafId = null;
+    }
+  };
+
+  /* ---------------------------------------------------------
+     MAIN GAME CANVAS CONTROLLER
+  --------------------------------------------------------- */
+  function resizeTikTikCanvas() {
+    const canvas = document.getElementById('tiktik-canvas');
+    if (!canvas) return;
+    tk.canvas = canvas;
+    tk.ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    tk.width = w;
+    tk.height = h;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    if (tk.ctx) tk.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    tk.dotSpacing = w >= 640 ? 14 : 12;
+    tk.cols = Math.ceil(w / tk.dotSpacing);
+    tk.rows = Math.ceil(h / tk.dotSpacing);
+    tk.rainCols = Array.from({ length: tk.cols }, () => ({
+      y: -Math.random() * tk.rows,
+      speed: 14 + Math.random() * 24,
+      len: 4 + Math.floor(Math.random() * 8)
+    }));
+  }
+  window.resizeTikTikCanvas = resizeTikTikCanvas;
+
+  function spawnFirework(cxPct, cyPct, maxR = 9, color = 'fire') {
+    tk.fireworks.push({
+      cx: Math.round((cxPct ?? (0.14 + Math.random() * 0.72)) * tk.cols),
+      cy: Math.round((cyPct ?? (0.14 + Math.random() * 0.44)) * tk.rows),
+      age: 0,
+      life: 0.95 + Math.random() * 0.45,
+      maxR: maxR + Math.random() * 4,
+      color,
+      rays: 10 + Math.floor(Math.random() * 8)
+    });
+    if (tk.fireworks.length > 7) tk.fireworks.shift();
+  }
+
+  function spawnBlastParticles() {
+    const cx = tk.width / 2;
+    const cy = tk.height / 2;
+    tk.blastParticles = Array.from({ length: 78 }, (_, i) => {
+      const ang = (Math.PI * 2 * i) / 78 + (Math.random() - 0.5) * 0.25;
+      const spd = 90 + Math.random() * 440;
+      return {
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.9 + Math.random() * 1.1,
+        age: 0,
+        size: 3 + Math.random() * 4.5,
+        kind: i % 4 === 0 ? 'white' : (i % 2 === 0 ? 'amber' : 'red')
+      };
+    });
+  }
+
+  function drawDotMatrixFrame(now) {
+    if (state.screen !== 'tiktik' || !tk.ctx) {
+      tk.rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.008, (now - tk.lastFrameAt) / 1000));
+    tk.lastFrameAt = now;
+
+    const elapsedMs = tk.phase === 'running' ? (Date.now() - tk.roundStartedAt) : 0;
+    const progress = tk.phase === 'running' ? Math.min(1, elapsedMs / Math.max(1, tk.roundDurationMs)) : 0;
+    const speed = tk.phase === 'running'
+      ? 1.15 + progress * 0.85 + tk.glimpsePower * 2.2
+      : tk.phase === 'blast'
+        ? 2.2
+        : 1.0;
+    tk.wavePhase += dt * speed;
+
+    tk.glimpsePower = Math.max(0, tk.glimpsePower - dt * 1.9);
+    if (tk.glimpseScanRow >= 0) {
+      tk.glimpseScanRow += dt * tk.rows * 2.6;
+      if (tk.glimpseScanRow > tk.rows + 4) tk.glimpseScanRow = -1;
+    }
+    if (tk.phase === 'blast') tk.blastAge += dt;
+
+    if (tk.phase === 'idle' && Math.random() < dt * 1.1) {
+      spawnFirework(null, null, 7 + Math.random() * 5, Math.random() < 0.3 ? 'amber' : 'fire');
+    }
+    for (let i = tk.fireworks.length - 1; i >= 0; i--) {
+      tk.fireworks[i].age += dt;
+      if (tk.fireworks[i].age >= tk.fireworks[i].life) tk.fireworks.splice(i, 1);
+    }
+
+    if (Math.random() < dt * (tk.phase === 'idle' ? 6 : 8 + tk.glimpsePower * 14)) {
+      const col = Math.floor(Math.random() * tk.cols);
+      tk.sparks.push({
+        col,
+        row: tk.rows - 1 - Math.round((0.14 + Math.random() * 0.22) * tk.rows),
+        vy: 3.5 + Math.random() * 5.0,
+        life: 0.65 + Math.random() * 0.65,
+        age: 0
+      });
+    }
+    for (let i = tk.sparks.length - 1; i >= 0; i--) {
+      tk.sparks[i].age += dt;
+      tk.sparks[i].row -= tk.sparks[i].vy * dt;
+      if (tk.sparks[i].age >= tk.sparks[i].life) tk.sparks.splice(i, 1);
+    }
+
+    const isLand = tk.width > tk.height && tk.height <= 540;
+    const iconCenterRow = tk.phase === 'idle'
+      ? (isLand ? tk.rows * 0.72 : tk.rows * 0.79)
+      : (isLand ? tk.rows * 0.50 : tk.rows * 0.76);
+
+    drawLedMatrixGrid(tk.ctx, tk.width, tk.height, tk.dotSpacing, tk.cols, tk.rows, tk.patternIdx, tk.wavePhase, {
+      dt,
+      phase: tk.phase,
+      progress,
+      glimpse: tk.glimpsePower,
+      scanRow: tk.glimpseScanRow,
+      blastAge: tk.blastAge,
+      iconCenterRow,
+      fireworks: tk.fireworks,
+      sparks: tk.sparks,
+      rainCols: tk.rainCols
+    });
+
+    // Blast shockwave & pixel shrapnel overlay
+    if (tk.phase === 'blast') {
+      const ctx = tk.ctx;
+      const w = tk.width;
+      const h = tk.height;
+      if (tk.blastAge < 0.9) {
+        const spProg = tk.blastAge / 0.9;
+        const shockR = spProg * Math.max(w, h) * 0.72;
+        ctx.strokeStyle = `rgba(255, 190, 60, ${Math.max(0, (1 - spProg) * 0.85)})`;
+        ctx.lineWidth = Math.max(2, 16 * (1 - spProg));
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, shockR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let i = tk.blastParticles.length - 1; i >= 0; i--) {
+        const pt = tk.blastParticles[i];
+        pt.age += dt;
+        if (pt.age >= pt.life) {
+          tk.blastParticles.splice(i, 1);
+          continue;
+        }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 180 * dt;
+        pt.vx *= 0.985;
+        ctx.globalAlpha = Math.max(0, 1 - pt.age / pt.life);
+        ctx.fillStyle = pt.kind === 'white' ? '#ffffff' : (pt.kind === 'amber' ? '#fbbf24' : '#ff2a00');
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    tk.rafId = requestAnimationFrame(drawDotMatrixFrame);
+  }
+
+  function startCanvasLoop() {
+    if (!tk.canvas) resizeTikTikCanvas();
+    if (tk.rafId) return;
+    tk.lastFrameAt = performance.now();
+    tk.rafId = requestAnimationFrame(drawDotMatrixFrame);
+  }
+
+  function clearTikTikTimers() {
+    clearTimeout(tk.bombTimer);
+    clearTimeout(tk.tickTimer);
+    clearTimeout(tk.glimpseTimer);
+    clearInterval(tk.idleCycleTimer);
+    clearInterval(tk.cooldownInterval);
+    tk.bombTimer = null;
+    tk.tickTimer = null;
+    tk.glimpseTimer = null;
+    tk.idleCycleTimer = null;
+    tk.cooldownInterval = null;
+  }
+
+  function stopTikTikEngine() {
+    clearTikTikTimers();
+    if (tk.rafId) {
+      cancelAnimationFrame(tk.rafId);
+      tk.rafId = null;
+    }
+    releaseWakeLock();
+    const screen = document.getElementById('screen-tiktik');
+    if (screen) screen.classList.remove('tiktik-shake');
+    tk.phase = 'idle';
+  }
+  window.stopTikTikEngine = stopTikTikEngine;
+
+  function pickNextMainPattern() {
+    tk.patternIdx = pickRandomPatternIdx(tk.lastPatternIdx);
+    tk.lastPatternIdx = tk.patternIdx;
+  }
+
+  function startIdlePatternCycle() {
+    clearInterval(tk.idleCycleTimer);
+    tk.idleCycleTimer = setInterval(() => {
+      if (state.screen !== 'tiktik' || tk.phase !== 'idle') {
+        clearInterval(tk.idleCycleTimer);
+        tk.idleCycleTimer = null;
+        return;
+      }
+      pickNextMainPattern();
+      tk.glimpsePower = 0.55;
+      tk.glimpseScanRow = 0;
+    }, 5200);
+  }
+
+  function setTikTikPhaseUI(phase) {
+    const header = document.getElementById('tiktik-header');
+    const idleEl = document.getElementById('tiktik-idle-layer');
+    const runEl = document.getElementById('tiktik-run-layer');
+    const blastEl = document.getElementById('tiktik-blast-layer');
+
+    tk.phase = phase;
+
+    if (header) {
+      header.classList.toggle('hidden', phase !== 'idle');
+      if (phase === 'idle') requestAnimationFrame(positionAllSwitchThumbs);
+    }
+    if (idleEl) {
+      idleEl.classList.toggle('hidden', phase !== 'idle');
+      idleEl.classList.toggle('flex', phase === 'idle');
+    }
+    if (runEl) {
+      runEl.classList.toggle('hidden', phase !== 'running');
+      runEl.classList.toggle('flex', phase === 'running');
+    }
+    if (blastEl) {
+      blastEl.classList.toggle('hidden', phase !== 'blast');
+      blastEl.classList.toggle('flex', phase === 'blast');
+    }
+  }
+
+  function scheduleNextGlimpse() {
+    if (tk.phase !== 'running') return;
+    const delay = 1900 + Math.random() * 4400;
+    tk.glimpseTimer = setTimeout(() => {
+      if (tk.phase !== 'running') return;
+      tk.glimpsePower = 0.72 + Math.random() * 0.28;
+      tk.glimpseScanRow = 0;
+      if (Math.random() < 0.55) {
+        spawnFirework(0.15 + Math.random() * 0.7, 0.16 + Math.random() * 0.42, 6 + Math.random() * 4, Math.random() < 0.4 ? 'amber' : 'fire');
+      }
+      const wEl = document.getElementById('tiktik-word-text');
+      if (wEl) {
+        wEl.classList.remove('tiktik-word-glimpse');
+        void wEl.offsetWidth;
+        wEl.classList.add('tiktik-word-glimpse');
+      }
+      scheduleNextGlimpse();
+    }, delay);
+  }
+
+  function scheduleNextTick() {
+    if (tk.phase !== 'running') return;
+    const remainingMs = Math.max(0, tk.roundDurationMs - (Date.now() - tk.roundStartedAt));
+    if (remainingMs <= 120) return;
+
+    const isUrgent = remainingMs <= 6000;
+    sfxTikTok(isUrgent);
+
+    let nextGap;
+    if (remainingMs <= 2500) nextGap = 150;
+    else if (remainingMs <= 6000) nextGap = 270;
+    else if (remainingMs <= 14000) nextGap = 480;
+    else nextGap = 760 + Math.random() * 90;
+
+    tk.tickTimer = setTimeout(scheduleNextTick, nextGap);
+  }
+
+  function triggerTikTikBomb() {
+    if (tk.phase !== 'running') return;
+    clearTikTikTimers();
+
+    tk.blastAge = 0;
+    tk.lastTapAt = 0;
+    tk.pointerId = null;
+    tk.glimpsePower = 1;
+    spawnBlastParticles();
+    spawnFirework(0.5, 0.42, 13, 'amber');
+    spawnFirework(0.28, 0.30, 10, 'fire');
+    spawnFirework(0.72, 0.32, 10, 'fire');
+
+    sfxTikTikBlast();
+    try { if (navigator.vibrate) navigator.vibrate([240, 60, 150, 40, 300]); } catch (e) {}
+
+    const screen = document.getElementById('screen-tiktik');
+    const flash = document.getElementById('tiktik-flash');
+    const slices = document.querySelectorAll('#tiktik-slices .tiktik-glitch-slice');
+    const prevWordEl = document.getElementById('tiktik-blast-prev-word');
+    const secEl = document.getElementById('tiktik-cooldown-sec');
+    const barEl = document.getElementById('tiktik-cooldown-bar');
+
+    if (prevWordEl) prevWordEl.textContent = `Topic: ${tk.currentTopic}`;
+    setTikTikPhaseUI('blast');
+
+    if (screen) {
+      screen.classList.remove('tiktik-shake');
+      void screen.offsetWidth;
+      screen.classList.add('tiktik-shake');
+    }
+    if (flash) {
+      flash.classList.remove('tiktik-flash-go');
+      void flash.offsetWidth;
+      flash.classList.add('tiktik-flash-go');
+    }
+    slices.forEach((sl, i) => {
+      sl.classList.remove('tiktik-slice-run');
+      void sl.offsetWidth;
+      sl.style.animationDelay = `${i * 65}ms`;
+      sl.classList.add('tiktik-slice-run');
+    });
+
+    const COOLDOWN_MS = 8000;
+    tk.cooldownEndAt = Date.now() + COOLDOWN_MS;
+    if (barEl) barEl.style.width = '100%';
+    if (secEl) secEl.textContent = '8';
+
+    tk.cooldownInterval = setInterval(() => {
+      if (tk.phase !== 'blast') {
+        clearInterval(tk.cooldownInterval);
+        tk.cooldownInterval = null;
+        return;
+      }
+      const leftMs = Math.max(0, tk.cooldownEndAt - Date.now());
+      const pct = (leftMs / COOLDOWN_MS) * 100;
+      if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
+      if (secEl) secEl.textContent = String(Math.ceil(leftMs / 1000));
+
+      if (leftMs <= 0) {
+        clearInterval(tk.cooldownInterval);
+        tk.cooldownInterval = null;
+        startNextTikTikRound();
+      }
+    }, 50);
+  }
+
+  /* Launch next word + fresh random timer + fresh random dot-matrix animation! */
+  function startNextTikTikRound() {
+    clearTikTikTimers();
+    const topic = drawNextTopic();
+    const wordEl = document.getElementById('tiktik-word-text');
+    if (wordEl) {
+      wordEl.textContent = topic;
+      wordEl.classList.remove('animate-word', 'tiktik-word-glimpse');
+      void wordEl.offsetWidth;
+      wordEl.classList.add('animate-word');
+    }
+
+    pickNextMainPattern();
+    tk.roundDurationMs = pickRandomBombDurationMs();
+    tk.roundStartedAt = Date.now();
+    tk.glimpsePower = 0.50;
+    tk.glimpseScanRow = 0;
+    tk.lastTapAt = 0;
+    tk.fireworks = [];
+
+    setTikTikPhaseUI('running');
+    requestWakeLock();
+    startCanvasLoop();
+
+    tk.bombTimer = setTimeout(triggerTikTikBomb, tk.roundDurationMs);
+    tk.tickTimer = setTimeout(scheduleNextTick, 120);
+    scheduleNextGlimpse();
+  }
+
+  window.startTikTikGame = function () {
+    if (tk.phase !== 'idle') return;
+    getAudioCtx();
+    sfxTodTapStart();
+    startNextTikTikRound();
+  };
+
+  window.goTikTikHome = function () {
+    clearTikTikTimers();
+    releaseWakeLock();
+    sfxTodPop(520);
+    const screen = document.getElementById('screen-tiktik');
+    if (screen) screen.classList.remove('tiktik-shake');
+    tk.glimpsePower = 0;
+    tk.blastParticles = [];
+    pickNextMainPattern();
+    setTikTikPhaseUI('idle');
+    startIdlePatternCycle();
+    startCanvasLoop();
+  };
+
+  window.openTikTikScreen = function () {
+    showScreen('tiktik');
+    syncGameModeSwitches('tiktik');
+    resizeTikTikCanvas();
+    pickNextMainPattern();
+    setTikTikPhaseUI('idle');
+    startIdlePatternCycle();
+    startCanvasLoop();
+    spawnFirework(0.26, 0.28, 9, 'fire');
+    setTimeout(() => {
+      if (state.screen === 'tiktik' && tk.phase === 'idle') spawnFirework(0.74, 0.25, 10, 'amber');
+    }, 340);
+  };
+
+  /* Touch handlers strictly isolated to Phase 3 (8-second post-bomb window ONLY!) */
+  const blastLayer = document.getElementById('tiktik-blast-layer');
+  if (blastLayer) {
+    blastLayer.addEventListener('pointerdown', (e) => {
+      if (tk.phase !== 'blast') return;
+      tk.pointerId = e.pointerId;
+      tk.touchStartX = e.clientX;
+      tk.touchStartY = e.clientY;
+      tk.touchStartAt = Date.now();
+    });
+
+    blastLayer.addEventListener('pointerup', (e) => {
+      if (tk.phase !== 'blast' || e.pointerId !== tk.pointerId) return;
+      tk.pointerId = null;
+
+      const dx = e.clientX - tk.touchStartX;
+      const dy = e.clientY - tk.touchStartY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist >= 48) {
+        tk.lastTapAt = 0;
+        sfxTodFlip();
+        startNextTikTikRound();
+        return;
+      }
+
+      if (dist < 24) {
+        const now = Date.now();
+        const dtTap = now - tk.lastTapAt;
+        const tapGapDist = Math.hypot(e.clientX - tk.lastTapX, e.clientY - tk.lastTapY);
+        if (dtTap > 40 && dtTap < 380 && tapGapDist < 70) {
+          tk.lastTapAt = 0;
+          goTikTikHome();
+        } else {
+          tk.lastTapAt = now;
+          tk.lastTapX = e.clientX;
+          tk.lastTapY = e.clientY;
+        }
+      }
+    });
+
+    blastLayer.addEventListener('pointercancel', () => {
+      tk.pointerId = null;
+    });
+  }
+
+  /* Prevent accidental touch clicks/scrolls during Phase 2 ('running') */
+  const runLayer = document.getElementById('tiktik-run-layer');
+  if (runLayer) {
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click'].forEach(evt => {
+      runLayer.addEventListener(evt, (e) => {
+        if (tk.phase === 'running') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, { passive: false });
+    });
+  }
+
+  // Ensure initial switch thumb alignment once fonts/layout settle
+  window.addEventListener('load', () => {
+    setTimeout(positionAllSwitchThumbs, 80);
+  });
 })();
 </script>
 
