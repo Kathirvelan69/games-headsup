@@ -758,12 +758,12 @@
     .game-mode-switch {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: center;
       padding: 4px;
       border-radius: 9999px;
-      width: min(100%, 354px);
-      background: rgba(255, 255, 255, 0.90);
+      width: min(100%, 408px);
+      background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid rgba(148, 163, 184, 0.3);
       box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
@@ -781,7 +781,7 @@
       top: 4px;
       bottom: 4px;
       left: 4px;
-      width: calc((100% - 8px) / 3);
+      width: calc((100% - 8px) / 4);
       border-radius: 9999px;
       background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
       box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.48);
@@ -802,26 +802,38 @@
       box-shadow: 0 6px 18px -3px rgba(16, 185, 129, 0.48);
     }
 
+    .game-mode-switch[data-mode="kolly"] .game-mode-thumb {
+      transform: translateX(300%);
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #e11d48 100%);
+      box-shadow: 0 6px 18px -3px rgba(234, 88, 12, 0.48);
+    }
+
     .game-mode-btn {
       position: relative;
       z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 7px 6px;
+      gap: 3px;
+      padding: 7px 3px;
       border-radius: 9999px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       transition: color 0.28s ease, transform 0.16s ease;
       cursor: pointer;
     }
-    @media (min-width: 400px) {
+    @media (min-width: 390px) {
       .game-mode-btn {
-        font-size: 12px;
-        padding: 7px 10px;
+        font-size: 11px;
+        padding: 7px 6px;
+      }
+    }
+    @media (min-width: 460px) {
+      .game-mode-btn {
+        font-size: 11.5px;
+        padding: 7px 8px;
       }
     }
     .game-mode-btn:active {
@@ -1255,6 +1267,200 @@
       }
     }
 
+
+    /* =========================================================
+       KOLLYWOOD TICKET GAME — NOTEBOOK PAPER & CINEMA TICKET UI
+    ========================================================= */
+    #smart-switch-morph.is-kolly-loader .smart-morph-bg {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(254, 240, 138, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(244, 63, 94, 0.35) 0%, transparent 48%),
+        linear-gradient(155deg, #78350f 0%, #d97706 42%, #ea580c 72%, #be123c 100%);
+    }
+    #smart-switch-morph.is-kolly-loader .smart-morph-card {
+      transform: scale(1);
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.18);
+      animation: todLoaderCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .kolly-pop-tile {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--sz, 44px);
+      height: var(--sz, 44px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: calc(var(--sz, 44px) * 0.48);
+      color: #1c1917;
+      background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+      border: 2.5px solid #1c1917;
+      box-shadow: 0 6px 0 #1c1917, 0 12px 22px rgba(0, 0, 0, 0.25);
+      animation: emojiPopBurst var(--dur, 1.35s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    /* Warm lined notebook paper background like the reference image */
+    .kolly-paper-bg {
+      background-color: #f8f5ee;
+      background-image:
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 10% 88%, rgba(251, 113, 133, 0.12) 0%, transparent 42%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 29px,
+          rgba(148, 163, 184, 0.28) 29px,
+          rgba(148, 163, 184, 0.28) 30px
+        );
+    }
+
+    /* KOLLY Letter Tiles + WOOD Wordmark */
+    .kolly-title-tile {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f0e6 100%);
+      border: 2px solid #1c1917;
+      box-shadow: 0 3px 0 #1c1917;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #1c1917;
+      line-height: 1;
+    }
+    .kolly-title-tile:nth-child(even) { transform: rotate(2.5deg); }
+    .kolly-title-tile:nth-child(odd) { transform: rotate(-2.5deg); }
+    @media (min-width: 400px) {
+      .kolly-title-tile {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+      }
+    }
+
+    /* Authentic Notched Cinema Ticket Cards */
+    .kolly-ticket {
+      position: relative;
+      border-radius: 14px;
+      border: 2.5px solid #1c1917;
+      box-shadow: 0 4px 0 #1c1917, 0 10px 18px -6px rgba(28, 25, 23, 0.18);
+      padding: 10px 14px 12px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.22s ease;
+      transform-style: preserve-3d;
+    }
+    @media (min-width: 420px) {
+      .kolly-ticket {
+        min-height: 116px;
+        padding: 11px 16px 14px;
+      }
+    }
+    /* Side ticket punch notches */
+    .kolly-ticket::before,
+    .kolly-ticket::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #f8f5ee;
+      border: 2.5px solid #1c1917;
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .kolly-ticket::before { left: -10px; }
+    .kolly-ticket::after  { right: -10px; }
+
+    /* Ticket Color Variants matching the reference image */
+    .kolly-t-film     { background: linear-gradient(155deg, #fde047 0%, #facc15 100%); color: #1c1917; }
+    .kolly-t-hero     { background: linear-gradient(155deg, #93c5fd 0%, #60a5fa 100%); color: #0f172a; }
+    .kolly-t-heroine  { background: linear-gradient(155deg, #fda4af 0%, #fb7185 100%); color: #1c1917; }
+    .kolly-t-director { background: linear-gradient(155deg, #bbf7d0 0%, #86efac 100%); color: #14532d; }
+    .kolly-t-music    { background: linear-gradient(155deg, #ddd6fe 0%, #c4b5fd 100%); color: #2e1065; }
+    .kolly-t-era      {
+      background: linear-gradient(155deg, #fef3c7 0%, #fde68a 100%);
+      color: #451a03;
+      border-style: dashed;
+    }
+
+    /* Hidden Hint Ticket State */
+    .kolly-t-locked {
+      background: repeating-linear-gradient(
+        135deg,
+        #f1efe8 0px,
+        #f1efe8 10px,
+        #e7e4da 10px,
+        #e7e4da 20px
+      );
+      border: 2.5px dashed #78716c;
+      box-shadow: 0 3px 0 rgba(120, 113, 108, 0.55);
+      color: #57534e;
+      cursor: pointer;
+    }
+    .kolly-t-locked:active {
+      transform: scale(0.96);
+    }
+    .kolly-t-locked::before,
+    .kolly-t-locked::after {
+      border-style: dashed;
+      border-color: #78716c;
+    }
+
+    @keyframes kollyTicketReveal {
+      0%   { opacity: 0; transform: perspective(700px) rotateX(-65deg) scale(0.84); }
+      65%  { opacity: 1; transform: perspective(700px) rotateX(8deg) scale(1.04); }
+      100% { opacity: 1; transform: perspective(700px) rotateX(0deg) scale(1); }
+    }
+    .kolly-ticket-flip {
+      animation: kollyTicketReveal 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Dramatic Pop Animation when all 6 boxes are shown and Answer Button pops in */
+    @keyframes kollyAnswerBtnPop {
+      0%   { opacity: 0; transform: scale(0.55) translateY(14px); }
+      55%  { opacity: 1; transform: scale(1.08) translateY(-3px); }
+      80%  { transform: scale(0.97) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .kolly-answer-pop {
+      animation: kollyAnswerBtnPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes kollyGlowPulse {
+      0%, 100% { box-shadow: 0 4px 0 #1c1917, 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50%      { box-shadow: 0 4px 0 #1c1917, 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    .kolly-answer-glow {
+      animation: kollyAnswerBtnPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards, kollyGlowPulse 1.7s ease-in-out 0.55s infinite;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .kolly-ticket {
+        min-height: 76px;
+        padding: 7px 12px 8px;
+      }
+      .kolly-title-tile {
+        width: 24px;
+        height: 24px;
+        font-size: 13px;
+      }
+    }
+
     /* =========================================================
        TRUTH OR DARE — FIGMA DESIGN SYSTEM & SMART SLIDE CAROUSELS
     ========================================================= */
@@ -1553,6 +1759,9 @@
           </button>
           <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
             <span>Bingo</span>
+          </button>
+          <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Kollywood</span>
           </button>
         </div>
       </div>
@@ -1934,6 +2143,9 @@
         <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-white/80 hover:text-white" role="tab" aria-selected="false">
           <span>Bingo</span>
         </button>
+        <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-white/80 hover:text-white" role="tab" aria-selected="false">
+          <span>Kollywood</span>
+        </button>
       </div>
     </header>
 
@@ -2170,6 +2382,9 @@
           <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-white" role="tab" aria-selected="true">
             <span>Bingo</span>
           </button>
+          <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Kollywood</span>
+          </button>
         </div>
       </div>
     </header>
@@ -2386,6 +2601,109 @@
     </footer>
   </section>
 
+
+  <!-- =========================================================
+       KOLLYWOOD TICKET GAME SCREEN (4 Random Boxes + 2 Hint Boxes)
+  ========================================================= -->
+  <section id="screen-kolly" class="hidden h-full w-full flex-col justify-between safe-area kolly-paper-bg relative overflow-hidden">
+    <!-- Header: 4-Tab Switch + Quick Score & Sound -->
+    <header class="shrink-0 flex flex-col gap-2 max-w-xl w-full mx-auto z-10">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="kolly-score-pill" class="px-3 py-1.5 rounded-full bg-white/95 border-2 border-[#1c1917] shadow-[0_2px_0_#1c1917] text-xs font-black text-[#1c1917] flex items-center gap-1.5">
+            <span>🎟️</span>
+            <span id="kolly-score-val">0</span>
+            <span class="text-slate-400 font-bold">·</span>
+            <span id="kolly-streak-val" class="text-amber-600">🔥 0</span>
+          </span>
+          <button id="kolly-era-btn" type="button" onclick="cycleKollyEraFilter()" class="btn-press px-2.5 py-1.5 rounded-full bg-amber-100/95 border-2 border-[#1c1917] shadow-[0_2px_0_#1c1917] text-[11px] font-black text-amber-950" title="Filter by Era">
+            All Eras ▾
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="loadNextKollyMovie(true)" class="btn-press px-3 h-9 rounded-2xl bg-white/95 border-2 border-[#1c1917] shadow-[0_2px_0_#1c1917] text-xs font-black text-[#1c1917]" title="Load a different Tamil movie">
+            ↻ New
+          </button>
+          <button id="btn-sound-kolly" type="button" onclick="toggleSound()" class="btn-press w-9 h-9 rounded-2xl bg-white/95 border-2 border-[#1c1917] shadow-[0_2px_0_#1c1917] flex items-center justify-center" title="Toggle Sound" aria-label="Toggle Sound"></button>
+        </div>
+      </div>
+
+      <!-- 4-Tab Smart Switch -->
+      <div class="flex justify-center">
+        <div id="switch-kolly" class="game-mode-switch" data-mode="kolly" role="tablist" aria-label="Switch Game Mode">
+          <div class="game-mode-thumb"></div>
+          <button type="button" onclick="switchGameMode('headsup')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Heads Up</span>
+          </button>
+          <button type="button" onclick="switchGameMode('tod')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Truth or Dare</span>
+          </button>
+          <button type="button" onclick="switchGameMode('bingo')" class="game-mode-btn text-slate-600 hover:text-slate-900" role="tab" aria-selected="false">
+            <span>Bingo</span>
+          </button>
+          <button type="button" onclick="switchGameMode('kolly')" class="game-mode-btn text-white" role="tab" aria-selected="true">
+            <span>Kollywood</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main: KOLLYWOOD Wordmark + 6 Cinema Ticket Grid -->
+    <main class="flex-1 min-h-0 w-full max-w-lg mx-auto flex flex-col items-center justify-center py-1 overflow-y-auto nice-scroll">
+      <!-- Reference-Style KOLLYWOOD Banner -->
+      <div class="flex items-center justify-center gap-1.5 mb-2.5 select-none">
+        <div class="flex items-center gap-1">
+          <span class="kolly-title-tile">K</span>
+          <span class="kolly-title-tile">O</span>
+          <span class="kolly-title-tile">L</span>
+          <span class="kolly-title-tile">L</span>
+          <span class="kolly-title-tile">Y</span>
+        </div>
+        <span class="text-2xl sm:text-3xl font-black tracking-tight text-[#1e3a8a] ml-0.5" style="text-shadow: 0 2px 0 rgba(255,255,255,0.8);">WOOD</span>
+      </div>
+
+      <!-- Status Pill: 4 Boxes Shown · 2 Hints Hidden -->
+      <div class="flex items-center justify-center gap-2 mb-2.5">
+        <span id="kolly-status-pill" class="px-3 py-1 rounded-full bg-white/90 border border-stone-300 text-[11px] font-extrabold text-stone-700 shadow-sm">
+          Connect the 4 boxes · 2 hints hidden
+        </span>
+      </div>
+
+      <!-- 2 x 3 Cinema Ticket Grid -->
+      <div id="kolly-ticket-grid" class="w-full grid grid-cols-2 gap-3 px-1"></div>
+
+      <!-- Optional Extra Bonus Clue Banner (revealed on demand after all 6 boxes) -->
+      <div id="kolly-extra-clue-box" class="hidden mt-2.5 w-full px-3.5 py-2 rounded-2xl bg-amber-50/95 border-2 border-amber-400 text-center shadow-sm animate-pop">
+        <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Extra Clue</span>
+        <span id="kolly-extra-clue-text" class="text-xs sm:text-sm font-bold text-stone-800"></span>
+      </div>
+    </main>
+
+    <!-- Footer Controls: Hint Button -> Popping Answer Button when all 6 boxes appear -->
+    <footer class="shrink-0 max-w-lg w-full mx-auto pt-1.5 pb-0.5 space-y-2 z-10">
+      <div class="flex items-center gap-2">
+        <!-- Hint Button (Reveals 1 of 2 hidden boxes each tap) -->
+        <button id="btn-kolly-hint" type="button" onclick="revealKollyHint()" class="btn-press flex-1 py-3 rounded-2xl bg-[#fde047] hover:bg-[#facc15] border-2 border-[#1c1917] shadow-[0_4px_0_#1c1917] text-[#1c1917] font-black text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>💡</span>
+          <span id="btn-kolly-hint-label">Hint (2 left)</span>
+        </button>
+
+        <!-- Extra Clue Button (appears once all 6 boxes are shown, if they still want 1 more verbal clue!) -->
+        <button id="btn-kolly-extra" type="button" onclick="revealKollyExtraClue()" class="hidden btn-press px-4 py-3 rounded-2xl bg-white hover:bg-amber-50 border-2 border-[#1c1917] shadow-[0_4px_0_#1c1917] text-[#1c1917] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0">
+          <span>✨</span>
+          <span>Clue</span>
+        </button>
+
+        <!-- Answer Button (Subtle while hints remain; POPS BIG & GLOWING when all 6 boxes are shown!) -->
+        <button id="btn-kolly-answer" type="button" onclick="openKollyAnswerPopup()" class="btn-press px-4 py-3 rounded-2xl bg-white hover:bg-stone-100 border-2 border-[#1c1917] shadow-[0_4px_0_#1c1917] text-[#1c1917] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0">
+          <span>🎬</span>
+          <span id="btn-kolly-answer-label">Answer</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
   <!-- =========================================================
        MODAL: PAUSE MENU
   ========================================================= -->
@@ -2521,6 +2839,39 @@
             Change Size
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL: KOLLYWOOD ANSWER POP-UP
+  ========================================================= -->
+  <div id="kolly-answer-modal" class="hidden fixed inset-0 z-40 bg-stone-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-[28px] bg-[#f8f5ee] border-[3px] border-[#1c1917] shadow-[0_8px_0_#1c1917,0_25px_50px_rgba(0,0,0,0.45)] p-5 text-center animate-pop max-h-[90dvh] flex flex-col">
+      <div class="inline-flex items-center justify-center gap-1.5 mx-auto px-3 py-1 rounded-full bg-amber-300 border-2 border-[#1c1917] text-[10px] font-black uppercase tracking-widest text-[#1c1917] mb-2">
+        <span>★ Kollywood Answer ★</span>
+      </div>
+
+      <h3 id="kolly-ans-title" class="text-2xl sm:text-3xl font-black tracking-tight text-[#1c1917] leading-tight">Petta</h3>
+      <p id="kolly-ans-meta" class="text-xs font-extrabold text-amber-700 mt-0.5 mb-3">2019 · 2010s</p>
+
+      <!-- Full 6-Ticket Breakdown -->
+      <div id="kolly-ans-breakdown" class="grid grid-cols-2 gap-2 text-left mb-3 overflow-y-auto nice-scroll pr-0.5"></div>
+
+      <!-- Fun Movie Trivia Line -->
+      <div class="rounded-2xl bg-white/90 border-2 border-stone-300 px-3 py-2 mb-4">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 block">Movie Highlight</span>
+        <span id="kolly-ans-clue" class="text-xs font-bold text-stone-700"></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="finishKollyRound(false)" class="btn-press py-3 rounded-2xl bg-white hover:bg-stone-100 border-2 border-[#1c1917] shadow-[0_3px_0_#1c1917] text-stone-700 font-black text-xs sm:text-sm">
+          Skip · Next →
+        </button>
+        <button type="button" onclick="finishKollyRound(true)" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 border-2 border-[#1c1917] shadow-[0_3px_0_#1c1917] text-white font-black text-xs sm:text-sm">
+          ✓ Guessed! Next →
+        </button>
       </div>
     </div>
   </div>
@@ -3456,7 +3807,7 @@
 
     function syncSoundButtons() {
       const svg = renderBotIcon(state.soundEnabled ? 'ui-sound-on' : 'ui-sound-off', 'w-7 h-5');
-      ['btn-sound-home', 'btn-sound-folder', 'btn-sound-bingo-hub', 'btn-sound-bingo-setup', 'btn-sound-bingo-play'].forEach(id => {
+      ['btn-sound-home', 'btn-sound-folder', 'btn-sound-bingo-hub', 'btn-sound-bingo-setup', 'btn-sound-bingo-play', 'btn-sound-kolly'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = svg;
       });
@@ -4585,7 +4936,8 @@
       const screens = [
         'home', 'folder', 'ready', 'game', 'results',
         'tod-hub', 'tod-players', 'tod-avatars', 'tod-choice', 'tod-card',
-        'bingo-hub', 'bingo-setup', 'bingo-play'
+        'bingo-hub', 'bingo-setup', 'bingo-play',
+        'kolly'
       ];
       if ((state.screen === 'results' || state.screen === 'bingo-play') && name !== state.screen) {
         stopConfetti();
@@ -6360,15 +6712,15 @@
     let todInGamePlayerCarousel = null;
 
     function syncGameModeSwitches(mode) {
-      ['switch-home', 'switch-tod', 'switch-bingo'].forEach(id => {
+      ['switch-home', 'switch-tod', 'switch-bingo', 'switch-kolly'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.setAttribute('data-mode', mode);
         const btns = el.querySelectorAll('.game-mode-btn');
-        if (btns.length === 3) {
+        if (btns.length === 4) {
           const isGlass = el.classList.contains('is-glass');
           const inactiveCls = isGlass ? 'text-white/80 hover:text-white' : 'text-slate-600 hover:text-slate-900';
-          const modes = ['headsup', 'tod', 'bingo'];
+          const modes = ['headsup', 'tod', 'bingo', 'kolly'];
           btns.forEach((btn, idx) => {
             const active = mode === modes[idx];
             btn.className = `game-mode-btn ${active ? 'text-white' : inactiveCls}`;
@@ -6539,7 +6891,7 @@
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
-      overlay.classList.remove('is-bingo-loader');
+      overlay.classList.remove('is-bingo-loader', 'is-kolly-loader');
       overlay.classList.add('is-tod-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
@@ -6631,7 +6983,7 @@
       emojiLayer.innerHTML = '';
       card.style.background = '';
       card.classList.remove('smart-morph-animate');
-      overlay.classList.remove('is-tod-loader');
+      overlay.classList.remove('is-tod-loader', 'is-kolly-loader');
       overlay.classList.add('is-bingo-loader', 'is-running');
 
       if (heroEmoji) heroEmoji.classList.remove('hidden');
@@ -6700,21 +7052,156 @@
       todLoaderProgressRaf = requestAnimationFrame(updateFrame);
     }
 
+    const KOLLY_LOADER_TOKENS = ['K', 'O', 'L', 'L', 'Y', '🎬', '🎟️', '★', 'P', 'R', 'S', 'A', 'V', 'D'];
+    const KOLLY_LOADER_STEPS = [
+      { emoji: '🎬', text: 'Rolling Kollywood reel...' },
+      { emoji: '🎟️', text: 'Printing 4 random tickets...' },
+      { emoji: '💡', text: 'Hiding 2 secret hints...' },
+      { emoji: '⭐', text: 'Lights, Camera, Guess!' }
+    ];
+
+    function spawnKollyPopTile(layer, waveIndex) {
+      if (!layer) return;
+      const token = KOLLY_LOADER_TOKENS[(waveIndex + Math.floor(Math.random() * KOLLY_LOADER_TOKENS.length)) % KOLLY_LOADER_TOKENS.length];
+      const angle = (waveIndex * 1.18) + (Math.random() * 0.5);
+      const radiusX = 25 + Math.random() * 21;
+      const radiusY = 26 + Math.random() * 20;
+      const x = Math.max(9, Math.min(91, 50 + Math.cos(angle) * radiusX));
+      const y = Math.max(10, Math.min(90, 50 + Math.sin(angle) * radiusY));
+      const sz = Math.round(36 + Math.random() * 20);
+      const dur = (1.05 + Math.random() * 0.5).toFixed(2);
+      const dx = Math.round((Math.random() - 0.5) * 40);
+      const r0 = Math.round((Math.random() - 0.5) * 30);
+      const r1 = Math.round((Math.random() - 0.5) * 20);
+      const r2 = Math.round((Math.random() - 0.5) * 18);
+
+      const node = document.createElement('span');
+      node.className = 'kolly-pop-tile';
+      node.textContent = token;
+      node.style.setProperty('--x', `${x}%`);
+      node.style.setProperty('--y', `${y}%`);
+      node.style.setProperty('--sz', `${sz}px`);
+      node.style.setProperty('--dur', `${dur}s`);
+      node.style.setProperty('--dx', `${dx}px`);
+      node.style.setProperty('--r0', `${r0}deg`);
+      node.style.setProperty('--r1', `${r1}deg`);
+      node.style.setProperty('--r2', `${r2}deg`);
+      layer.appendChild(node);
+
+      setTimeout(() => {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }, Number(dur) * 1000 + 80);
+    }
+
+    function runKollyLoader(onComplete) {
+      clearTodLoaderTimers();
+      const overlay = document.getElementById('smart-switch-morph');
+      const card = document.getElementById('smart-morph-card');
+      const emojiLayer = document.getElementById('smart-emoji-layer');
+      const heroEmoji = document.getElementById('smart-morph-hero-emoji');
+      const title = document.getElementById('smart-morph-title');
+      const sub = document.getElementById('smart-morph-sub');
+      const progWrap = document.getElementById('smart-morph-progress-wrap');
+      const progBar = document.getElementById('smart-morph-progress-bar');
+      const skipHint = document.getElementById('smart-morph-skip-hint');
+
+      if (!overlay || !card || !emojiLayer) {
+        if (typeof openKollyScreen === 'function') openKollyScreen();
+        onComplete();
+        return;
+      }
+
+      const DURATION_MS = 2300;
+      emojiLayer.innerHTML = '';
+      card.style.background = '';
+      card.classList.remove('smart-morph-animate');
+      overlay.classList.remove('is-tod-loader', 'is-bingo-loader');
+      overlay.classList.add('is-kolly-loader', 'is-running');
+
+      if (heroEmoji) heroEmoji.classList.remove('hidden');
+      if (sub) sub.classList.remove('hidden');
+      if (progWrap) progWrap.classList.remove('hidden');
+      if (skipHint) skipHint.classList.remove('hidden');
+      if (title) {
+        title.className = 'text-2xl sm:text-3xl font-black tracking-wider leading-tight text-center px-3 drop-shadow';
+        title.textContent = 'KOLLYWOOD';
+      }
+
+      smartLoaderCtrl.active = true;
+      smartLoaderCtrl.loaderClass = 'is-kolly-loader';
+      smartLoaderCtrl.onComplete = onComplete;
+      smartLoaderCtrl.prepareScreen = () => {
+        if (typeof openKollyScreen === 'function') openKollyScreen();
+      };
+
+      let wave = 0;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => { if (smartLoaderCtrl.active) spawnKollyPopTile(emojiLayer, wave++); }, i * 45);
+      }
+
+      todLoaderInterval = setInterval(() => {
+        if (!smartLoaderCtrl.active) return;
+        spawnKollyPopTile(emojiLayer, wave++);
+        if (wave % 4 === 0) playTone(580 + (wave % 5) * 65, 0.06, 'triangle', 0.06);
+      }, 125);
+
+      const startTime = performance.now();
+      let lastStepIdx = -1;
+
+      const updateFrame = (now) => {
+        if (!smartLoaderCtrl.active) return;
+        const elapsed = now - startTime;
+        const pct = Math.min(1, elapsed / DURATION_MS);
+
+        if (progBar) progBar.style.width = `${Math.round(pct * 100)}%`;
+
+        const stepIdx = Math.min(KOLLY_LOADER_STEPS.length - 1, Math.floor(pct * KOLLY_LOADER_STEPS.length));
+        if (stepIdx !== lastStepIdx) {
+          lastStepIdx = stepIdx;
+          const st = KOLLY_LOADER_STEPS[stepIdx];
+          if (heroEmoji) {
+            heroEmoji.textContent = st.emoji;
+            heroEmoji.classList.remove('hero-emoji-pop');
+            void heroEmoji.offsetWidth;
+            heroEmoji.classList.add('hero-emoji-pop');
+          }
+          if (sub) sub.textContent = st.text;
+        }
+
+        if (smartLoaderCtrl.prepareScreen && elapsed >= DURATION_MS - 300) {
+          const prep = smartLoaderCtrl.prepareScreen;
+          smartLoaderCtrl.prepareScreen = null;
+          prep();
+        }
+
+        if (elapsed < DURATION_MS) {
+          todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+        } else {
+          finishSmartLoader(false);
+        }
+      };
+
+      todLoaderProgressRaf = requestAnimationFrame(updateFrame);
+    }
+
     function switchGameMode(targetMode) {
       if (todState.isSwitching) return;
       if (targetMode === 'headsup' && state.screen === 'home') return;
       if (targetMode === 'tod' && state.screen === 'tod-hub') return;
       if (targetMode === 'bingo' && state.screen === 'bingo-hub') return;
+      if (targetMode === 'kolly' && state.screen === 'kolly') return;
 
       const mineModal = document.getElementById('tod-mine');
       if (mineModal) mineModal.hidden = true;
       const winModal = document.getElementById('bingo-winner-overlay');
       if (winModal) winModal.classList.add('hidden');
+      const kollyModal = document.getElementById('kolly-answer-modal');
+      if (kollyModal) kollyModal.classList.add('hidden');
 
       todState.isSwitching = true;
       todState.activeMode = targetMode;
       syncGameModeSwitches(targetMode);
-      playTone(targetMode === 'bingo' ? 620 : targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
+      playTone(targetMode === 'kolly' ? 660 : targetMode === 'bingo' ? 620 : targetMode === 'tod' ? 540 : 480, 0.09, 'triangle', 0.12);
 
       if (targetMode === 'tod') {
         runTodEmojiPopLoader(() => {
@@ -6725,6 +7212,13 @@
 
       if (targetMode === 'bingo') {
         runBingoLoader(() => {
+          todState.isSwitching = false;
+        });
+        return;
+      }
+
+      if (targetMode === 'kolly') {
+        runKollyLoader(() => {
           todState.isSwitching = false;
         });
         return;
@@ -7713,7 +8207,7 @@ const L = s => s.split(';').map(x => x.split('|'));
 TOD_PACKS.splice(0, TOD_PACKS.length, ...[
 ['fun','Fun','Ice breaker','#f59e0b','Break the ice and kick off the night'],
 ['soft','Soft','Warm up','#10b981','Light challenges to warm things up'],
-['hard','Hard','Extreme','#be123c','All Hard & Extreme Truth or Dare'],
+['hard','Hard','Extreme','#be123c','All Hard & Extreme truth & Bold dares'],
 ['spin','Let it Spin','Random','#9333ea','Spins a player name & gives a Truth or Dare directly'],
 ['mine','My Dares','Yours','#059669','Your own saved truths and dares'],
 ['truth','Truth Only','No dares','#0095ff','Chill, unhinged, never have I ever and more']
@@ -10436,6 +10930,472 @@ $('tp').addEventListener('click', e => {
   window.addEventListener('load', () => {
     updateBingoSizeCardsUI();
   });
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   KOLLYWOOD MOVIE TICKET GUESSING GAME
+   - 100% Kollywood (Tamil) movies (176 curated films)
+   - Starts with 4 random ticket boxes revealed + 2 hidden Hint boxes
+   - Tap Hint (or tap a locked ticket) to reveal each hint box
+   - Once all 6 boxes are shown, Answer button pops into focus
+   - Tapping Answer opens the full 6-ticket connection popup
+========================================================= */
+(() => {
+  const RAW_MOVIES = [["Petta", "Rajinikanth", "Simran", "Karthik Subbaraj", "Anirudh Ravichander", 2019, "2010s", "Hostel warden Kaali — Marana Mass"], ["Leo", "Vijay", "Trisha", "Lokesh Kanagaraj", "Anirudh Ravichander", 2023, "2020s", "Cafe owner Parthiban in Himachal Pradesh"], ["Jailer", "Rajinikanth", "Ramya Krishnan", "Nelson Dilipkumar", "Anirudh Ravichander", 2023, "2020s", "Hukum! Tiger Ka Hukum — Muthuvel Pandian"], ["Master", "Vijay", "Malavika Mohanan", "Lokesh Kanagaraj", "Anirudh Ravichander", 2021, "2020s", "Vaathi Coming — Professor JD vs Bhavani"], ["Amaran", "Sivakarthikeyan", "Sai Pallavi", "Rajkumar Periasamy", "G. V. Prakash Kumar", 2024, "2020s", "Biopic of Major Mukund Varadarajan"], ["Beast", "Vijay", "Pooja Hegde", "Nelson Dilipkumar", "Anirudh Ravichander", 2022, "2020s", "Arabic Kuthu — Veera Raghavan in a hijacked mall"], ["Doctor", "Sivakarthikeyan", "Priyanka Mohan", "Nelson Dilipkumar", "Anirudh Ravichander", 2021, "2020s", "Deadpan army doctor rescues a kidnapped girl in Goa"], ["Don", "Sivakarthikeyan", "Priyanka Mohan", "Cibi Chakaravarthi", "Anirudh Ravichander", 2022, "2020s", "Chakravarthi vs strict professor Bhoominathan"], ["Thiruchitrambalam", "Dhanush", "Nithya Menen", "Mithran R. Jawahar", "Anirudh Ravichander", 2022, "2020s", "Pazham & Shobana's heartwarming best-friends romance"], ["Love Today", "Pradeep Ranganathan", "Ivana", "Pradeep Ranganathan", "Yuvan Shankar Raja", 2022, "2020s", "Couple swaps phones for 24 hours before marriage"], ["Maanaadu", "Silambarasan", "Kalyani Priyadarshan", "Venkat Prabhu", "Yuvan Shankar Raja", 2021, "2020s", "Time loop thriller — Abdul Khaliq vs DCP Dhanushkodi"], ["Soorarai Pottru", "Suriya", "Aparna Balamurali", "Sudha Kongara", "G. V. Prakash Kumar", 2020, "2020s", "Nedumaaran's dream to launch a low-cost airline"], ["Sarpatta Parambarai", "Arya", "Dushara Vijayan", "Pa. Ranjith", "Santhosh Narayanan", 2021, "2020s", "1970s North Madras boxing — Kabilan & Dancing Rose"], ["Karnan", "Dhanush", "Rajisha Vijayan", "Mari Selvaraj", "Santhosh Narayanan", 2021, "2020s", "Podiyankulam fights for a bus stop — Kandaa Vara Sollunga"], ["Jai Bhim", "Suriya", "Lijomol Jose", "T. J. Gnanavel", "Sean Roldan", 2021, "2020s", "Advocate Chandru fights for Sengeni & Rajakannu"], ["Maaveeran", "Sivakarthikeyan", "Aditi Shankar", "Madonne Ashwin", "Bharath Sankar", 2023, "2020s", "Timid cartoonist hears a voice narrating his life"], ["Mark Antony", "Vishal", "Ritu Varma", "Adhik Ravichandran", "G. V. Prakash Kumar", 2023, "2020s", "Time-traveling telephone chaos with SJ Suryah"], ["Dada", "Kavin", "Aparna Das", "Ganesh K. Babu", "Jen Martin", 2023, "2020s", "Single dad Manikandan raises his infant son"], ["Good Night", "Manikandan", "Meetha Raghunath", "Vinayak Chandrasekaran", "Sean Roldan", 2023, "2020s", "IT employee Mohan's loud snoring trouble"], ["Parking", "Harish Kalyan", "Indhuja", "Ramkumar Balakrishnan", "Sam C. S.", 2023, "2020s", "Fierce ego clash between two tenants over car parking"], ["Lover", "Manikandan", "Sri Gouri Priya", "Prabhuram Vyas", "Sean Roldan", 2024, "2020s", "Arun & Divya's rocky 6-year relationship"], ["Lubber Pandhu", "Harish Kalyan", "Sanjana Krishnamoorthy", "Tamizharasan Pachamuthu", "Sean Roldan", 2024, "2020s", "Gethu vs Anbu gully cricket rivalry"], ["Varisu", "Vijay", "Rashmika Mandanna", "Vamshi Paidipally", "Thaman S", 2023, "2020s", "Ranjithame — youngest son takes over the family empire"], ["Thunivu", "Ajith Kumar", "Manju Warrier", "H. Vinoth", "Ghibran", 2023, "2020s", "Chilla Chilla — Bank heist mastermind Dark Devil"], ["Valimai", "Ajith Kumar", "Huma Qureshi", "H. Vinoth", "Yuvan Shankar Raja", 2022, "2020s", "ACP Arjun hunts down Satan's Slaves biker gang"], ["Vaathi", "Dhanush", "Samyuktha", "Venky Atluri", "G. V. Prakash Kumar", 2023, "2020s", "Vaa Vaathi — Junior teacher fights coaching mafia"], ["Raayan", "Dhanush", "Dushara Vijayan", "Dhanush", "A. R. Rahman", 2024, "2020s", "Fast-food owner protects his three younger siblings"], ["Captain Miller", "Dhanush", "Priyanka Mohan", "Arun Matheswaran", "G. V. Prakash Kumar", 2024, "2020s", "1930s British-era rebel soldier Eesa"], ["Ayalaan", "Sivakarthikeyan", "Rakul Preet Singh", "R. Ravikumar", "A. R. Rahman", 2024, "2020s", "Organic farmer befriends a friendly alien named Tattoo"], ["Sardar", "Karthi", "Raashii Khanna", "P. S. Mithran", "G. V. Prakash Kumar", 2022, "2020s", "Secret spy father & publicity-loving police son"], ["Viruman", "Karthi", "Aditi Shankar", "M. Muthaiah", "Yuvan Shankar Raja", 2022, "2020s", "Kanja Poovu Kannala — rebellious village son vs dad"], ["Cobra", "Vikram", "Srinidhi Shetty", "R. Ajay Gnanamuthu", "A. R. Rahman", 2022, "2020s", "Math genius Madhi works as a master-of-disguise assassin"], ["Thangalaan", "Vikram", "Parvathy Thiruvothu", "Pa. Ranjith", "G. V. Prakash Kumar", 2024, "2020s", "KGF gold-hunting tribal leader during British rule"], ["Vettaiyan", "Rajinikanth", "Manju Warrier", "T. J. Gnanavel", "Anirudh Ravichander", 2024, "2020s", "Manasilaayo — Encounter specialist SP Athiyan"], ["Oh My Kadavule", "Ashok Selvan", "Ritika Singh", "Ashwath Marimuthu", "Leon James", 2020, "2020s", "Golden ticket to redo marriage to his best friend"], ["Sulthan", "Karthi", "Rashmika Mandanna", "Bakkiyaraj Kannan", "Vivek-Mervin", 2021, "2020s", "Reforming 100 rowdies into peaceful farmers"], ["Etharkkum Thunindhavan", "Suriya", "Priyanka Mohan", "Pandiraj", "D. Imman", 2022, "2020s", "Advocate Kannabiran hunts a video-blackmail syndicate"], ["Vendhu Thanindhathu Kaadu", "Silambarasan", "Siddhi Idnani", "Gautham Vasudev Menon", "A. R. Rahman", 2022, "2020s", "Mallipoo — Muthu's rise in Mumbai underworld"], ["Kaathuvaakula Rendu Kaadhal", "Vijay Sethupathi", "Nayanthara", "Vignesh Shivan", "Anirudh Ravichander", 2022, "2020s", "Rambo falls for Kanmani and Khatija at the same time"], ["Jigarthanda DoubleX", "Raghava Lawrence", "Nimisha Sajayan", "Karthik Subbaraj", "Santhosh Narayanan", 2023, "2020s", "1975 gangster Allius Caesar wants to become a cinema hero"], ["Maamannan", "Udhayanidhi Stalin", "Keerthy Suresh", "Mari Selvaraj", "A. R. Rahman", 2023, "2020s", "MLA father & estranged son stand up to Rathnavelu"], ["Star", "Kavin", "Aaditi Pohankar", "Elan", "Yuvan Shankar Raja", 2024, "2020s", "Kalai's emotional struggle to become an actor"], ["Ponniyin Selvan", "Vikram", "Aishwarya Rai", "Mani Ratnam", "A. R. Rahman", 2022, "2020s", "Chola dynasty historical epic based on Kalki's novel"], ["Dragon", "Pradeep Ranganathan", "Anupama Parameswaran", "Ashwath Marimuthu", "Leon James", 2025, "2020s", "48 college arrears & a wild fake-degree comeback"], ["Vidaamuyarchi", "Ajith Kumar", "Trisha", "Magizh Thirumeni", "Anirudh Ravichander", 2025, "2020s", "Arjun searches for missing wife Kayal on an Azerbaijan highway"], ["Good Bad Ugly", "Ajith Kumar", "Trisha", "Adhik Ravichandran", "G. V. Prakash Kumar", 2025, "2020s", "Red Dragon AK returns from prison to save his son"], ["Retro", "Suriya", "Pooja Hegde", "Karthik Subbaraj", "Santhosh Narayanan", 2025, "2020s", "Kannadi Poove — gangster tries to embrace love and peace"], ["Kudumbasthan", "Manikandan", "Saanve Megghana", "Rajeshwar Kalisamy", "Vaisagh", 2025, "2020s", "Naveen juggles job loss, debt & a lively joint family"], ["Tourist Family", "M. Sasikumar", "Simran", "Abishan Jeevinth", "Sean Roldan", 2025, "2020s", "Warm-hearted Sri Lankan Tamil family wins over Chennai neighbours"], ["Asuran", "Dhanush", "Manju Warrier", "Vetrimaaran", "G. V. Prakash Kumar", 2019, "2010s", "Sivasami protects his son Chidambaram in the wild"], ["Bigil", "Vijay", "Nayanthara", "Atlee", "A. R. Rahman", 2019, "2010s", "Verithanam — Rayappan & Michael coaches women's football"], ["Viswasam", "Ajith Kumar", "Nayanthara", "Siva", "D. Imman", 2019, "2010s", "Kannaana Kanney — Thookku Durai guards his daughter"], ["Comali", "Jayam Ravi", "Kajal Aggarwal", "Pradeep Ranganathan", "Hiphop Tamizha", 2019, "2010s", "Ravi wakes up in 2016 after 16 years in a coma"], ["Nerkonda Paarvai", "Ajith Kumar", "Shraddha Srinath", "H. Vinoth", "Yuvan Shankar Raja", 2019, "2010s", "No Means No — Advocate Bharath Subramanian"], ["Vada Chennai", "Dhanush", "Aishwarya Rajesh", "Vetrimaaran", "Santhosh Narayanan", 2018, "2010s", "Carrom champ Anbu caught in North Madras gang politics"], ["Ratsasan", "Vishnu Vishal", "Amala Paul", "Ram Kumar", "Ghibran", 2018, "2010s", "Aspiring filmmaker turns cop to hunt psycho killer Christopher"], ["Sarkar", "Vijay", "Keerthy Suresh", "A. R. Murugadoss", "A. R. Rahman", 2018, "2010s", "Section 49P — CEO Sundar Ramasamy fights vote fraud"], ["Kaala", "Rajinikanth", "Easwari Rao", "Pa. Ranjith", "Santhosh Narayanan", 2018, "2010s", "Dharavi leader Karikaalan vs Hari Dhadha"], ["Pariyerum Perumal", "Kathir", "Anandhi", "Mari Selvaraj", "Santhosh Narayanan", 2018, "2010s", "Law student Pariyan and his loyal dog Karuppi"], ["Imaikkaa Nodigal", "Atharvaa", "Nayanthara", "R. Ajay Gnanamuthu", "Hiphop Tamizha", 2018, "2010s", "CBI officer Anjali Vikramadityan vs serial killer Rudra"], ["Irumbu Thirai", "Vishal", "Samantha", "P. S. Mithran", "Yuvan Shankar Raja", 2018, "2010s", "Army officer Kathiravan vs cyber-hacker White Devil"], ["Mersal", "Vijay", "Samantha", "Atlee", "A. R. Rahman", 2017, "2010s", "Aalaporaan Tamizhan — Vetrimaran, Maaran & Vetri"], ["Vikram Vedha", "Madhavan", "Shraddha Srinath", "Pushkar-Gayathri", "Sam C. S.", 2017, "2010s", "Oru Katha Sollatta Sir — Inspector vs Gangster"], ["Theeran Adhigaaram Ondru", "Karthi", "Rakul Preet Singh", "H. Vinoth", "Ghibran", 2017, "2010s", "True-story highway dacoit manhunt across India"], ["Maanagaram", "Sundeep Kishan", "Regina Cassandra", "Lokesh Kanagaraj", "Javed Riaz", 2017, "2010s", "Interconnected strangers in Chennai over 48 hours"], ["Velaikkaran", "Sivakarthikeyan", "Nayanthara", "Mohan Raja", "Anirudh Ravichander", 2017, "2010s", "Arivu exposes food adulteration by corporate giants"], ["Theri", "Vijay", "Samantha", "Atlee", "G. V. Prakash Kumar", 2016, "2010s", "Bakery owner Joseph Kuruvilla raises baby Nivi"], ["Kabali", "Rajinikanth", "Radhika Apte", "Pa. Ranjith", "Santhosh Narayanan", 2016, "2010s", "Neruppu Da — Malaysian don returns after 25 years"], ["Remo", "Sivakarthikeyan", "Keerthy Suresh", "Bakkiyaraj Kannan", "Anirudh Ravichander", 2016, "2010s", "Aspiring actor disguises himself as a female nurse"], ["Irudhi Suttru", "Madhavan", "Ritika Singh", "Sudha Kongara", "Santhosh Narayanan", 2016, "2010s", "Fish-seller Madhi trained by boxing coach Prabhu"], ["Thani Oruvan", "Jayam Ravi", "Nayanthara", "Mohan Raja", "Hiphop Tamizha", 2015, "2010s", "Mithran IPS vs ruthless scientist Siddharth Abhimanyu"], ["Naanum Rowdy Dhaan", "Vijay Sethupathi", "Nayanthara", "Vignesh Shivan", "Anirudh Ravichander", 2015, "2010s", "Pondy Paandi & Kaadhambari's revenge comedy"], ["O Kadhal Kanmani", "Dulquer Salmaan", "Nithya Menen", "Mani Ratnam", "A. R. Rahman", 2015, "2010s", "Mental Manadhil — Adi & Tara live-in love in Mumbai"], ["Yennai Arindhaal", "Ajith Kumar", "Trisha", "Gautham Vasudev Menon", "Harris Jayaraj", 2015, "2010s", "Sathyadev IPS vs Victor — Unakkenna Venum Sollu"], ["Vedalam", "Ajith Kumar", "Shruti Haasan", "Siva", "Anirudh Ravichander", 2015, "2010s", "Aaluma Doluma — Ganesh's fierce Kolkata transformation"], ["Papanasam", "Kamal Haasan", "Gautami", "Jeethu Joseph", "Ghibran", 2015, "2010s", "Cable operator Suyambulingam builds an airtight alibi"], ["Indru Netru Naalai", "Vishnu Vishal", "Miya George", "R. Ravikumar", "Hiphop Tamizha", 2015, "2010s", "Friends stumble upon a time machine from 2065"], ["Kaththi", "Vijay", "Samantha", "A. R. Murugadoss", "Anirudh Ravichander", 2014, "2010s", "Kathiresan & Jeevanandham fight for village farmers' water"], ["Velaiilla Pattadhari", "Dhanush", "Amala Paul", "Velraj", "Anirudh Ravichander", 2014, "2010s", "Raghuvaran B.E. Civil Engineer & his iconic moped"], ["Jigarthanda", "Siddharth", "Lakshmi Menon", "Karthik Subbaraj", "Santhosh Narayanan", 2014, "2010s", "Aspiring director researches Madurai gangster Assault Sethu"], ["Madras", "Karthi", "Catherine Tresa", "Pa. Ranjith", "Santhosh Narayanan", 2014, "2010s", "A painted political wall sparks rivalry in North Chennai"], ["Veeram", "Ajith Kumar", "Tamannaah", "Siva", "Devi Sri Prasad", 2014, "2010s", "Vinayagam and his four fiercely loyal brothers"], ["Jilla", "Vijay", "Kajal Aggarwal", "R. T. Neason", "D. Imman", 2014, "2010s", "Kandangi Kandangi — Madurai gangster's foster son turns cop"], ["Mundasupatti", "Vishnu Vishal", "Nandita Swetha", "Ram Kumar", "Sean Roldan", 2014, "2010s", "1980s village terrified of being photographed by cameras"], ["Raja Rani", "Arya", "Nayanthara", "Atlee", "G. V. Prakash Kumar", 2013, "2010s", "John & Regina's arranged marriage after past heartbreaks"], ["Soodhu Kavvum", "Vijay Sethupathi", "Sanchita Shetty", "Nalan Kumarasamy", "Santhosh Narayanan", 2013, "2010s", "Das's 5 rules of kidnapping & imaginary girlfriend Shalu"], ["Varuthapadatha Valibar Sangam", "Sivakarthikeyan", "Sri Divya", "Ponram", "D. Imman", 2013, "2010s", "Oodha Colour Ribbon — Bosepandi vs Sivanandi"], ["Ethir Neechal", "Sivakarthikeyan", "Priya Anand", "R. S. Durai Senthilkumar", "Anirudh Ravichander", 2013, "2010s", "Kunjithapatham trains to win the Chennai marathon"], ["Maryan", "Dhanush", "Parvathy Thiruvothu", "Bharatbala", "A. R. Rahman", 2013, "2010s", "Nenje Ezhu — Neerodi fisherman kidnapped in Sudan"], ["Vishwaroopam", "Kamal Haasan", "Pooja Kumar", "Kamal Haasan", "Shankar-Ehsaan-Loy", 2013, "2010s", "Kathak dancer Vishwanath is actually RAW agent Wisam"], ["Arrambam", "Ajith Kumar", "Nayanthara", "Vishnuvardhan", "Yuvan Shankar Raja", 2013, "2010s", "AK & Maya team up to expose a bulletproof-vest scam"], ["Neram", "Nivin Pauly", "Nazriya Nazim", "Alphonse Puthren", "Rajesh Murugesan", 2013, "2010s", "Pistah — Vetri races against moneylender Vatti Raja"], ["Thuppakki", "Vijay", "Kajal Aggarwal", "A. R. Murugadoss", "Harris Jayaraj", 2012, "2010s", "I am waiting — Jagadish hunts 12 sleeper cells in Mumbai"], ["Nanban", "Vijay", "Ileana D'Cruz", "Shankar", "Harris Jayaraj", 2012, "2010s", "All Is Well — Panchavan Parivendhan at engineering college"], ["Pizza", "Vijay Sethupathi", "Remya Nambeesan", "Karthik Subbaraj", "Santhosh Narayanan", 2012, "2010s", "Delivery boy trapped in a haunted bungalow twist"], ["Kumki", "Vikram Prabhu", "Lakshmi Menon", "Prabhu Solomon", "D. Imman", 2012, "2010s", "Bomman & his gentle temple elephant Manickam"], ["Sundarapandian", "M. Sasikumar", "Lakshmi Menon", "S. R. Prabhakaran", "N. R. Raghunanthan", 2012, "2010s", "Loyal friend helps his buddy propose to his crush"], ["Mankatha", "Ajith Kumar", "Trisha", "Venkat Prabhu", "Yuvan Shankar Raja", 2011, "2010s", "Vinayak Mahadev's 500 crore IPL betting heist"], ["Aadukalam", "Dhanush", "Taapsee Pannu", "Vetrimaaran", "G. V. Prakash Kumar", 2011, "2010s", "Madurai rooster fight — KP Karuppu & Pettaikaran"], ["Ko", "Jiiva", "Karthika Nair", "K. V. Anand", "Harris Jayaraj", 2011, "2010s", "Photojournalist Ashwin uncovers a political conspiracy"], ["Deiva Thirumagal", "Vikram", "Anushka Shetty", "A. L. Vijay", "G. V. Prakash Kumar", 2011, "2010s", "Krishna fights in court for custody of daughter Nila"], ["Enthiran", "Rajinikanth", "Aishwarya Rai", "Shankar", "A. R. Rahman", 2010, "2010s", "Chitti the Robot — Speed 1 terahertz, memory 1 zettabyte"], ["Vinnaithaandi Varuvaayaa", "Silambarasan", "Trisha", "Gautham Vasudev Menon", "A. R. Rahman", 2010, "2010s", "Hosanna — Assistant director Karthik falls for Jessie"], ["Singam", "Suriya", "Anushka Shetty", "Hari", "Devi Sri Prasad", 2010, "2010s", "Nallur Inspector Duraisingam vs Mayil Vaaganam"], ["Paiyaa", "Karthi", "Tamannaah", "N. Lingusamy", "Yuvan Shankar Raja", 2010, "2010s", "Adada Mazhaida — Bangalore to Mumbai road trip"], ["Boss Engira Bhaskaran", "Arya", "Nayanthara", "M. Rajesh", "Yuvan Shankar Raja", 2010, "2010s", "Bhaskaran & Nallathambi's hilarious tutorial college"], ["Madrasapattinam", "Arya", "Amy Jackson", "A. L. Vijay", "G. V. Prakash Kumar", 2010, "2010s", "1947 love story between dhobi Parithi & Amy"], ["Aayirathil Oruvan", "Karthi", "Andrea Jeremiah", "Selvaraghavan", "G. V. Prakash Kumar", 2010, "2010s", "Expedition to find the hidden Chola dynasty"], ["Kalavani", "Vimal", "Oviya", "A. Sarkunam", "S. S. Kumaran", 2010, "2010s", "Arikki & Maheshwari's cheeky village romance"], ["Mynaa", "Vidharth", "Amala Paul", "Prabhu Solomon", "D. Imman", 2010, "2010s", "Suruli & Mynaa escorted by two kind policemen"], ["Ayan", "Suriya", "Tamannaah", "K. V. Anand", "Harris Jayaraj", 2009, "2000s", "Pala Palakura — Deva & Dass smuggling thriller"], ["Nadodigal", "M. Sasikumar", "Ananya", "Samuthirakani", "Sundar C. Babu", 2009, "2000s", "Three friends risk everything for a buddy's love"], ["Vaaranam Aayiram", "Suriya", "Sameera Reddy", "Gautham Vasudev Menon", "Harris Jayaraj", 2008, "2000s", "Mundhinam Paarthene — Krishnan & Surya's father-son bond"], ["Subramaniapuram", "Jai", "Swathi Reddy", "M. Sasikumar", "James Vasanthan", 2008, "2000s", "Kangal Irandal — 1980s Madurai friendship & betrayal"], ["Dasavathaaram", "Kamal Haasan", "Asin", "K. S. Ravikumar", "Himesh Reshammiya", 2008, "2000s", "10 roles — bio-weapon vial & 2004 tsunami"], ["Yaaradi Nee Mohini", "Dhanush", "Nayanthara", "Mithran R. Jawahar", "Yuvan Shankar Raja", 2008, "2000s", "Venmegam — Vasu falls for Keerthi"], ["Santosh Subramaniam", "Jayam Ravi", "Genelia", "Mohan Raja", "Devi Sri Prasad", 2008, "2000s", "Adada Adada — Overprotective dad & bubbly Hasini"], ["Sivaji", "Rajinikanth", "Shriya Saran", "Shankar", "A. R. Rahman", 2007, "2000s", "Motta Boss — Black money fight for free education"], ["Pokkiri", "Vijay", "Asin", "Prabhu Deva", "Mani Sharma", 2007, "2000s", "Oru Vaati Mudivu Pannitta — Tamizh is IPS Sathiyamoorthy"], ["Billa", "Ajith Kumar", "Nayanthara", "Vishnuvardhan", "Yuvan Shankar Raja", 2007, "2000s", "My Name is Billa — Velu steps in for David Billa"], ["Polladhavan", "Dhanush", "Divya Spandana", "Vetrimaaran", "G. V. Prakash Kumar", 2007, "2000s", "Prabhu's stolen Pulsar bike drags him into a gang war"], ["Paruthiveeran", "Karthi", "Priyamani", "Ameer", "Yuvan Shankar Raja", 2007, "2000s", "Oororam Puliyamaram — Veeran & Muthazhagu"], ["Mozhi", "Prithviraj", "Jyothika", "Radha Mohan", "Vidyasagar", 2007, "2000s", "Kaatrin Mozhi — Musician falls for speech-impaired Archana"], ["Unnale Unnale", "Vinay", "Sadha", "Jeeva", "Harris Jayaraj", 2007, "2000s", "June Ponaal — Karthik, Jhansi & Deepika in Melbourne"], ["Vettaiyaadu Vilaiyaadu", "Kamal Haasan", "Jyothika", "Gautham Vasudev Menon", "Harris Jayaraj", 2006, "2000s", "DCP Raghavan hunts Amudhan & Ilamaran in New York"], ["Pudhupettai", "Dhanush", "Sneha", "Selvaraghavan", "Yuvan Shankar Raja", 2006, "2000s", "Rise of Kokki Kumar from schoolboy to underworld don"], ["Sillunu Oru Kaadhal", "Suriya", "Jyothika", "Obeli N. Krishna", "A. R. Rahman", 2006, "2000s", "Munbe Vaa — Gautham, Kundhavi & Aishwarya's college diary"], ["Veyil", "Bharath", "Bhavana", "Vasanthabalan", "G. V. Prakash Kumar", 2006, "2000s", "Veyilodu Vilaiyadi — Murugesan & projector cinema"], ["Anniyan", "Vikram", "Sadha", "Shankar", "Harris Jayaraj", 2005, "2000s", "Ambi, Remo & Garuda Puranam vigilante"], ["Chandramukhi", "Rajinikanth", "Jyothika", "P. Vasu", "Vidyasagar", 2005, "2000s", "Laka Laka Laka — Dr. Saravanan & Vettaiyan palace"], ["Ghajini", "Suriya", "Asin", "A. R. Murugadoss", "Harris Jayaraj", 2005, "2000s", "Suttum Vizhi — Sanjay Ramasamy's 15-minute memory loss"], ["Sandakozhi", "Vishal", "Meera Jasmine", "N. Lingusamy", "Yuvan Shankar Raja", 2005, "2000s", "Balu shields his friend's family from ruthless Kasi"], ["Sachein", "Vijay", "Genelia", "John Mahendran", "Devi Sri Prasad", 2005, "2000s", "Vaadi Vaadi — 30-day college bet to win Shalini's heart"], ["Raam", "Jiiva", "Gajala", "Ameer", "Yuvan Shankar Raja", 2005, "2000s", "Aarariraro — boy deeply devoted to his mother"], ["Ghilli", "Vijay", "Trisha", "Dharani", "Vidyasagar", 2004, "2000s", "Appadi Podu — Kabaddi player Velu vs Muthupandi"], ["Virumaandi", "Kamal Haasan", "Abhirami", "Kamal Haasan", "Ilaiyaraaja", 2004, "2000s", "Onna Vida — Two conflicting stories from prison"], ["Vasool Raja MBBS", "Kamal Haasan", "Sneha", "Saran", "Bharadwaj", 2004, "2000s", "Katti Pudi Vaidhiyam — Gangster joins medical college"], ["Autograph", "Cheran", "Gopika", "Cheran", "Bharadwaj", 2004, "2000s", "Ovvoru Pookalume — Senthil invites past loves to his wedding"], ["M. Kumaran Son of Mahalakshmi", "Jayam Ravi", "Asin", "Mohan Raja", "Srikanth Deva", 2004, "2000s", "Kickboxer Kumaran & his loving mother in Malaysia"], ["Anbe Sivam", "Kamal Haasan", "Kiran Rathod", "Sundar C", "Vidyasagar", 2003, "2000s", "Nallasivam & Anbarasu's rain-delayed journey to Chennai"], ["Kaakha Kaakha", "Suriya", "Jyothika", "Gautham Vasudev Menon", "Harris Jayaraj", 2003, "2000s", "Uyirin Uyire — Encounter cop Anbuselvan vs Pandiya"], ["Saamy", "Vikram", "Trisha", "Hari", "Harris Jayaraj", 2003, "2000s", "DCP Aarusaamy vs Perumal Pichai in Tirunelveli"], ["Thirumalai", "Vijay", "Jyothika", "Ramana", "Vidyasagar", 2003, "2000s", "Vaazhkai Oru Vattam Da — Mechanic Thirumalai & Swetha"], ["Dhool", "Vikram", "Jyothika", "Dharani", "Vidyasagar", 2003, "2000s", "Aarumugam fights in Chennai to save his village water"], ["Run", "Madhavan", "Meera Jasmine", "N. Lingusamy", "Vidyasagar", 2002, "2000s", "Shutter fight & Vivek's legendary Kaka Biriyani comedy"], ["Panchathanthiram", "Kamal Haasan", "Simran", "K. S. Ravikumar", "Deva", 2002, "2000s", "Pilot Ram & four friends in Bangalore comedy chaos"], ["Minnale", "Madhavan", "Reema Sen", "Gautham Vasudev Menon", "Harris Jayaraj", 2001, "2000s", "Vaseegara — Rajesh impersonates Rajeev Samuel"], ["Friends", "Vijay", "Devayani", "Siddique", "Ilaiyaraaja", 2001, "2000s", "Contractor Nesamani & the falling hammer comedy"], ["Dhill", "Vikram", "Laila", "Dharani", "Vidyasagar", 2001, "2000s", "Kanagavel dreams of becoming a cop vs Inspector Shankar"], ["Alaipayuthey", "Madhavan", "Shalini", "Mani Ratnam", "A. R. Rahman", 2000, "2000s", "Pachai Nirame — Karthik & Shakthi's secret marriage"], ["Kushi", "Vijay", "Jyothika", "S. J. Suryah", "Deva", 2000, "2000s", "Macarena — Shiva & Jenny's stubborn ego clash"], ["Rhythm", "Arjun", "Meena", "Vasanth", "A. R. Rahman", 2000, "2000s", "Nadhiye Nadhiye — Two widowed souls meet in Mumbai"], ["Thenali", "Kamal Haasan", "Jyothika", "K. S. Ravikumar", "A. R. Rahman", 2000, "2000s", "Phobia-filled Thenali drives psychiatrist Kailash crazy"], ["Padayappa", "Rajinikanth", "Ramya Krishnan", "K. S. Ravikumar", "A. R. Rahman", 1999, "1990s", "En Vazhi Thani Vazhi — Padayappa vs Neelambari"], ["Mudhalvan", "Arjun", "Manisha Koirala", "Shankar", "A. R. Rahman", 1999, "1990s", "TV reporter Pugazhendhi becomes Chief Minister for 1 day"], ["Vaalee", "Ajith Kumar", "Simran", "S. J. Suryah", "Deva", 1999, "1990s", "April Maadhathil — Twin brothers Deva & Shiva"], ["Sethu", "Vikram", "Abitha", "Bala", "Ilaiyaraaja", 1999, "1990s", "Chiyaan Sethu & Abitha's unforgettable climax"], ["Amarkalam", "Ajith Kumar", "Shalini", "Saran", "Bharadwaj", 1999, "1990s", "Satham Illatha Thanimai — Vasu & Mohana"], ["Jeans", "Prashanth", "Aishwarya Rai", "Shankar", "A. R. Rahman", 1998, "1990s", "Poovukkul Olinthirukkum — Seven Wonders & twin brothers"], ["Minsara Kanavu", "Arvind Swamy", "Kajol", "Rajiv Menon", "A. R. Rahman", 1997, "1990s", "Vennilave Vennilave — Priya dreams of becoming a nun"], ["Kadhalukku Mariyadhai", "Vijay", "Shalini", "Fazil", "Ilaiyaraaja", 1997, "1990s", "Ennai Thaalatta Varuvaala — Jeeva & Mini"], ["Indian", "Kamal Haasan", "Manisha Koirala", "Shankar", "A. R. Rahman", 1996, "1990s", "Senapathy uses Varma Kalai to fight corruption"], ["Avvai Shanmughi", "Kamal Haasan", "Meena", "K. S. Ravikumar", "Deva", 1996, "1990s", "Pandian disguises as an elderly nanny to see his daughter"], ["Kadhal Kottai", "Ajith Kumar", "Devayani", "Agathiyan", "Deva", 1996, "1990s", "Surya & Kamali fall in love via letters without meeting"], ["Baashha", "Rajinikanth", "Nagma", "Suresh Krissna", "Deva", 1995, "1990s", "Naan Oru Thadava Sonna — Auto driver Manikkam's Mumbai past"], ["Muthu", "Rajinikanth", "Meena", "K. S. Ravikumar", "A. R. Rahman", 1995, "1990s", "Oruvan Oruvan Mudhalali — Zamindar's chariot driver"], ["Bombay", "Arvind Swamy", "Manisha Koirala", "Mani Ratnam", "A. R. Rahman", 1995, "1990s", "Uyire Uyire — Shekhar & Shaila Bano in 1992 riots"], ["Aasai", "Ajith Kumar", "Suvalakshmi", "Vasanth", "Deva", 1995, "1990s", "Konja Naal Poru Thalaiva — Obsessed brother-in-law Madhavan"], ["Kadhalan", "Prabhu Deva", "Nagma", "Shankar", "A. R. Rahman", 1994, "1990s", "Muqabala & Urvasi Urvasi — Governor's daughter romance"], ["Gentleman", "Arjun", "Madhoo", "Shankar", "A. R. Rahman", 1993, "1990s", "Chikku Bukku Rayile — Robin Hood Kicha"], ["Roja", "Arvind Swamy", "Madhoo", "Mani Ratnam", "A. R. Rahman", 1992, "1990s", "Pudhu Vellai Mazhai — Cryptologist Rishi in Kashmir"], ["Annamalai", "Rajinikanth", "Kushboo", "Suresh Krissna", "Deva", 1992, "1990s", "Milkman Annamalai challenges rich friend Ashok"], ["Thevar Magan", "Kamal Haasan", "Revathi", "Bharathan", "Ilaiyaraaja", 1992, "1990s", "Inji Iduppazhagi — Shakthivel returns from London"], ["Thalapathi", "Rajinikanth", "Shobana", "Mani Ratnam", "Ilaiyaraaja", 1991, "1990s", "Surya & Deva's Mahabharata-inspired friendship"], ["Nayakan", "Kamal Haasan", "Saranya Ponvannan", "Mani Ratnam", "Ilaiyaraaja", 1987, "1980s", "Neenga Nallavara Kettavara — Velu Nayakar"], ["Mouna Ragam", "Mohan", "Revathi", "Mani Ratnam", "Ilaiyaraaja", 1986, "1980s", "Mandram Vandha — Divya, Chandrakumar & Mr. Chandramouli"]];
+  const KOLLY_DB = RAW_MOVIES.map(([film, hero, heroine, director, music, year, era, clue], i) => ({
+    id: i, film, hero, heroine, director, music, year, era, clue
+  }));
+
+  const TICKET_META = [
+    { key: 'film',     label: '★ Film',    no: 'No. 01', cls: 'kolly-t-film',     sub: '' },
+    { key: 'hero',     label: 'Hero',      no: 'No. 02', cls: 'kolly-t-hero',     sub: '' },
+    { key: 'heroine',  label: 'Heroine',   no: 'No. 03', cls: 'kolly-t-heroine',  sub: '' },
+    { key: 'director', label: 'Director',  no: 'No. 04', cls: 'kolly-t-director', sub: '' },
+    { key: 'music',    label: 'Music',     no: 'No. 05', cls: 'kolly-t-music',    sub: '' },
+    { key: 'era',      label: 'Era',       no: 'Given',  cls: 'kolly-t-era',      sub: 'printed on the ticket' }
+  ];
+
+  const ERA_FILTERS = ['All Eras', '2020s', '2010s', '2000s', '1990s'];
+
+  const kollyState = {
+    eraIdx: 0,
+    seenIds: new Set(),
+    current: null,
+    initialFour: [],         // the 4 starting random keys for this round
+    revealedSet: new Set(),  // keys currently visible on the board
+    fullNameSet: new Set(),  // keys upgraded to show their FULL NAME / full word hint
+    expandedInitialFour: false, // Hint 1: reveals full word on 1 random box among the initial 4
+    expandedInitialKey: null,   // stores which 1 of the initial 4 boxes was revealed
+    hiddenQueue: [],         // 2 remaining locked keys revealed on Hint taps (with full name!)
+    extraClueShown: false,
+    answerPopped: false,
+    score: 0,
+    streak: 0,
+    initialized: false
+  };
+  window.kollyState = kollyState;
+  window.kollyDB = KOLLY_DB;
+
+  function getFirstLetter(str) {
+    const s = String(str || '').trim();
+    const m = s.match(/[A-Za-z0-9]/);
+    return m ? m[0].toUpperCase() : '?';
+  }
+
+  function getTicketDisplayValue(movie, key) {
+    if (key === 'era') return movie.era;
+    return getFirstLetter(movie[key]);
+  }
+
+  function formatFilmWordHint(title) {
+    const clean = String(title || '').trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    const totalLetters = (clean.match(/[A-Za-z0-9]/g) || []).length;
+    const sub = words.length > 1
+      ? `${words.length} words · ${totalLetters} letters`
+      : `${totalLetters} letters`;
+
+    // Compact masked pattern that never overflows the ticket and never spoils the answer
+    if (clean.length <= 14) {
+      const masked = words.map(w => {
+        const chars = w.split('');
+        return chars.map((ch, idx) => (idx === 0 || !/[A-Za-z0-9]/.test(ch)) ? ch.toUpperCase() : '_').join(' ');
+      }).join('   ');
+      return { text: masked, sub, sizeCls: clean.length <= 7 ? 'text-xl sm:text-2xl tracking-wider' : 'text-sm sm:text-base tracking-wide' };
+    }
+    const compact = words.map(w => {
+      const first = getFirstLetter(w);
+      const count = (w.match(/[A-Za-z0-9]/g) || []).length;
+      return `${first}(${count})`;
+    }).join(' · ');
+    return { text: compact, sub, sizeCls: words.length >= 3 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base' };
+  }
+
+  function getFullNameSizeCls(text) {
+    const len = String(text || '').length;
+    if (len <= 8) return 'text-lg sm:text-xl leading-tight';
+    if (len <= 14) return 'text-sm sm:text-base leading-tight';
+    if (len <= 20) return 'text-xs sm:text-sm leading-tight';
+    return 'text-[11px] sm:text-xs leading-tight';
+  }
+
+  function sfxKollyDeal() {
+    [440, 554.37, 659.25, 880].forEach((f, i) => playTone(f, 0.08, 'triangle', 0.10, i * 0.04));
+  }
+  function sfxKollyHintReveal() {
+    playTone(587.33, 0.09, 'triangle', 0.14, 0);
+    playTone(880, 0.14, 'sine', 0.13, 0.06);
+  }
+  function sfxKollyAllShown() {
+    playTone(523.25, 0.10, 'triangle', 0.14, 0);
+    playTone(659.25, 0.11, 'triangle', 0.14, 0.07);
+    playTone(1046.5, 0.22, 'sine', 0.15, 0.14);
+  }
+  function sfxKollyAnswerOpen() {
+    playTone(659.25, 0.10, 'triangle', 0.14, 0);
+    playTone(783.99, 0.12, 'triangle', 0.15, 0.07);
+    playTone(1046.5, 0.24, 'triangle', 0.17, 0.15);
+  }
+
+  function getFilteredPool() {
+    const era = ERA_FILTERS[kollyState.eraIdx];
+    if (era === 'All Eras') return KOLLY_DB;
+    if (era === '1990s') return KOLLY_DB.filter(m => m.era === '1990s' || m.era === '1980s');
+    return KOLLY_DB.filter(m => m.era === era);
+  }
+
+  function pickNextKollyMovie() {
+    const pool = getFilteredPool();
+    let free = pool.filter(m => !kollyState.seenIds.has(m.id));
+    if (!free.length) {
+      pool.forEach(m => kollyState.seenIds.delete(m.id));
+      free = pool.filter(m => !kollyState.current || m.id !== kollyState.current.id);
+      if (!free.length) free = pool;
+      showToast('All movies played! Shuffling fresh Kollywood deck');
+    }
+    const chosen = free[Math.floor(Math.random() * free.length)];
+    kollyState.seenIds.add(chosen.id);
+    return chosen;
+  }
+
+  function updateKollyScoreBar() {
+    const sc = document.getElementById('kolly-score-val');
+    const st = document.getElementById('kolly-streak-val');
+    const eraBtn = document.getElementById('kolly-era-btn');
+    if (sc) sc.textContent = String(kollyState.score);
+    if (st) st.textContent = `🔥 ${kollyState.streak}`;
+    if (eraBtn) eraBtn.textContent = `${ERA_FILTERS[kollyState.eraIdx]} ▾`;
+  }
+
+  function renderKollyBoard(flipKeys = null, isFreshDeal = false) {
+    const grid = document.getElementById('kolly-ticket-grid');
+    const m = kollyState.current;
+    if (!grid || !m) return;
+
+    const flipSet = new Set(Array.isArray(flipKeys) ? flipKeys : (flipKeys ? [flipKeys] : []));
+
+    grid.innerHTML = TICKET_META.map((meta, idx) => {
+      const isShown = kollyState.revealedSet.has(meta.key);
+      if (isShown) {
+        const isFull = kollyState.fullNameSet.has(meta.key);
+        const shouldFlip = isFreshDeal || flipSet.has(meta.key);
+        const animCls = shouldFlip ? 'kolly-ticket-flip' : '';
+        const delayStyle = isFreshDeal
+          ? `animation-delay:${idx * 55}ms;`
+          : (flipSet.size > 1 && flipSet.has(meta.key) ? `animation-delay:${idx * 45}ms;` : '');
+
+        let mainText = '';
+        let subText = meta.sub;
+        let valSize = 'text-4xl sm:text-5xl leading-none';
+        let rightBadge = `<span class="font-bold opacity-75">${meta.no}</span>`;
+
+        if (!isFull) {
+          mainText = getTicketDisplayValue(m, meta.key);
+          valSize = meta.key === 'era' ? 'text-2xl sm:text-3xl tracking-tight leading-none' : 'text-4xl sm:text-5xl leading-none';
+        } else if (meta.key === 'era') {
+          mainText = String(m.year);
+          subText = `${m.era} · Exact Year`;
+          valSize = 'text-2xl sm:text-3xl tracking-tight leading-none';
+          rightBadge = `<span class="px-1.5 py-0.5 rounded bg-black/15 font-black text-[10px]">FULL</span>`;
+        } else if (meta.key === 'film') {
+          const fh = formatFilmWordHint(m.film);
+          mainText = fh.text;
+          subText = fh.sub;
+          valSize = `${fh.sizeCls} leading-snug`;
+          rightBadge = `<span class="px-1.5 py-0.5 rounded bg-black/15 font-black text-[10px]">${escapeHtml(getFirstLetter(m.film))}</span>`;
+        } else {
+          // Hero, Heroine, Director, Music -> Show FULL NAME!
+          mainText = m[meta.key];
+          subText = '';
+          valSize = getFullNameSizeCls(mainText);
+          rightBadge = `<span class="px-1.5 py-0.5 rounded bg-black/15 font-black text-[10px]">${escapeHtml(getFirstLetter(mainText))}</span>`;
+        }
+
+        return `
+          <div class="kolly-ticket ${meta.cls} ${animCls}" style="${delayStyle}">
+            <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs font-extrabold tracking-tight opacity-90">
+              <span>${meta.label}</span>
+              ${rightBadge}
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center my-0.5 px-1.5 text-center">
+              <div class="${valSize} font-black break-words max-w-full">${escapeHtml(mainText)}</div>
+              ${subText ? `<div class="text-[9px] sm:text-[10px] font-bold opacity-75 mt-1">${escapeHtml(subText)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const hintSlotNum = kollyState.hiddenQueue.indexOf(meta.key) + 1;
+      const delayStyle = isFreshDeal ? `animation-delay:${idx * 55}ms;` : '';
+      return `
+        <button type="button" onclick="revealKollySpecificHint('${meta.key}')" class="kolly-ticket kolly-t-locked ${isFreshDeal ? 'kolly-ticket-flip' : ''}" style="${delayStyle}" aria-label="Tap to reveal ${meta.label} full name hint">
+          <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs font-extrabold opacity-75 w-full">
+            <span>🔒 Hint ${hintSlotNum}</span>
+            <span class="opacity-65">${meta.no}</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center w-full">
+            <div class="text-3xl sm:text-4xl font-black opacity-55 leading-none">?</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-70 mt-1">Tap for Full Name</div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    updateKollyControls();
+  }
+
+  function getKollyHintsRemaining() {
+    return (kollyState.expandedInitialFour ? 0 : 1) + kollyState.hiddenQueue.length;
+  }
+
+  function updateKollyControls() {
+    const hintsLeft = getKollyHintsRemaining();
+    const hiddenLeft = kollyState.hiddenQueue.length;
+    const shownCount = kollyState.revealedSet.size;
+    const statusPill = document.getElementById('kolly-status-pill');
+    const hintBtn = document.getElementById('btn-kolly-hint');
+    const hintLbl = document.getElementById('btn-kolly-hint-label');
+    const extraBtn = document.getElementById('btn-kolly-extra');
+    const ansBtn = document.getElementById('btn-kolly-answer');
+    const ansLbl = document.getElementById('btn-kolly-answer-label');
+    const extraBox = document.getElementById('kolly-extra-clue-box');
+    const extraTxt = document.getElementById('kolly-extra-clue-text');
+
+    if (statusPill) {
+      if (!kollyState.expandedInitialFour && hiddenLeft > 0) {
+        statusPill.textContent = `Connect the ${shownCount} boxes · ${hiddenLeft} hidden · Hint 1 shows 1 random full word`;
+      } else if (hiddenLeft > 0) {
+        const expMeta = TICKET_META.find(t => t.key === kollyState.expandedInitialKey);
+        const expLabel = expMeta ? expMeta.label.replace('★ ', '') : '1 box';
+        statusPill.textContent = `${expLabel} revealed · ${hiddenLeft} hint box${hiddenLeft === 1 ? '' : 'es'} left`;
+      } else if (!kollyState.expandedInitialFour) {
+        statusPill.textContent = 'Tap Hint to reveal 1 random full word among the 4 boxes!';
+      } else {
+        statusPill.textContent = 'All hints revealed! Ready to check Answer?';
+      }
+    }
+
+    if (extraBox && extraTxt && kollyState.current) {
+      if (kollyState.extraClueShown) {
+        extraTxt.textContent = kollyState.current.clue;
+        extraBox.classList.remove('hidden');
+      } else {
+        extraBox.classList.add('hidden');
+      }
+    }
+
+    if (hintsLeft > 0) {
+      if (hintBtn) hintBtn.classList.remove('hidden');
+      if (hintLbl) {
+        if (!kollyState.expandedInitialFour) {
+          hintLbl.textContent = `Hint 1 · 1 Full Word (${hintsLeft} left)`;
+        } else {
+          hintLbl.textContent = `Hint · Reveal Full Name (${hintsLeft} left)`;
+        }
+      }
+      if (extraBtn) extraBtn.classList.add('hidden');
+      if (ansBtn) {
+        ansBtn.className = 'btn-press px-4 py-3 rounded-2xl bg-white hover:bg-stone-100 border-2 border-[#1c1917] shadow-[0_4px_0_#1c1917] text-[#1c1917] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0';
+      }
+      if (ansLbl) ansLbl.textContent = 'Answer';
+    } else {
+      // All hints used -> POP the primary Answer button!
+      if (hintBtn) hintBtn.classList.add('hidden');
+      if (extraBtn) extraBtn.classList.toggle('hidden', kollyState.extraClueShown);
+      if (ansBtn) {
+        ansBtn.className = 'btn-press flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 border-2 border-[#1c1917] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 kolly-answer-glow';
+      }
+      if (ansLbl) ansLbl.textContent = 'Show Answer!';
+    }
+  }
+
+  window.loadNextKollyMovie = function (withSound = true) {
+    const modal = document.getElementById('kolly-answer-modal');
+    if (modal) modal.classList.add('hidden');
+
+    const movie = pickNextKollyMovie();
+    kollyState.current = movie;
+    kollyState.extraClueShown = false;
+    kollyState.answerPopped = false;
+
+    // Randomly pick 4 boxes to show immediately (initials) and 2 boxes to stay as hidden Hint boxes
+    const allKeys = TICKET_META.map(t => t.key);
+    const shuffledKeys = shuffleArray(allKeys);
+    const initialFour = shuffledKeys.slice(0, 4);
+    const hintTwo = shuffledKeys.slice(4, 6);
+
+    kollyState.initialFour = initialFour;
+    kollyState.revealedSet = new Set(initialFour);
+    kollyState.fullNameSet = new Set();
+    kollyState.expandedInitialFour = false;
+    kollyState.expandedInitialKey = null;
+    kollyState.hiddenQueue = hintTwo;
+    kollyState.initialized = true;
+
+    if (withSound) sfxKollyDeal();
+    updateKollyScoreBar();
+    renderKollyBoard(null, true);
+  };
+
+  function expandOneRandomFromInitialFour() {
+    if (kollyState.expandedInitialFour) return;
+    // Pick 1 random box from the 4 starting boxes that reveals an actual full word (prefer non-film so title isn't masked blanks)
+    const eligible = kollyState.initialFour.filter(k => k !== 'film' && !kollyState.fullNameSet.has(k));
+    const pool = eligible.length ? eligible : kollyState.initialFour.filter(k => !kollyState.fullNameSet.has(k));
+    if (!pool.length) {
+      kollyState.expandedInitialFour = true;
+      updateKollyControls();
+      return;
+    }
+
+    const pickedKey = pool[Math.floor(Math.random() * pool.length)];
+    kollyState.expandedInitialFour = true;
+    kollyState.expandedInitialKey = pickedKey;
+    kollyState.fullNameSet.add(pickedKey);
+
+    const meta = TICKET_META.find(t => t.key === pickedKey);
+    const label = meta ? meta.label.replace('★ ', '') : pickedKey;
+    if (getKollyHintsRemaining() === 0) {
+      sfxKollyAllShown();
+      showToast(`Hint revealed: ${label}! Tap Show Answer!`);
+    } else {
+      sfxKollyHintReveal();
+      showToast(`Hint 1: Full word revealed on ${label}!`);
+    }
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+    renderKollyBoard(pickedKey, false);
+  }
+
+  function unlockHintKey(key) {
+    if (!key || kollyState.revealedSet.has(key)) return;
+    kollyState.revealedSet.add(key);
+    kollyState.fullNameSet.add(key); // Revealed hint boxes always show FULL NAME!
+    kollyState.hiddenQueue = kollyState.hiddenQueue.filter(k => k !== key);
+
+    const meta = TICKET_META.find(t => t.key === key);
+    if (getKollyHintsRemaining() === 0) {
+      sfxKollyAllShown();
+      showToast(`Hint revealed: ${meta ? meta.label : key}! Tap Show Answer!`);
+    } else {
+      sfxKollyHintReveal();
+      showToast(`Hint revealed: ${meta ? meta.label : key} (Full Name)!`);
+    }
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+    renderKollyBoard(key, false);
+  }
+
+  window.revealKollyHint = function () {
+    // 1st Hint tap: expand 1 random box among the existing 4 to show its full word!
+    if (!kollyState.expandedInitialFour) {
+      expandOneRandomFromInitialFour();
+      return;
+    }
+    // 2nd & 3rd Hint taps: unlock the 2 hidden hint boxes showing their FULL NAME!
+    if (!kollyState.hiddenQueue.length) return;
+    const nextKey = kollyState.hiddenQueue[0];
+    unlockHintKey(nextKey);
+  };
+
+  window.revealKollySpecificHint = function (key) {
+    unlockHintKey(key);
+  };
+
+  window.revealKollyExtraClue = function () {
+    if (!kollyState.current || kollyState.extraClueShown) return;
+    kollyState.extraClueShown = true;
+    sfxKollyHintReveal();
+    updateKollyControls();
+  };
+
+  window.openKollyAnswerPopup = function () {
+    const m = kollyState.current;
+    if (!m) return;
+
+    // Also reveal any remaining hidden boxes & full words on the background board so everything connects cleanly
+    if (kollyState.hiddenQueue.length > 0 || !kollyState.expandedInitialFour) {
+      TICKET_META.forEach(t => {
+        kollyState.revealedSet.add(t.key);
+        kollyState.fullNameSet.add(t.key);
+      });
+      kollyState.hiddenQueue = [];
+      kollyState.expandedInitialFour = true;
+      renderKollyBoard(null, false);
+    }
+
+    sfxKollyAnswerOpen();
+
+    const titleEl = document.getElementById('kolly-ans-title');
+    const metaEl = document.getElementById('kolly-ans-meta');
+    const gridEl = document.getElementById('kolly-ans-breakdown');
+    const clueEl = document.getElementById('kolly-ans-clue');
+    const modal = document.getElementById('kolly-answer-modal');
+
+    if (titleEl) titleEl.textContent = m.film;
+    if (metaEl) metaEl.textContent = `${m.year} · ${m.era} Kollywood`;
+    if (clueEl) clueEl.textContent = m.clue;
+
+    if (gridEl) {
+      gridEl.innerHTML = TICKET_META.map(t => {
+        const letter = getTicketDisplayValue(m, t.key);
+        const fullVal = t.key === 'era' ? `${m.year} (${m.era})` : m[t.key];
+        return `
+          <div class="rounded-xl p-2 border-2 border-[#1c1917] ${t.cls} flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[10px] font-extrabold opacity-80">
+              <span>${t.label}</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/15 font-black">${escapeHtml(letter)}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black leading-tight mt-1 truncate" title="${escapeHtml(fullVal)}">${escapeHtml(fullVal)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (modal) modal.classList.remove('hidden');
+  };
+
+  window.finishKollyRound = function (guessedRight) {
+    if (guessedRight) {
+      kollyState.score++;
+      kollyState.streak++;
+      sfxCorrect(kollyState.streak);
+      if (kollyState.streak >= 3 && kollyState.streak % 3 === 0) {
+        launchConfetti();
+        showToast(`🔥 ${kollyState.streak}x Kollywood Streak!`);
+      }
+    } else {
+      kollyState.streak = 0;
+      sfxTodPop(440);
+    }
+    updateKollyScoreBar();
+    loadNextKollyMovie(true);
+  };
+
+  window.cycleKollyEraFilter = function () {
+    kollyState.eraIdx = (kollyState.eraIdx + 1) % ERA_FILTERS.length;
+    sfxTodPop(580);
+    updateKollyScoreBar();
+    showToast(`Era filter: ${ERA_FILTERS[kollyState.eraIdx]}`);
+    loadNextKollyMovie(true);
+  };
+
+  window.openKollyScreen = function () {
+    showScreen('kolly');
+    syncGameModeSwitches('kolly');
+    const el = document.getElementById('screen-kolly');
+    if (el) {
+      el.classList.remove('bingo-flow-forward');
+      void el.offsetWidth;
+      el.classList.add('bingo-flow-forward');
+    }
+    if (!kollyState.initialized) {
+      loadNextKollyMovie(false);
+    } else {
+      updateKollyScoreBar();
+    }
+  };
 })();
 </script>
 
