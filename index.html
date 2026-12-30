@@ -3202,8 +3202,17 @@
 
     </div>
 
-    <!-- PHASE 2: ACTIVE RUNNING — ULTRA CLEAN, ONLY THE WORD, ZERO INTERACTION -->
+    <!-- PHASE 2: ACTIVE RUNNING — WORD + TOP-LEFT SKIP BUTTON -->
     <div id="tiktik-run-layer" class="hidden absolute inset-0 z-10 flex-col items-center justify-center px-6 text-center select-none" aria-live="polite">
+      <button id="btn-tiktik-skip" type="button" onclick="skipTikTikQuestion(event)"
+        style="top: max(1rem, env(safe-area-inset-top)); left: max(1rem, env(safe-area-inset-left)); touch-action: manipulation;"
+        class="btn-press absolute z-20 inline-flex items-center gap-1.5 px-3.5 h-10 rounded-2xl bg-red-950/75 hover:bg-red-900/85 border border-red-400/50 hover:border-orange-300/80 backdrop-blur-md text-red-50 text-xs sm:text-sm font-extrabold tracking-wide shadow-[0_0_18px_rgba(255,42,0,0.3)] cursor-pointer"
+        aria-label="Skip question">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="currentColor" aria-hidden="true">
+          <path d="M5 6.4v11.2a1 1 0 0 0 1.56.83l8.1-5.6a1 1 0 0 0 0-1.66l-8.1-5.6A1 1 0 0 0 5 6.4zm12-.4a1 1 0 0 1 1 1v10a1 1 0 1 1-2 0V7a1 1 0 0 1 1-1z"/>
+        </svg>
+        <span>Skip</span>
+      </button>
       <div class="tiktik-word-halo max-w-xl">
         <h2 id="tiktik-word-text" class="tiktik-word-display"></h2>
       </div>
@@ -12096,7 +12105,7 @@ $('tp').addEventListener('click', e => {
    - 1347 unique topics (no repeats until deck exhausted)
    - Idle screen: transparent bold TAP TO PLAY over live LED dot-matrix wave + fireworks
    - Running screen: strictly clean word only (ZERO touch interaction!)
-   - Random timer every round: 7s to 3:00 (and sometimes up to 3:30 / 210s)
+   - Random timer every round: 7s to 60s (1 minute max)
    - Random LED matrix glimpse flashes during countdown
    - Bomb blast: shockwave, fiery pixel burst, matrix rain, RGB glitch, SFX & vibration
    - 8s post-bomb loop window: Double-Tap -> Home, Swipe -> Next Word immediately
@@ -12119,6 +12128,7 @@ $('tp').addEventListener('click', e => {
     cooldownInterval: null,
     cooldownEndAt: 0,
     blastStartedAt: 0,
+    lastSkipAt: 0,
     tickParity: false,
 
     // Random fake fast-tick prank state
@@ -12565,16 +12575,14 @@ $('tp').addEventListener('click', e => {
     return tk.currentTopic;
   }
 
-  /* Weighted random timer: 7s to 3:00 (180s), sometimes up to 3:30 (210s) */
+  /* Weighted random timer: 7s to 60s (1 minute max) */
   function pickRandomBombDurationMs() {
     let sec = 30;
     for (let tries = 0; tries < 5; tries++) {
       const r = Math.random();
-      if (r < 0.22) sec = 7 + Math.floor(Math.random() * 19);
-      else if (r < 0.58) sec = 26 + Math.floor(Math.random() * 40);
-      else if (r < 0.82) sec = 66 + Math.floor(Math.random() * 65);
-      else if (r < 0.92) sec = 131 + Math.floor(Math.random() * 50);
-      else sec = 181 + Math.floor(Math.random() * 30);
+      if (r < 0.25) sec = 7 + Math.floor(Math.random() * 14);       // 7s – 20s (short shock rounds)
+      else if (r < 0.70) sec = 21 + Math.floor(Math.random() * 25); // 21s – 45s (classic sweet spot)
+      else sec = 46 + Math.floor(Math.random() * 15);               // 46s – 60s (full-minute tense rounds)
       if (Math.abs(sec * 1000 - tk.lastDurationMs) > 4000 || tries === 4) break;
     }
     tk.lastDurationMs = sec * 1000;
@@ -13322,14 +13330,10 @@ $('tp').addEventListener('click', e => {
     tk.fakeFastCount = 0;
     tk.fakeFastMax = tk.roundDurationMs < 16000
       ? 0
-      : tk.roundDurationMs < 28000
+      : tk.roundDurationMs < 30000
         ? 1
-        : tk.roundDurationMs < 65000
-          ? 1 + Math.floor(Math.random() * 2)
-          : tk.roundDurationMs < 125000
-            ? 2 + Math.floor(Math.random() * 2)
-            : 3 + Math.floor(Math.random() * 3);
-    tk.fakeFastCooldownUntil = tk.roundStartedAt + 3800 + Math.floor(Math.random() * 4500);
+        : 1 + Math.floor(Math.random() * 2);
+    tk.fakeFastCooldownUntil = tk.roundStartedAt + 3500 + Math.floor(Math.random() * 4000);
     tk.glimpsePower = 0.50;
     tk.glimpseScanRow = 0;
     tk.lastTapAt = 0;
@@ -13343,6 +13347,27 @@ $('tp').addEventListener('click', e => {
     tk.tickTimer = setTimeout(scheduleNextTick, 120);
     scheduleNextGlimpse();
   }
+
+  window.skipTikTikQuestion = function (e) {
+    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (tk.phase !== 'running') return;
+    if (typeof isHelpModalOpen === 'function' && isHelpModalOpen()) return;
+    const now = Date.now();
+    if (now - tk.lastSkipAt < 280) return;
+    tk.lastSkipAt = now;
+
+    const topic = drawNextTopic();
+    const wordEl = document.getElementById('tiktik-word-text');
+    if (wordEl) {
+      wordEl.textContent = topic;
+      wordEl.classList.remove('animate-word', 'tiktik-word-glimpse');
+      void wordEl.offsetWidth;
+      wordEl.classList.add('animate-word');
+    }
+    tk.glimpsePower = Math.max(tk.glimpsePower, 0.45);
+    sfxTodFlip();
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+  };
 
   window.startTikTikGame = function () {
     if (tk.phase !== 'idle') return;
@@ -13414,6 +13439,7 @@ $('tp').addEventListener('click', e => {
   if (runLayer) {
     ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click'].forEach(evt => {
       runLayer.addEventListener(evt, (e) => {
+        if (e.target && e.target.closest('#btn-tiktik-skip')) return;
         if (tk.phase === 'running') {
           e.preventDefault();
           e.stopPropagation();
@@ -13473,7 +13499,8 @@ $('tp').addEventListener('click', e => {
     tiktik: {
       title: 'Tik Tik (BomT)',
       items: [
-        ['💣 How to Play', 'Tap <b>TIME TO PLAY ▶</b> to launch a random topic with a hidden countdown fuse. Say a valid answer and pass the phone to the next person before it explodes!'],
+        ['💣 How to Play', 'Tap <b>TIME TO PLAY ▶</b> to launch a random topic with a hidden fuse (up to <b>1 minute</b>). Say a valid answer and pass the phone before it explodes!'],
+        ['⏭ Skip Question', 'Tap <b>Skip</b> at the top-left to swap the current topic for a new one without resetting the bomb timer.'],
         ['⚡ Fake Fast Tickers', 'Watch out! Sometimes the bomb randomly speeds up its <i>tik-tok</i> beat and LED wave to trick players — then calms back down before the real blast.'],
         ['💥 After BOOM (10s)', '<b>Tap anywhere once</b> on the BOOM screen to go back to the home screen. Otherwise, the next word starts automatically after <b>10 seconds</b>.'],
         ['⌨ PC Shortcuts', 'Press <span class="help-kbd">F1</span> to open/close Help · <span class="help-kbd">Esc</span> to close Help · Click once on BOOM to go back.']
